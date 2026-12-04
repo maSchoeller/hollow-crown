@@ -171,6 +171,14 @@ export const mapSchema = z.object({
   lieutenantLevel: z.enum(['company', 'position']).optional(),
   // Produktinhaber 2026-11-21: false = the difficulty's enemyLevelBonus does not apply on this map (act 2 finale)
   enemyLevelBonus: z.literal(false).optional(),
+  // Calibration scalar of a mission (2026-12-04): per difficulty a level offset (not for lieutenants, characters, haunts) and a stat percent on top of the difficulty's, for every enemy of the map
+  enemyTuning: z
+    .object({
+      easy: z.object({ levelOffset: z.number().int().optional(), statPercent: z.number().optional() }).optional(),
+      normal: z.object({ levelOffset: z.number().int().optional(), statPercent: z.number().optional() }).optional(),
+      hard: z.object({ levelOffset: z.number().int().optional(), statPercent: z.number().optional() }).optional(),
+    })
+    .optional(),
   legend: z.record(z.string(), z.string()),
   terrain: z.string(),
   levels: z.array(z.object({ level: z.number().int().min(0).max(2), area })).optional(),

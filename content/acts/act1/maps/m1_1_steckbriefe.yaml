@@ -11,6 +11,11 @@ id: m1_1_steckbriefe
 nameKey: map.m1_1_steckbriefe.name
 size: [16, 20]
 fog: false
+# Calibration scalar of the encounter (2026-12-04): per difficulty a level offset and a stat percent for every enemy of this map, on top of the difficulty values of balance.yaml.
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: 0 }
+  normal: { levelOffset: 0, statPercent: 8 }
+  hard: { levelOffset: 0, statPercent: -6 }
 legend:
   ".": plain
   ",": grass
@@ -95,17 +100,20 @@ units:
   - { id: h3, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [3, 11], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive } }
   - { id: h4, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [12, 11], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive } }
   # Markt: hinter den Ständen
-  - { id: h5, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 6], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive } }
+  - { id: h5, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 6], items: [{ def: hand_axe }], ai: { profile: trigger, radius: 4, then: aggressive } }
   - { id: h6, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 6], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive } }
   - { id: h7, nameKey: unit.bounty_hunter.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [6, 9], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 4, then: aggressive } }
   # Mauertürme: Schützen bleiben oben
   - { id: h8, nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [4, 0], items: [{ def: iron_bow }], ai: { profile: hold } }
-  - { id: h9, nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [12, 0], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [normal, hard] }
+  - { id: h9, nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [12, 0], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [hard] }
   # Anführer vor der Kopfgeldstube
   - { id: bh_leader, nameKey: unit.bounty_leader.name, team: enemy, class: brigand, sprite: brigand, level: 4, at: [7, 2], items: [{ def: steel_axe }, { def: vulnerary }], drops: [1], ai: { profile: hold } }
   # Story 15.10 [C]: h10 und h11 jetzt ab Normal (vorher nur Schwer), Normal vorher 0,22 Niedergestreckte je Lauf
-  - { id: h10, nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [9, 4], items: [{ def: iron_bow }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [normal, hard] }
-  - { id: h11, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 8], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [normal, hard] }
+  - { id: h10, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 4], items: [{ def: hand_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [normal, hard] }
+  - { id: h11, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 8], items: [{ def: hand_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [normal, hard] }
+  # Encounter redesign 2026-12-04: more bodies, plainer gear. easy 9 + 1 wave, normal adds h10-h12 + 1 wave unit, hard adds the second tower archer h9, h13 and 1 more wave unit. Fodder brigands carry the hand axe; the market archer h10 became a brigand (archers on the open market killed the lord).
+  - { id: h12, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 8], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [normal, hard] }
+  - { id: h13, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [3, 5], items: [{ def: hand_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [hard] }
 pairs: []
 reinforcements:
   # Häscher aus der Vorstadt im Rücken
@@ -113,8 +121,9 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 16], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 16], items: [{ def: hand_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [15, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [14, 17], items: [{ def: hand_axe }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
   victory: { type: rout }
   defeat:
@@ -160,5 +169,5 @@ design:
     - { at: [6, 1], label: T, note: "Treppe vom Markt auf den Wehrgang, Gegenstück [9,1]." }
     - { at: [4, 0], label: S, note: "Mauerturm, Stufe 2: Schütze trifft von oben auf 2–3 Felder. Treppe [5,0] vom Wehrgang, von dort auch Nahkampf." }
   notes:
-    - "Normal 12 Gegner (2 davon R4) gegen 4 eigene (Rhen, Lucan, Brenna, Tobin); Fenn tritt nach dem Sieg bei."
+    - "Leicht 9+1 Gegner, Normal 12+2, Schwer 14+3 (R4 mitgezählt) gegen 4 eigene (Rhen, Lucan, Brenna, Tobin); Fenn tritt nach dem Sieg bei. Marktschütze h10 ab 2026-12-04 ein Bandit mit Handaxt, der zweite Turmschütze h9 nur auf Schwer."
     - "Saat Kharesh im Händlerhaus [1,6]; Lucan schweigt dazu in der Szene."

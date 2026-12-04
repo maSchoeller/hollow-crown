@@ -7,7 +7,7 @@ import { applyVillageAid } from '../rules/items';
 import { clone, onDifficulty, pairKey, posKey } from '../util';
 import { lockedMechanics, lockedRoles } from '../campaign/graph';
 import { actOf, findNode, nodeAct } from '../campaign/acts';
-import { atBattleLevel, nodeLevel, positionOf, raiseMapChar } from '../campaign/position';
+import { atBattleLevel, enemyStatPercentOf, nodeLevel, positionOf, raiseMapChar } from '../campaign/position';
 import { conditionContext, onConditions } from '../campaign/conditions';
 import { isJoined, planLieutenants } from '../campaign/lieutenants';
 import { relicStages } from '../campaign/relics';
@@ -121,7 +121,7 @@ export function deployPlayers(data: GameData, c: CampaignState, s: BattleState, 
  * a unit with `requires` only appears when they hold, story 9.5).
  */
 export function placeMapUnits(data: GameData, c: CampaignState, s: BattleState, defs: MapDef['units']): void {
-  const pct = data.balance.difficulty[c.settings.difficulty].enemyStatPercent;
+  const pct = enemyStatPercentOf(data, s);
   onConditions(conditionContext(data, c), onDifficulty(defs, c.settings.difficulty)).forEach((def, i) => {
     if (def.char && c.roster.some((r) => r.id === def.char)) return; // already recruited
     if (def.lieutenant && isJoined(c, def.lieutenant)) return; // a lieutenant who joined the company stays off the board (story 3.7)
