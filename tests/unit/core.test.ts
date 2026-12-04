@@ -231,7 +231,10 @@ describe('battle', () => {
       if (s.outcome) break;
     }
   });
+  // played on normal (review 2026-12-04: the tests had moved to easy for a regression that no longer exists; `pnpm sim prologue --runs 16` wins 100 %)
+  const normalStart = () => beginBattle(data, { ...campaign, settings: { ...campaign.settings, difficulty: 'normal' } }, 'prologue', campaign.roster.map((u) => u.id)).state;
   it('replays deterministically (concept/13 acceptance 10)', () => {
+    const start = normalStart();
     const a = autoplay(data, start);
     let s = start;
     for (const cmd of a.log) s = applyCommand(data, s, cmd).state;
@@ -239,7 +242,7 @@ describe('battle', () => {
     expect(a.state.outcome).toBe('victory');
   });
   it('finishing a victory advances the campaign', () => {
-    const { state } = autoplay(data, start);
+    const { state } = autoplay(data, normalStart());
     const { campaign: c, result } = finishBattle(data, campaign, state);
     expect(result.outcome).toBe('victory');
     expect(c.completed).toContain('prologue');
@@ -270,8 +273,8 @@ describe('step-by-step mechanics (concept/06 §10)', () => {
     const at = (d: 'easy' | 'normal' | 'hard') =>
       beginBattle(data, { ...campaign, settings: { ...campaign.settings, difficulty: d } }, 'prologue', campaign.roster.map((u) => u.id)).state;
     const foes = (s: BattleState) => s.units.filter((u) => u.team === 'enemy').length;
-    // Draft s1_p_paktnacht: 8 guards on easy and normal, 10 on hard; the announced side-gate wave of round 4 brings one more from normal on.
-    expect([foes(at('easy')), foes(at('normal')), foes(at('hard'))]).toEqual([8, 8, 10]);
+    // Encounter 2026-12-04: 7 guards on easy, 8 on normal, 11 on hard; the announced side-gate wave of round 4 brings 1 / 2 / 3 more (8 / 10 / 14 in total).
+    expect([foes(at('easy')), foes(at('normal')), foes(at('hard'))]).toEqual([7, 8, 11]);
     expect(data.maps.prologue_paktnacht!.reinforcements[0]!.units.some((u) => u.difficulty?.includes('hard') && !u.difficulty.includes('easy'))).toBe(true);
   });
   it('hands the avatar a tome after the second story mission', () => {

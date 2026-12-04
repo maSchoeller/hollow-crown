@@ -134,10 +134,13 @@ describe('1-1 Steckbriefe', () => {
     expect([levelAt(data, s, [8, 0]), levelAt(data, s, [4, 0]), levelAt(data, s, [12, 0]), levelAt(data, s, [7, 7]), levelAt(data, s, [7, 17])]).toEqual([1, 2, 2, 0, 0]);
     expect([at(s, 6, 1), at(s, 9, 1), at(s, 5, 0), at(s, 11, 0)]).toEqual(['stairs', 'stairs', 'stairs', 'stairs']);
     expect([levelAt(data, s, [6, 1]), levelAt(data, s, [5, 0])]).toEqual([0, 1]);
-    for (const id of ['h8', 'h9']) {
-      expect(unit(s, id).classId).toBe('marksman');
-      expect(levelAt(data, s, unit(s, id).pos!)).toBe(2);
-    }
+    // h8 stands on every difficulty, the second tower archer h9 only on hard (encounter redesign 2026-12-04)
+    expect(unit(s, 'h8').classId).toBe('marksman');
+    expect(levelAt(data, s, unit(s, 'h8').pos!)).toBe(2);
+    const h9 = data.maps.m1_1_steckbriefe!.units.find((u) => u.id === 'h9')!;
+    expect(h9.class).toBe('marksman');
+    expect(h9.difficulty).toEqual(['hard']);
+    expect(levelAt(data, s, h9.at)).toBe(2);
   });
 
   it('a walker climbs by the stairs, not through the wall, and strikes the tower archer from the upper stair', () => {

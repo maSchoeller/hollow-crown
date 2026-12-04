@@ -531,10 +531,10 @@
      "grass",
      "wall",
      "brazier",
-     "road",
-     "road",
-     "road",
-     "road",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
      "brazier",
      "wall",
      "grass",
@@ -544,12 +544,12 @@
      "grass",
      "grass",
      "gate",
-     "road",
-     "road",
-     "road",
-     "road",
-     "road",
-     "road",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
      "gate",
      "grass",
      "grass",
@@ -559,10 +559,10 @@
      "grass",
      "wall",
      "wall",
-     "road",
-     "road",
-     "road",
-     "road",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
      "wall",
      "wall",
      "grass",
@@ -573,10 +573,10 @@
      "grass",
      "wall",
      "plain",
-     "road",
-     "road",
-     "road",
-     "road",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
      "plain",
      "wall",
      "grass",
@@ -587,10 +587,10 @@
      "grass",
      "wall",
      "wall",
-     "road",
-     "road",
-     "road",
-     "road",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
      "wall",
      "wall",
      "grass",
@@ -601,10 +601,10 @@
      "grass",
      "wall",
      "plain",
-     "road",
-     "road",
-     "road",
-     "road",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
      "plain",
      "wall",
      "grass",
@@ -615,10 +615,10 @@
      "grass",
      "wall",
      "wall",
-     "road",
-     "road",
-     "road",
-     "road",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
      "wall",
      "wall",
      "grass",
@@ -1211,7 +1211,7 @@
       "id": "tg1",
       "nameKey": "unit.temple_guard.name",
       "classId": "skirmisher",
-      "level": 2,
+      "level": 1,
       "exp": 0,
       "stats": {
        "hp": 20,
@@ -1304,7 +1304,7 @@
       "id": "tg2",
       "nameKey": "unit.temple_guard.name",
       "classId": "vanguard",
-      "level": 2,
+      "level": 1,
       "exp": 0,
       "stats": {
        "hp": 21,
@@ -1397,7 +1397,7 @@
       "id": "tg3",
       "nameKey": "unit.temple_guard.name",
       "classId": "skirmisher",
-      "level": 1,
+      "level": 2,
       "exp": 0,
       "stats": {
        "hp": 20,
@@ -1581,10 +1581,10 @@
       "id": "tg5",
       "nameKey": "unit.temple_guard.name",
       "classId": "vanguard",
-      "level": 3,
+      "level": 2,
       "exp": 0,
       "stats": {
-       "hp": 23,
+       "hp": 21,
        "str": 5,
        "mag": 0,
        "skl": 4,
@@ -1661,7 +1661,7 @@
        6,
        10
       ],
-      "hp": 23,
+      "hp": 21,
       "acted": false,
       "moved": false,
       "downed": false,
@@ -1683,7 +1683,7 @@
       "id": "tg6",
       "nameKey": "unit.temple_guard.name",
       "classId": "skirmisher",
-      "level": 2,
+      "level": 1,
       "exp": 0,
       "stats": {
        "hp": 20,
@@ -1774,10 +1774,10 @@
       "id": "tg7",
       "nameKey": "unit.temple_guard.name",
       "classId": "vanguard",
-      "level": 3,
+      "level": 2,
       "exp": 0,
       "stats": {
-       "hp": 23,
+       "hp": 21,
        "str": 5,
        "mag": 0,
        "skl": 4,
@@ -1845,7 +1845,7 @@
        6,
        15
       ],
-      "hp": 23,
+      "hp": 21,
       "acted": false,
       "moved": false,
       "downed": false,
@@ -1865,10 +1865,10 @@
       "id": "tg8",
       "nameKey": "unit.temple_guard.name",
       "classId": "vanguard",
-      "level": 3,
+      "level": 2,
       "exp": 0,
       "stats": {
-       "hp": 23,
+       "hp": 21,
        "str": 5,
        "mag": 0,
        "skl": 4,
@@ -1936,7 +1936,7 @@
        7,
        15
       ],
-      "hp": 23,
+      "hp": 21,
       "acted": false,
       "moved": false,
       "downed": false,
@@ -2049,7 +2049,7 @@
       "id": "tg10",
       "nameKey": "unit.temple_guard.name",
       "classId": "skirmisher",
-      "level": 2,
+      "level": 1,
       "exp": 0,
       "stats": {
        "hp": 20,
@@ -2136,6 +2136,97 @@
        "profile": "trigger",
        "radius": 4,
        "then": "aggressive"
+      }
+     },
+     {
+      "id": "tg11",
+      "nameKey": "unit.temple_guard.name",
+      "classId": "vanguard",
+      "level": 2,
+      "exp": 0,
+      "stats": {
+       "hp": 21,
+       "str": 5,
+       "mag": 0,
+       "skl": 4,
+       "spd": 4,
+       "lck": 2,
+       "def": 5,
+       "res": 1
+      },
+      "growth": {
+       "hp": 75,
+       "str": 40,
+       "mag": 5,
+       "skl": 40,
+       "spd": 35,
+       "lck": 25,
+       "def": 35,
+       "res": 15
+      },
+      "gained": {
+       "hp": 0,
+       "str": 0,
+       "mag": 0,
+       "skl": 0,
+       "spd": 0,
+       "lck": 0,
+       "def": 0,
+       "res": 0
+      },
+      "expected": {
+       "hp": 0,
+       "str": 0,
+       "mag": 0,
+       "skl": 0,
+       "spd": 0,
+       "lck": 0,
+       "def": 0,
+       "res": 0
+      },
+      "flags": [],
+      "equip": {
+       "mainHand": {
+        "uid": "i27",
+        "def": "iron_lance",
+        "upgrade": 0,
+        "affixes": [],
+        "runes": []
+       }
+      },
+      "bag": [],
+      "scars": [],
+      "mastered": [],
+      "loadout": [],
+      "sp": {},
+      "promotionGain": {},
+      "secondPath": null,
+      "sprite": "temple_guard",
+      "portrait": "class_temple_guard",
+      "uid": "tg11",
+      "team": "enemy",
+      "pos": [
+       5,
+       13
+      ],
+      "startPos": [
+       5,
+       13
+      ],
+      "hp": 21,
+      "acted": false,
+      "moved": false,
+      "downed": false,
+      "bleed": 0,
+      "status": [],
+      "buffs": [],
+      "usedPerMap": {},
+      "freeUsed": {},
+      "dropUids": [],
+      "generic": true,
+      "fromRoster": false,
+      "ai": {
+       "profile": "hold"
       }
      }
     ],
@@ -2266,7 +2357,7 @@
      }
     },
     "flags": [],
-    "nextUid": 27,
+    "nextUid": 28,
     "avatarName": "Ilsa",
     "locked": [
      "triangle",
@@ -2292,7 +2383,7 @@
      "unit": "avatar",
      "to": [
       6,
-      8
+      5
      ],
      "action": {
       "kind": "wait"
@@ -2314,7 +2405,7 @@
      "unit": "brenna",
      "to": [
       7,
-      7
+      5
      ],
      "action": {
       "kind": "wait"
@@ -2324,8 +2415,8 @@
      "type": "act",
      "unit": "tobin",
      "to": [
-      6,
-      7
+      7,
+      4
      ],
      "action": {
       "kind": "wait"
@@ -2338,8 +2429,8 @@
      "type": "act",
      "unit": "avatar",
      "to": [
-      7,
-      6
+      9,
+      5
      ],
      "action": {
       "kind": "wait"
@@ -2360,26 +2451,24 @@
      "type": "act",
      "unit": "brenna",
      "to": [
-      4,
-      7
+      6,
+      5
      ],
      "action": {
       "kind": "attack",
       "target": "tg1",
-      "weapon": "i8"
+      "weapon": "i7"
      }
     },
     {
      "type": "act",
      "unit": "tobin",
      "to": [
-      6,
+      7,
       8
      ],
      "action": {
-      "kind": "attack",
-      "target": "tg1",
-      "weapon": "i11"
+      "kind": "wait"
      }
     },
     {
@@ -2389,8 +2478,8 @@
      "type": "act",
      "unit": "avatar",
      "to": [
-      7,
-      6
+      6,
+      3
      ],
      "action": {
       "kind": "wait"

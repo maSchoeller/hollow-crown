@@ -1,7 +1,7 @@
 /** Terrain lens of the battle board (story 16.11): the legend under the top bar, the one-time hint and the swatch colours shared with the tile card. */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { type GameData, type LensKind, costLabel } from '../../core';
+import { type GameData, type LensKind, restLabel } from '../../core';
 import { t } from '../../i18n';
 import { Icon } from '../../ui/icons';
 import { coachSeen, markCoachSeen } from '../state/coachHints';
@@ -67,12 +67,12 @@ export function useCoachHint(id: string, ready: boolean, ms: number): boolean {
   return shown;
 }
 
-/** "noch n": the movement left at the end of the planned path, an ember pill with the boot (n in whole points, halves as "½"). */
+/** "noch n": the movement left at the end of the planned path, an ember pill with the boot (n in whole points, rounded down to halves, "½"). */
 export function RestPill({ rest }: { rest: number }) {
   return (
     <span class="lens-rest">
       <Icon name="boot" size={12} />
-      {t('ui.pathRest', { n: costLabel(rest) })}
+      {t('ui.pathRest', { n: restLabel(rest) })}
     </span>
   );
 }

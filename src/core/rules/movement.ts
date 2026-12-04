@@ -85,6 +85,9 @@ export function moveCostOf(data: GameData, id: string, moveType: MoveType): numb
   return data.terrain[id]?.cost[moveType] ?? null;
 }
 
+/** Movement costs are multiples of 1/COST_SCALE (the grain of `terrainSchema`): distance fields keep one bucket per such step, and the sums stay exact in floating point. */
+export const COST_SCALE = 16;
+
 const minSteps = new WeakMap<object, number>();
 
 /**

@@ -31,6 +31,8 @@ export interface RunRow {
   turns: number;
   /** every fall to 0 HP (also those rescued later) */
   downs: number;
+  /** player units that really died in the battle (a downed unit finished off by a foe; not those only down, not those rescued), review 2026-12-04; missing in rows cached before */
+  deaths?: number;
   /** player unit ids down or dead at the end */
   fallen: string[];
   /** units of the defeat objectives that were lost */
@@ -69,6 +71,8 @@ export interface CellStats {
   winCI: [number, number];
   /** mean downs per arrived run */
   downsAvg: number;
+  /** mean player deaths per arrived run (`RunRow.deaths`; the permanent losses a victory costs) */
+  deathsAvg?: number;
   /** share of arrived runs in which a lord (defeat-objective unit, any team) fell to 0 HP at some time, also when rescued later */
   lordDownRate: number;
   /**

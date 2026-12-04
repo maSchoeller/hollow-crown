@@ -35,7 +35,7 @@ interface Golden {
 }
 
 const company = ['avatar', 'lucan', 'brenna', 'tobin'];
-const prologueUnits = [...company, ...Array.from({ length: 10 }, (_, i) => `tg${i + 1}`)];
+const prologueUnits = [...company, ...Array.from({ length: 11 }, (_, i) => `tg${i + 1}`)];
 const golden: Record<string, Golden> = {
   // the running prologue battle, saved in the second player round (generate.ts)
   'format2-auto.json': { roster: company, units: prologueUnits, commands: 11, turn: 3 },

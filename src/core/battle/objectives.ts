@@ -7,7 +7,7 @@ import type { BattleState, BattleUnit } from '../state';
 import { active, areaTiles, clone, findUnit, inArea, inBounds, neighbors, onDifficulty, onMap, unitAt } from '../util';
 import { activeVictory, escapeProgress, leftAlive, mustUnits } from './activeVictory';
 import { battleUnitFromPlan } from './create';
-import { atBattleLevel, raiseMapChar } from '../campaign/position';
+import { atBattleLevel, enemyStatPercentOf, raiseMapChar } from '../campaign/position';
 import { noteLieutenantSight } from './lieutenantSight';
 import { levelsLink } from '../rules/movement';
 
@@ -238,7 +238,7 @@ export function sideObjectiveSpots(data: GameData, s: BattleState, o: SideObject
 
 /** Spawns map-defined units near their position if the tile is taken. */
 export function spawnUnits(data: GameData, s: BattleState, defs: MapUnitDef[], reinforcement: boolean, events: GameEvent[]): void {
-  const pct = data.balance.difficulty[s.settings.difficulty].enemyStatPercent;
+  const pct = enemyStatPercentOf(data, s);
   for (const def of onDifficulty(defs, s.settings.difficulty)) {
     // a lieutenant is built from the plan of the battle start; one who joined the company is not in it and stays off the board
     const known = !!def.lieutenant && !!data.lieutenants?.[def.lieutenant];

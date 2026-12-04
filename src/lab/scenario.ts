@@ -35,6 +35,7 @@ import {
   battleUnitFromPlan,
   beginBattle,
   computeStats,
+  enemyStatPercentOf,
   findNode,
   loadedActs,
   nodeAct,
@@ -271,7 +272,7 @@ export function buildLab(data: GameData, raw: unknown, fixtures?: FixtureMapSour
     checkTile(s, def.at, `add[${i}].at`);
     const uid = def.id ?? def.char ?? `lab${i}`;
     if (s.units.some((u) => u.uid === uid)) fail(`add[${i}]: uid "${uid}" is taken`);
-    const pct = def.team === 'enemy' ? data.balance.difficulty[sc.difficulty].enemyStatPercent : 0;
+    const pct = def.team === 'enemy' ? enemyStatPercentOf(data, s) : 0;
     s.units.push(battleUnitFromPlan(data, atPosition(def, s.positionLevel), s, pct, uid));
   });
 
