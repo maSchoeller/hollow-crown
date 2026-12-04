@@ -1,0 +1,14 @@
+# The start page of the lab UI: every story mission of act 1 on all difficulties with three players. The traffic light measures the
+# reference player ("Durchschnittsspieler", simulation.referenceProfile = average); novice and optimizer are shown next to it.
+# Every player brings the army a simulated player of the same profile really has (campaign sim with home heuristic).
+id: overview
+title: Übersicht Akt 1 (Durchschnittsspieler, Anfänger, Optimierer)
+note: Army = campaign of the same player. Reference = average.
+seed: 1
+runs: 20
+matrix:
+  nodes: [prologue, m1_1, m1_2, m1_3, m1_4, m1_5, m1_6, m1_7, m1_8]
+  difficulties: [easy, normal, hard]
+  players: [average, novice, optimizer]
+  armies:
+    - { kind: campaign, profile: $player }

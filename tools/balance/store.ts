@@ -41,6 +41,11 @@ function hashFiles(files: string[], root: string): string {
 
 const fwd = (f: string) => f.replaceAll(sep, '/');
 
+/** The dev server lives for hours: it forgets the memoised hashes to see edits of the content and the engine. */
+export function resetHashMemo(): void {
+  contentHashMemo = engineHashMemo = recorderHashMemo = undefined;
+}
+
 let contentHashMemo: string | undefined;
 let engineHashMemo: string | undefined;
 
@@ -55,8 +60,8 @@ export function engineHash(root = process.cwd()): string {
     [
       ...walk(join(root, 'src', 'core'), (f) => f.endsWith('.ts')),
       ...walk(join(root, 'src', 'content'), (f) => f.endsWith('.ts')),
-      ...walk(join(root, 'src', 'lab'), (f) => /balance\w*\.ts$/.test(f)),
-      ...walk(join(root, 'tools'), (f) => /\/(sim\w*|enemyPhase)\.ts$/.test(fwd(f)) || /\/balance\/(?!cli|record|why)[^/]+\.ts$/.test(fwd(f))),
+      ...walk(join(root, 'src', 'lab'), (f) => /balance(?!Api)\w*\.ts$/.test(f)),
+      ...walk(join(root, 'tools'), (f) => /\/(sim\w*|enemyPhase)\.ts$/.test(fwd(f)) || /\/balance\/(?!cli|record|why|api|meta|vitePlugin)[^/]+\.ts$/.test(fwd(f))),
     ],
     root,
   ));

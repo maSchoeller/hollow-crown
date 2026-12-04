@@ -28,6 +28,14 @@
  *     Records the cell's lost runs (default at most 20, reusing stored records) and says what ended them: who went down in which round,
  *     by which foe and damage, how many foes were left, which player units dealt little damage.
  *
+ * pnpm balance meta                      the content as the UI needs it (missions, profiles, style sliders, presets), JSON on stdout
+ * `enemy <node> --json` and `record ... --json` print JSON ({node, difficulties} / {file}) for the dev API.
+ *
+ * The graphical UI (dev only, nothing of it is in the build): `pnpm dev`, then open http://localhost:5173/lab.html (page lab.html,
+ * code src/devtools/lab). The serve-only Vite plugin tools/balance/vitePlugin.ts answers /__lab/api/* and runs this CLI as a child
+ * process (one run at a time, specs of the "Neuer Lauf" dialog go to .sim/lab/specs/). The UI never writes content files; it shows the
+ * `--set` lines to copy. Single page: `#/uebersicht`, `#/protokoll/<experiment>/<cellKey>/<seed>`, ...
+ *
  * Army sources, patches and overrides are documented in src/lab/balanceTypes.ts; the output store is .sim/lab/ (git-ignored).
  */
 import { availableParallelism } from 'node:os';
@@ -49,6 +57,7 @@ import { recordRun, saveRecord } from './record';
 import { assertCanSave, listExperiments, runExperiment, saveExperiment } from './run';
 import { dirs, hashOf, readJson } from './store';
 import { recordLostRuns, whyLines } from './why';
+import { contentMeta } from './meta';
 
 const PRESETS = join(dirname(fileURLToPath(import.meta.url)), 'presets');
 
@@ -195,6 +204,7 @@ function enemy(args: string[]): void {
   const data = loadContentWithOverrides([]).data;
   const node = resolveNode(data, token);
   const diffs: Difficulty[] = o.has('difficulty') ? [o.one('difficulty') as Difficulty] : ['easy', 'normal', 'hard'];
+  if (o.has('json')) return void console.log(JSON.stringify({ node: node.id, difficulties: Object.fromEntries(diffs.map((d) => [d, enemySummary(data, node.id, d)])) }));
   console.log(`${node.id} (${node.map}), expected level ${node.expectedLevel ?? 'by position'}`);
   for (const d of diffs) {
     const e = enemySummary(data, node.id, d);
@@ -283,6 +293,7 @@ function recordCmd(args: string[]): void {
     rec = recordRun(cell, seed, expected ? { expected } : {});
   }
   const file = saveRecord(rec);
+  if (o.has('json')) return void console.log(JSON.stringify({ file }));
   const s = rec.summary;
   console.log(`${rec.cell.label}: seed ${rec.seed} ${rec.outcome} in round ${rec.turns}, ${rec.frames.length} frames, ${s.losses.length} player unit(s) out, ${((performance.now() - t0) / 1000).toFixed(1)} s → ${file}`);
   if (o.has('print')) printRecord(rec, o);
@@ -309,8 +320,9 @@ try {
   else if (cmd === 'enemy') enemy(rest);
   else if (cmd === 'record') recordCmd(rest);
   else if (cmd === 'why') whyCmd(rest);
+  else if (cmd === 'meta') console.log(JSON.stringify(contentMeta()));
   else {
-    console.error(`${cmd ? `unknown command "${cmd}"; ` : ''}usage: pnpm balance run <spec|preset> | list [--json] | diff <a> <b> | enemy <node> | record <exp> | why <exp> (see the header of tools/balance/cli.ts)`);
+    console.error(`${cmd ? `unknown command "${cmd}"; ` : ''}usage: pnpm balance run <spec|preset> | list [--json] | diff <a> <b> | enemy <node> | record <exp> | why <exp> | meta (see the header of tools/balance/cli.ts)`);
     process.exit(cmd ? 1 : 0);
   }
   process.exit(0);

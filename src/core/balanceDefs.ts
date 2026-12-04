@@ -214,6 +214,8 @@ export interface Balance {
     hire: { reserve: number };
     /** simulated player profiles (`pnpm sim --profile`): how a kind of player fights and uses the home; sim-only values */
     profiles: Record<string, SimProfile>;
+    /** the profile the balancing lab's traffic light measures (the average player); a key of `profiles` */
+    referenceProfile: string;
   };
   /** Nebel (story 2.6): `baseVision` plus the highest of `roleBonus` (class role) and `moveTypeBonus`; sight ends behind `blockers` terrain */
   /** height levels (GDD): range bonus from above, move types free of the connectors, connectors a melee blow reaches over */
