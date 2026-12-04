@@ -43,6 +43,12 @@ export interface AutoPhase {
   order: string[];
   /** unit uid -> the foe uid it is meant to hit */
   focus: Record<string, string>;
+  /** the turn the plan was made for (a plan of an earlier turn is never used) */
+  turn: number;
+  /** foe uid -> the units assigned to it in the order they act; the last one is the finisher */
+  groups: Record<string, string[]>;
+  /** units that can kill their foe alone (they act first) */
+  solo: string[];
 }
 
 /**

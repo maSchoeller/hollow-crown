@@ -73,11 +73,11 @@ export const STYLE_KNOBS: Array<Omit<StyleKnob, 'default'>> = [
   { key: 'hitAndRun', label: 'Nachsetzen', hint: 'Nach einem Angriff, der es erlaubt, zieht die Figur auf ein sichereres Feld.', type: 'boolean', min: 0, max: 1, step: 1 },
   { key: 'items', label: 'Gegenstände einsetzen', hint: 'Wirft Bomben, wenn sie sicher töten, und trinkt Heilsalbe gegen Brand und Verlangsamung.', type: 'boolean', min: 0, max: 1, step: 1 },
   { key: 'allyHeal', label: 'Heiltrank weitergeben', hint: 'Gibt einem verletzten Nachbarn per Tausch einen Heiltrank.', type: 'boolean', min: 0, max: 1, step: 1 },
-  { key: 'focusFire', label: 'Gemeinsames Ziel', hint: 'Wie stark die Gruppe ihre Reihenfolge und ihren Schaden auf ein Ziel pro Phase abstimmt (0 = jede Figur für sich). Noch ohne Wirkung: wird in den nächsten Arbeitsschritten eingebaut.', type: 'number', min: 0, max: 1, step: 0.1 },
+  { key: 'focusFire', label: 'Gemeinsames Ziel', hint: 'Wie stark die Gruppe ihre Reihenfolge und ihren Schaden auf ein Ziel pro Phase abstimmt (0 = jede Figur für sich).', type: 'number', min: 0, max: 1, step: 0.1 },
   {
     key: 'dangerModel',
     label: 'Gefahr bemessen nach',
-    hint: 'Ob ein Feld nach der Zahl der Gegner, die es bedrohen, oder nach deren erwartetem Schaden als gefährlich gilt. Noch ohne Wirkung: wird in den nächsten Arbeitsschritten eingebaut.',
+    hint: 'Ob ein Feld nach der Zahl der Gegner, die es bedrohen, oder nach deren erwartetem Schaden als gefährlich gilt. Bei „erwartetem Schaden“ zählt für Figuren, die überleben müssen, auch die tödliche Summe aller Gegner.',
     type: 'choice',
     min: 0,
     max: 0,
@@ -87,7 +87,7 @@ export const STYLE_KNOBS: Array<Omit<StyleKnob, 'default'>> = [
       { value: 'damage', label: 'erwartetem Schaden' },
     ],
   },
-  { key: 'terrain', label: 'Geländewahl', hint: 'Wie stark die Figur beim Ziehen unter gleich nahen Feldern das mit gutem Gelände und enger Stelle wählt. Noch ohne Wirkung: wird in den nächsten Arbeitsschritten eingebaut.', type: 'number', min: 0, max: 1, step: 0.1 },
+  { key: 'terrain', label: 'Geländewahl', hint: 'Wie stark die Figur beim Ziehen unter gleich nahen Feldern das mit gutem Gelände und enger Stelle wählt.', type: 'number', min: 0, max: 1, step: 0.1 },
   { key: 'sideObjectives', label: 'Nebenziele verfolgen', hint: 'Steuert Dörfer, Truhen, Gespräche und Bedingungen der Nebenziele an. Noch ohne Wirkung: wird in den nächsten Arbeitsschritten eingebaut.', type: 'boolean', min: 0, max: 1, step: 1 },
 ];
 

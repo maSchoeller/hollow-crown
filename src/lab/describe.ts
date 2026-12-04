@@ -137,6 +137,12 @@ export const SENTENCES = {
   // decisions and tags of the tactics track (placeholders)
   decPhase: 'Gemeinsamer Plan der Phase: {note}',
   tagFocus: 'Gemeinsames Ziel: die Gruppe konzentriert ihren Schaden auf {t}',
+  tagFocusBy: 'Gemeinsames Ziel: Die Gruppe kann {t} in dieser Phase erledigen ({n} Figuren), den letzten Schlag führt {f}',
+  tagFocusFirst: 'Handelt zuerst: kann {t} allein erledigen',
+  tagFocusHurt: 'Zieht den Schaden auf einen bereits verletzten Gegner (kein Streuen)',
+  tagDangerValue: 'Gefahr auf dem Feld: {v} (nach erwartetem Schaden)',
+  tagDangerTop: 'Größte Gefahr dort: {f}',
+  tagLethal: 'Auf diesem Feld könnten die Gegner die Figur zusammen töten: sie sucht das sicherste erreichbare Feld',
   tagTerrain: 'Gelände: wählt unter gleich nahen Feldern das mit dem besseren Gelände',
   tagDangerDamage: 'Gefahr: nach erwartetem Schaden bewertet statt nach der Zahl der Gegner',
   // decisions and tags of the side-objective track (placeholders)
@@ -673,7 +679,16 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
   }
   // labels that ride on a decision (the tracks add theirs here); `mistake` is written by the kind above
   for (const tag of d.tags ?? []) {
-    if (tag === 'focus') out.push(fill('tagFocus', { t }));
+    if (tag === 'focus') {
+      // with `focus-by:<finisher>:<n>` the longer sentence says who finishes the target
+      const by = (d.tags ?? []).find((x) => x.startsWith('focus-by:'));
+      const [, fin, n] = by ? by.split(':') : [];
+      out.push(by ? fill('tagFocusBy', { t, n: n ?? '?', f: fin === d.unit ? 'sie selbst' : unitLabel(ctx, fin) }) : fill('tagFocus', { t }));
+    } else if (tag === 'focus-first') out.push(fill('tagFocusFirst', { t }));
+    else if (tag === 'focus-hurt') out.push(fill('tagFocusHurt', {}));
+    else if (tag.startsWith('danger:') && tag !== 'danger:damage') out.push(fill('tagDangerValue', { v: tag.slice(7) }));
+    else if (tag.startsWith('danger-top:')) out.push(fill('tagDangerTop', { f: unitLabel(ctx, tag.slice(11)) }));
+    else if (tag === 'lethal') out.push(fill('tagLethal', {}));
     else if (tag === 'terrain') out.push(fill('tagTerrain', {}));
     else if (tag === 'danger:damage') out.push(fill('tagDangerDamage', {}));
     else if (tag.startsWith('side:')) out.push(fill('tagSide', { id: tag.slice(5) }));
