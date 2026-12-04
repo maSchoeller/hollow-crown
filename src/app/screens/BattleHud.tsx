@@ -536,7 +536,7 @@ export function ForecastCard({
       </span>
     );
   };
-  const hpCell = (s: Forecast['attacker'], u: BattleUnit, after: number, flees: boolean) => (
+  const hpCell = (s: Forecast['attacker'], u: BattleUnit, after: number, flees: boolean, stands: boolean) => (
     <span class="hud-fc__hp">
       <span class={`hud-hp${flees ? ' is-flees' : ''}`}>
         {s.hpBefore} →{' '}
@@ -547,7 +547,7 @@ export function ForecastCard({
         ) : (
           after
         )}
-        {!flees && s.lastStand && after <= 1 && <small class="hud-fc__stand"> {t('ui.battle.preview.lastStand')}</small>}
+        {!flees && stands && <small class="hud-fc__stand"> {t('ui.battle.preview.lastStand')}</small>}
       </span>
       <span class={`hud-bar ${teamClass(u.team)}`}>
         <i class="hud-bar__keep" style={{ width: `${Math.max(0, Math.min(100, (after / Math.max(1, s.maxHp)) * 100))}%` }} />
@@ -582,9 +582,9 @@ export function ForecastCard({
           {val(f.defender, 'crit')}
         </div>
         <div class="hud-fc__row">
-          {hpCell(f.attacker, a, f.attackerHpAfter, f.attackerFlees)}
+          {hpCell(f.attacker, a, f.attackerHpAfter, f.attackerFlees, f.attackerStands)}
           <span class="hud-l1">{t('ui.fc.hpAfter')}</span>
-          {hpCell(f.defender, d, f.defenderHpAfter, f.defenderFlees)}
+          {hpCell(f.defender, d, f.defenderHpAfter, f.defenderFlees, f.defenderStands)}
         </div>
       </div>
       <StatusLine data={data} side={f.attacker} knockbackBlocked={f.attacker.knockback?.blocked} />

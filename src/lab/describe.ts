@@ -31,7 +31,7 @@ export const SENTENCES = {
   trapTriggered: '{u} löst eine Falle auf {at} aus: {damage} Schaden',
   heal: '{u} wird um {amount} geheilt{by}, {hp}/{max} LP',
   downed: '{u} geht zu Boden',
-  lastStand: '{u} hält stand (1 TP, der nächste tödliche Treffer verliert)',
+  lastStand: '{u} bäumt sich auf (1 TP, der nächste tödliche Treffer verliert)',
   bleed: '{u} blutet aus ({turns}/{max})',
   died: '{u} stirbt',
   fled: '{u} flieht vom Feld{by}',

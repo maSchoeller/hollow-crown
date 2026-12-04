@@ -83,8 +83,8 @@
 }
 /* the lord's last stand: warm banner with a second line (DESIGN.md: flat, no hard shadow) */
 .banner.stand {
-  background: var(--hc-ember);
-  color: #fff;
+  background: var(--hc-line);
+  color: var(--hc-cream);
   box-shadow: var(--hc-soft-shadow);
   animation-duration: 1.9s;
 }

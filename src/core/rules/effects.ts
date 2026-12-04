@@ -121,7 +121,8 @@ export function damageUnit(
 ): boolean {
   if (!onMap(u) || u.downed || u.untargetable || amount <= 0) return false;
   u.hp = Math.max(0, u.hp - amount);
-  events.push({ t: 'damage', unit: u.uid, amount, hpAfter: u.hp, cause });
+  // a lord's ready last stand holds at 1 HP: the event already says so
+  events.push({ t: 'damage', unit: u.uid, amount, hpAfter: u.hp <= 0 && lastStandReady(data, s, u) ? 1 : u.hp, cause });
   if (u.hp <= 0) {
     knockOut(data, s, u, events, by);
     return u.hp <= 0; // false when a lord's last stand held

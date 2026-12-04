@@ -68,6 +68,9 @@ export interface Forecast {
   /** a lieutenant who would reach 0 HP flees instead of dying (story 3.2): the preview shows "flees" instead of 0 */
   attackerFlees: boolean;
   defenderFlees: boolean;
+  /** the lord's last stand would trigger on this side in this combat (not merely ready) */
+  attackerStands: boolean;
+  defenderStands: boolean;
 }
 
 const TRIANGLE_TYPES = ['sword', 'axe', 'lance'];
@@ -103,9 +106,11 @@ export function elementMultiplier(data: GameData, el: Element | undefined, aff: 
 export function hitDamage(data: GameData, atk: number, def: number, triangle: number, elementMult: number): number {
   const b = data.balance;
   const base = atk - def;
-  let dmg = Math.floor((base + triangle * b.triangle.damage) * elementMult);
-  const cap = Math.floor(Math.max(0, base) * (1 + b.element.maxBonusPercent / 100));
-  if (base > 0 && dmg > cap) dmg = cap;
+  const withTriangle = base + triangle * b.triangle.damage;
+  let dmg = Math.floor(withTriangle * elementMult);
+  // the element cap limits the element multiplier only, the triangle bonus stays whole
+  const cap = Math.floor(Math.max(0, withTriangle) * (1 + b.element.maxBonusPercent / 100));
+  if (withTriangle > 0 && dmg > cap) dmg = cap;
   return dmg;
 }
 
@@ -367,14 +372,15 @@ export function forecast(
     let aHp = a.hp;
     let dHp = d.hp;
     let stands = false;
+    let standSide: 'a' | 'd' | undefined;
     for (const who of order) {
       if (aHp <= 0 || dHp <= 0 || stands) break;
       if (who === 'a') {
         dHp = Math.max(0, dHp - ac.side.damage);
-        if (dHp <= 0 && dc.side.lastStand) [dHp, stands] = [1, true];
+        if (dHp <= 0 && dc.side.lastStand) [dHp, stands, standSide] = [1, true, 'd'];
       } else {
         aHp = Math.max(0, aHp - dc.side.damage);
-        if (aHp <= 0 && ac.side.lastStand) [aHp, stands] = [1, true];
+        if (aHp <= 0 && ac.side.lastStand) [aHp, stands, standSide] = [1, true, 'a'];
       }
     }
     if (tandem && !stands && aHp > 0 && dHp > 0) dHp = Math.max(0, dHp - tandem.damage);
@@ -389,6 +395,8 @@ export function forecast(
       defenderHpAfter: dHp,
       attackerFlees: aHp <= 0 && fleesAtZero(a),
       defenderFlees: dHp <= 0 && fleesAtZero(d),
+      attackerStands: standSide === 'a',
+      defenderStands: standSide === 'd',
     };
   } finally {
     a.pos = savedPos;
@@ -431,7 +439,7 @@ function knockback(data: GameData, s: BattleState, attacker: BattleUnit, target:
     const extra = data.balance.status.knockbackBlockedDamage;
     target.hp = Math.max(0, target.hp - extra);
     events.push({ t: 'knockback', unit: target.uid, from, to: from, blocked: true });
-    events.push({ t: 'damage', unit: target.uid, amount: extra, hpAfter: target.hp, cause: 'item' });
+    events.push({ t: 'damage', unit: target.uid, amount: extra, hpAfter: target.hp <= 0 && lastStandReady(data, s, target) ? 1 : target.hp, cause: 'item' });
     if (target.hp <= 0) knockOut(data, s, target, events, attacker.uid);
   } else {
     target.pos = to;
@@ -601,8 +609,8 @@ export function resolveAttack(
       if (p.team !== 'enemy' && d.team === 'enemy' && (d.gone === 'dead' || d.gone === 'fled') && p.equip.mainHand) recordKill(data, p, d, p.equip.mainHand, events);
     }
   }
-  if (landed.a && active(d)) applyOnHitEffects(data, s, a, d, f.attacker, aWp, events);
-  if (landed.d && active(a)) applyOnHitEffects(data, s, d, a, f.defender, dWp, events);
+  if (landed.a && active(d) && stood !== d) applyOnHitEffects(data, s, a, d, f.attacker, aWp, events);
+  if (landed.d && active(a) && stood !== a) applyOnHitEffects(data, s, d, a, f.defender, dWp, events);
   if (landed.a && aWp?.terrainOnHit && (d.gone === 'dead' || d.gone === 'fled') && d.pos && ruleOn(s, 'elements')) {
     // a kill still sets the tile alight (fire spreading from the strike)
     if (aWp.terrainOnHit === 'ignite') igniteTile(data, s, d.pos, 'ignite', events);

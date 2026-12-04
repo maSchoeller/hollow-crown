@@ -2,7 +2,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import { applyCommand, forecast, seedRng, type BattleState, type GameData, type GameEvent } from '../../src/core';
-import { resolveAttack } from '../../src/core/rules/combat';
+import { hitDamage, resolveAttack } from '../../src/core/rules/combat';
+import { damageUnit } from '../../src/core/rules/effects';
 import { labState, labUnit } from '../fixtures/lab';
 
 let data: GameData;
@@ -38,6 +39,23 @@ describe('last stand and spread penalty together', () => {
     expect(spread).toBeGreaterThan(0);
   });
 
+  it('on normal and easy the lord is left alone for the rest of the phase in which his stand fired', () => {
+    let fired = 0;
+    for (const seed of Array.from({ length: 30 }, (_, i) => i + 1)) {
+      for (const diff of ['normal', 'easy'] as const) {
+        const s = situation(diff, seed);
+        const { events } = phase(s);
+        const at = events.findIndex((e) => e.t === 'lastStand');
+        if (at < 0) continue;
+        fired++;
+        const after = events.slice(at).filter((e) => e.t === 'combat' && e.defender === (events[at] as { unit: string }).unit);
+        expect(after, `${diff} seed ${seed}`).toHaveLength(0);
+        expect(s.outcome, `${diff} seed ${seed}`).toBeNull();
+      }
+    }
+    expect(fired).toBeGreaterThan(0);
+  });
+
   it('on hard (no last stand, no spread) the lord is attacked and loses at once', () => {
     const { hits } = phase(situation('hard'));
     expect(hits.avatar ?? 0).toBeGreaterThan(0);
@@ -57,5 +75,41 @@ describe('stronger triangle (D3) in preview and resolution', () => {
     resolveAttack(data, s, atk.uid, mate.uid, undefined, events);
     const first = events.find((e) => e.t === 'strike' && e.attacker === atk.uid && e.hit && !e.crit);
     if (first && first.t === 'strike') expect(first.dmg).toBe(f.attacker.damage);
+  });
+
+  it('the element cap leaves the triangle bonus whole at low base damage', () => {
+    const tri = data.balance.triangle.damage;
+    expect(hitDamage(data, 5, 3, 1, 1)).toBe(2 + tri);
+    expect(hitDamage(data, 5, 3, -1, 1)).toBe(Math.max(0, 2 - tri));
+  });
+});
+
+describe('last stand: events and on-hit effects', () => {
+  it('a trap damage event reports 1 HP when the stand holds', () => {
+    const s = situation('normal');
+    const lord = labUnit(s, 'avatar');
+    const events: GameEvent[] = [];
+    damageUnit(data, s, lord, 50, 'trap', events);
+    const dmg = events.find((e) => e.t === 'damage');
+    expect(dmg && dmg.t === 'damage' && dmg.hpAfter).toBe(1);
+    expect(lord.hp).toBe(1);
+    expect(s.outcome).toBeNull();
+  });
+
+  it('a blocked knockback does not finish a lord who has just stood', () => {
+    let stood = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const { state: s } = labState(data, 'laststand-knockback');
+      s.rng = seedRng(seed);
+      const lucan = labUnit(s, 'lucan');
+      const events: GameEvent[] = [];
+      resolveAttack(data, s, 'lab_mage', lucan.uid, undefined, events);
+      if (events.some((e) => e.t === 'lastStand')) {
+        stood++;
+        expect(s.outcome, `seed ${seed}`).toBeNull();
+        expect(lucan.hp, `seed ${seed}`).toBe(1);
+      }
+    }
+    expect(stood).toBeGreaterThan(0);
   });
 });
