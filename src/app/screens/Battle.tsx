@@ -424,7 +424,12 @@ export function Battle() {
           </div>
         )}
         {cutIn && <CutIn cut={cutIn} onDone={() => setCutIn((c) => (c?.seq === cutIn.seq ? null : c))} />}
-        {banner && <div class={`banner ${banner.cls}`}>{banner.text}</div>}
+        {banner && (
+          <div class={`banner ${banner.cls}`}>
+            {banner.text}
+            {banner.sub && <small class="banner__sub">{banner.sub}</small>}
+          </div>
+        )}
         {toast && <Toast text={toast.text} lead={toast.item && <ItemImage data={data} item={toast.item} size={32} />} onDone={() => setToastState(null)} />}
       </div>
       {wide && <div class="side">{sheet}</div>}

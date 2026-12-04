@@ -295,6 +295,8 @@ export interface Balance {
       enemyAffixes: boolean;
       aiDangerAware?: boolean;
       ambushReinforcements?: boolean;
+      /** the first lethal hit on a lord (`mustSurvive`) leaves 1 HP, once per battle (Produktinhaber 2026-12-04); absent = off */
+      lordLastStand?: boolean;
     }
   >;
   ai: {

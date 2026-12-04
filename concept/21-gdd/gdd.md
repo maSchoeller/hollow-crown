@@ -83,7 +83,8 @@ Der Proof of Concept (Prolog, Kap. 1–2) hat Kampfgefühl und Bedienung bestät
 ### Sieg und Niederlage
 
 - **Mission gewonnen:** Hauptziel erfüllt (siehe Missionsziele). Leutnants und Bosse mit Fluchtregel gelten als besiegt, sobald sie geflohen sind.
-- **Mission verloren:** Avatar oder Lucan fällt auf 0 TP; ein Schutzziel fällt (`defend`, `escort`, `protect_npc` als Pflicht); bei `defend` erreicht ein Gegner das Verteidigungsfeld; bei `treasure` läuft das Rundenlimit ab. `survive` gewinnt man durch Erreichen des Rundenlimits. **`defend` und `survive` enden vorzeitig mit dem Sieg**, sobald kein Gegner mehr auf dem Feld steht und keine Verstärkungswelle oder kein Spawn-Trigger mehr aussteht (leere Runden müssen nicht übersprungen werden); ein gefallenes Schutzziel verliert weiterhin zuerst.
+- **Mission verloren:** Avatar oder Lucan fällt auf 0 TP (auf Leicht und Normal erst beim zweiten tödlichen Treffer, siehe „Letztes Aufbäumen“); ein Schutzziel fällt (`defend`, `escort`, `protect_npc` als Pflicht); bei `defend` erreicht ein Gegner das Verteidigungsfeld; bei `treasure` läuft das Rundenlimit ab. `survive` gewinnt man durch Erreichen des Rundenlimits. **`defend` und `survive` enden vorzeitig mit dem Sieg**, sobald kein Gegner mehr auf dem Feld steht und keine Verstärkungswelle oder kein Spawn-Trigger mehr aussteht (leere Runden müssen nicht übersprungen werden); ein gefallenes Schutzziel verliert weiterhin zuerst.
+- **Letztes Aufbäumen des Fürsten (Produktinhaber 2026-12-04):** Auf **Leicht und Normal** bleibt Avatar oder Lucan beim ersten tödlichen Treffer eines Kampfes mit 1 TP stehen, einmal je Kampf und Figur, gleich welche Quelle (Angriff, Gegenschlag, Zauber, Falle, Gelände, Brand). Der Kampf, in dem das geschieht, endet für ihn an dieser Stelle (kein zweiter Schlag derselben Begegnung). Ein Banner „Rhen hält stand!“ mit der Zeile, dass der nächste Treffer die Niederlage bedeutet, die Einheitenkarte zeigt „Standhaft bereit/verbraucht“. Kampfvorschau, Gefahrenanzeige und Gegner-KI rechnen mit derselben Regel (kein Kill, der nicht möglich ist). **Schwer:** 0 TP = sofort Niederlage. Nur Figuren mit `mustSurvive` (die Fürsten); Schutzziele (`escort`, `defend`, `protect_npc`) und Heimsuchungen sind ausgenommen. Schalter `difficulty.<stufe>.lordLastStand` in `balance.yaml`.
 - **Neustart:** setzt alles auf den Missionsbeginn bzw. Rundenbeginn zurück, auch Tode.
 
 | Tod-Modus | Runde neu starten | Mission neu starten | Spielstände |
@@ -108,7 +109,7 @@ Die Kampfregeln des Proof of Concept gelten unverändert; Formeln und alle Werte
 - **Elemente** Feuer > Wind > Erde > Wasser > Feuer, Licht ↔ Dunkel (×1,2 / ×0,8), Element + Dreieck max. +40 %.
 - **Status** (2 Runden): Brennen 10 % max. TP, Nass −3 SPD, Verlangsamt −1 MOV, Rückstoß 1 Feld.
 - **Supports** C/B/A/S mit Nachbarbonus, Tandem ab B (50 %), Schutz ab A (20 %/30 %), Trauer −10 Treffer für 3 Missionen.
-- **Tod-Modi:** Klassik sofort tot; Standard niedergestreckt → Bergen (Narbe) → sonst Tod; Casual Rückzug ohne Narbe. Avatar oder Lucan bei 0 TP = Niederlage.
+- **Tod-Modi:** Klassik sofort tot; Standard niedergestreckt → Bergen (Narbe) → sonst Tod; Casual Rückzug ohne Narbe. Avatar oder Lucan bei 0 TP = Niederlage (Leicht/Normal: erst nach dem Letzten Aufbäumen, s. „Sieg und Niederlage“).
 - **Verbluten (Standard):** Niedergestreckte sterben nach **3 eigenen Phasen** ohne Bergen; jeder weitere Treffer tötet sofort; der Zähler ist sichtbar. Nach 2 Narben ist der nächste 0-TP-Fall tödlich.
 - **Befehl** (Avatar) und **Sammelruf** (Lucan), je 1×/Karte.
 

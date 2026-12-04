@@ -404,6 +404,11 @@ handbook:
       text: "Eine Figur auf dem Nachbarfeld birgt Niedergestreckte; Heiler schaffen es mit Fernbergen aus {far} Feldern. Geborgene sind für den Rest der Mission aus dem Kampf und tragen eine Narbe davon. Bergen bringt {rescueExp} EP."
       where: "„Bergen“ erscheint im grünen Kontext-Band neben einer Niedergestreckten."
       keywords: "Bergen, retten, Fernbergen, Heiler"
+    last_stand:
+      title: "Letztes Aufbäumen"
+      text: "Auf Leicht und Normal übersteht der Avatar oder Lucan den ersten tödlichen Treffer eines Kampfes mit einem einzigen Lebenspunkt, gleich ob Angriff, Gegenschlag, Zauber, Falle oder Gelände. Der Kampf, in dem das geschieht, endet für ihn dort; der nächste tödliche Treffer ist die Niederlage. Auf Schwer ist das Ende der Lebenspunkte sofort die Niederlage."
+      where: "Die Einheitenkarte zeigt „Standhaft bereit“ oder „Standhaft verbraucht“; die Kampfvorschau schreibt „hält stand“, wenn der Treffer abgefangen wird."
+      keywords: "Letztes Aufbäumen, standhaft, Fürst, Rhen, Lucan, Niederlage, Leicht, Normal"
     scars:
       title: "Narben"
       text: "Wer geborgen wird, behält eine Narbe mit dauerhaftem Malus, etwa ein lahmes Bein. Nach {limit} Narben ist der nächste Fall auf null TP tödlich. Der Heiler in der Heimat entfernt eine Narbe für {cost} Gold."

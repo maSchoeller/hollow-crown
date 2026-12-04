@@ -338,9 +338,9 @@ economy:
 # enemyLevelBonus (Produktinhaber 2026-11-21): je Akt (der letzte gilt für spätere) Stufen auf jeden Kartengegner einer Story- oder Nebenquest-Karte (nicht Leutnants, anwerbbare Figuren,
 # Heimsuchungen); GDD Schwierigkeitskurve „+0 bis +2 über der erwarteten Stufe“. Normal Akt 1 von +1 auf +0 gesenkt (2026-12-04, Neuausrichtung der frühen Karten): sonst stand Normal auf Schwere von Schwer, die Gegnerstufen setzt der Begegnungsentwurf je Karte; mit den Zahlen zu bestätigen.
 difficulty:
-  easy:   { enemyStatPercent: -15, enemyLevelBonus: [0], aiFinishDowned: never,    enemyAffixes: false }
-  normal: { enemyStatPercent: 0,   enemyLevelBonus: [0, 3], aiFinishDowned: fallback, enemyAffixes: false }
-  hard:   { enemyStatPercent: 15,  enemyLevelBonus: [0], aiFinishDowned: prefer,   enemyAffixes: true, aiDangerAware: true, ambushReinforcements: true }
+  easy:   { enemyStatPercent: -15, enemyLevelBonus: [0], aiFinishDowned: never,    enemyAffixes: false, lordLastStand: true }
+  normal: { enemyStatPercent: 0,   enemyLevelBonus: [0, 3], aiFinishDowned: fallback, enemyAffixes: false, lordLastStand: true }
+  hard:   { enemyStatPercent: 15,  enemyLevelBonus: [0], aiFinishDowned: prefer,   enemyAffixes: true, aiDangerAware: true, ambushReinforcements: true, lordLastStand: false }
 ai:
   killChanceWeight: 50
   counterWeight: 0.5

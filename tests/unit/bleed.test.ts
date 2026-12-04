@@ -139,6 +139,7 @@ describe('bleed-out (story 1.6)', () => {
   it('keeps the avatar and Lucan at 0 HP a defeat', () => {
     for (const id of ['avatar', 'lucan']) {
       const { s } = setup('standard');
+      s.settings.difficulty = 'hard'; // easy and normal: the lord's last stand holds the first hit (tests/unit/last-stand.test.ts)
       const u = getUnit(s, id);
       down(s, u);
       expect(s.outcome).toBe('defeat');

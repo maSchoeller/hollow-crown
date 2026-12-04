@@ -39,6 +39,8 @@ export interface RunRow {
   lost: string[];
   /** a unit of the map's defeat objectives (the lords, any team) fell to 0 HP at some time of the battle, also when it was rescued later */
   lordDown: boolean;
+  /** a lord's last stand held in this battle (`lordLastStand`, event `lastStand`): the lord was one hit from falling, which `lordDown` does not count; missing in rows cached before */
+  lastStand?: boolean;
   /** side objective id → fulfilled (only counts on victory) */
   side: Record<string, boolean>;
   /** effective army level (mean of the strongest `simulation.armySize`) before the battle */
@@ -80,6 +82,8 @@ export interface CellStats {
    * signal on maps where a lord's fall ends the battle, there it equals the defeat rate.
    */
   lordDownSurvivedRate: number;
+  /** share of arrived runs in which a lord's last stand held (it stays at 1 HP): the fall `lordDownRate` no longer shows; absent in results stored before */
+  lastStandRate?: number;
   /** share of arrived runs that hit the turn/command limit without outcome */
   timeoutRate: number;
   /** rounds of the won runs */

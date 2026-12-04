@@ -1,0 +1,17 @@
+# D1 (Produktinhaber 2026-12-04): Letztes Aufbäumen des Fürsten – Rhen steht mit 2 TP neben einem Räuber (für Bildschirmfotos und Tests).
+#   pnpm lab fuerst-letztes-aufbaeumen --forecast lab_brigand avatar    Vorschau: der Treffer wird abgefangen (Rhen bleibt bei 1 TP)
+#   pnpm lab fuerst-letztes-aufbaeumen --forecast lab_brigand avatar --set difficulty.normal.lordLastStand=false   ohne die Regel
+#   pnpm lab fuerst-letztes-aufbaeumen --enemy                           Gegnerphase: der Räuber schlägt zu, Rhen hält stand
+# Rhen hat 2 TP, der Räuber (Stufe 6, Axt) trifft hart genug für jeden Schlag. Normal; Schwer: `difficulty: hard` setzen.
+question: Hält Rhen den ersten tödlichen Treffer mit 1 TP aus, und was zeigt die Vorschau?
+map: m1_1_steckbriefe
+seed: 1
+turn: 2
+difficulty: normal
+company: [lucan]
+remove: [enemy:*]
+units:
+  avatar: { at: [8, 17], hp: 2 }
+  lucan: { at: [10, 18] }
+add:
+  - { id: lab_brigand, team: enemy, class: brigand, level: 6, at: [8, 16], items: [{ def: iron_axe }] }
