@@ -25,3 +25,20 @@ describe('map enemyTuning', () => {
     expect(atBattleLevel(data, { ...foe, team: 'player' }, s).level).toBe(foe.level);
   });
 });
+
+describe('m1_1 calibration (2026-12-05)', () => {
+  it('softens normal and hard slightly, keeps easy, and hard stays above normal in count and strength', () => {
+    const fresh = loadContentFromDisk().data;
+    const map = fresh.maps.m1_1_steckbriefe!;
+    const t = map.enemyTuning!;
+    expect(t.easy).toMatchObject({ levelOffset: 0, statPercent: 0 });
+    expect(t.normal!.statPercent).toBeLessThanOrEqual(0);
+    expect(t.hard!.statPercent).toBeLessThanOrEqual(0);
+    const stat = (d: 'easy' | 'normal' | 'hard') => fresh.balance.difficulty[d].enemyStatPercent + (t[d]?.statPercent ?? 0);
+    expect(stat('easy')).toBeLessThan(stat('normal'));
+    expect(stat('normal')).toBeLessThan(stat('hard'));
+    const count = (d: string) => map.units.filter((u) => u.team === 'enemy' && (!u.difficulty || u.difficulty.includes(d as never))).length;
+    expect(count('easy')).toBeLessThan(count('normal'));
+    expect(count('normal')).toBeLessThan(count('hard'));
+  });
+});
