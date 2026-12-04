@@ -10,6 +10,8 @@
 # Balancing 2026-11-05 [C]: Stufen wie im Entwurf, tg1 wartet zwei Felder weiter südlich ([5,7] statt [5,5]), erste Berührung etwas später. Niedergestreckt wird in der Simulation fast nur Rhen, das ist hier Niederlage (noDeath nimmt ihn aus): Mehr Druck senkt den Sieg, bevor die Niedergestreckten die 0,4 erreichen (tg1 Stufe 3: 79 % Sieg, 0,23).
 # Balancing 2026-11-22 (Story 16.2): Straße kostet ½ (16.1), der Avatar lief in Runde 1 allein bis [6,8] in tg1/tg2 und fiel in 25 von 50 Läufen. Der Säulengang (y 2–8) ist deshalb Pflaster ohne Straßenkosten (plain, wie vor 16.1 gelaufen); Innenhof-Einlass (y 1) und unterer Hof bleiben Straße.
 # Begegnung 2026-12-04: erwartete Stufe 1, Gegner fast alle Stufe 1 (nur die Torwachen tg5/tg7/tg8 und die Schwer-Eliten Stufe 2). Gegner gesamt 8 / 10 / 14 (Leicht / Normal / Schwer) gegen 4 eigene; Leicht ohne tg3 und tg9, Schwer mit tg3, tg9, tg11 und einem zweiten Plänkler in der Welle. tg11 hält das Tor und kommt nicht heraus: Schwer-Druck ohne Verzögerung.
+# Kalibrierung 2026-12-05 (Labor, 16 Läufe je Zelle, Kampagnen-Armee Stufe 1,5, Spieler Durchschnitt/Anfänger): Leicht und Normal unverändert (Leicht 100/100 %, Normal 100/94 % Sieg, 0,00/0,06 Niedergestreckte). Schwer war Durchschnitt 100 %, Anfänger 19 % (Rhen fällt in Runde 3–5 durch tg1/tg2/tg9, die Torwachen kommen nie ins Spiel): Das Gefälle ist ein Spielerfähigkeits-Sprung, kein Gegnerwert.
+# Schwer: statPercent -20 (alle Gegner etwas schwächer, damit Rhen die ersten Berührungen überlebt) und zwei späte Wellen (Runde 7 und 10, je Plänkler + Vorkämpfer durch das Seitentor Ost), die nur den treffen, der lange im Hof bleibt. Ergebnis Schwer: Durchschnitt 81 %, Anfänger 63 %. Stärkere Werte (0 bis -15) ließen den Durchschnitt bei 81-100 % und drückten den Anfänger auf 13-31 %.
 # Abweichung vom Entwurf: Kohlebecken an den Punktlichtern (wie die alte Karte, sonst leuchten die Lichter aus dem Nichts). Neue Modelle stairs_idle gehört zu core (packs.yaml).
 id: prologue_paktnacht
 nameKey: map.prologue_paktnacht.name
@@ -20,7 +22,7 @@ fog: false
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 0 }
-  hard: { levelOffset: 0, statPercent: 0 }
+  hard: { levelOffset: 0, statPercent: -20 }
 # Produktinhaber 2026-10-25: Im Prolog verbluten und sterben Niedergestreckte nicht (egal welcher Todesmodus), sie bleiben liegen
 # und kehren nach der Mission zurück. Rhen und Lucan (Niederlage bei Tod) sind ausgenommen: ihr Tod verliert die Mission wie zuvor.
 noDeath: true
@@ -105,6 +107,19 @@ reinforcements:
       - { nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [13, 13], items: [{ def: iron_sword }], ai: { profile: aggressive } }
       - { nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [12, 13], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal, hard] }
       - { nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 2, at: [12, 12], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+  # Nur Schwer: späte Wellen (Kalibrierung 2026-12-05). Wer den Säulengang nicht in wenigen Runden hinter sich lässt, bekommt weitere Wachen ins Kreuz.
+  - turn: 7
+    phase: enemy
+    announce: true
+    units:
+      - { nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [13, 13], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [12, 13], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
+  - turn: 10
+    phase: enemy
+    announce: true
+    units:
+      - { nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [13, 13], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [12, 13], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
   # Siegt, sobald alle eigenen Einheiten, die noch stehen, die Unterstadt erreicht haben (durch das Tempeltor oder die Gasse); Lucan als Letzter (Regel im Kern: mustStayForRest).
   # Kein min: Niedergestreckte zählen nicht mit (Entscheidung Produktinhaber 2026-10-25).
@@ -169,5 +184,5 @@ design:
     - { at: [1, 11], label: B, note: "Brennas Pforte zur Unterstadt: Brenna öffnet sie mit dem Schlüssel, das Beben in R3 sprengt sie auf." }
     - { at: [9, 9], label: S, note: "Schütze auf dem Wehrgang, Treppe [9,10] vom unteren Hof." }
   notes:
-    - "Normal 10 Gegner (2 davon R4) gegen 4 eigene, Stufe 1–2; Leicht 8, Schwer 14."
+    - "Normal 10 Gegner (2 davon R4) gegen 4 eigene, Stufe 1–2; Leicht 8, Schwer 14 plus 4 in zwei späten Wellen (R7, R10), Schwer-Gegner mit -20 % Werten."
     - Gerrit fällt in der Szene vor Runde 1 (Bannerträger, nicht auf der Karte).
