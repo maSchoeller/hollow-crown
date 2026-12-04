@@ -99,6 +99,7 @@ export function playCellRun(data: GameData, cell: CellSpec, run: number, seed: n
     stopped: battle.stopped,
     turns: m.turns ?? 0,
     downs: m.downs ?? 0,
+    deaths: new Set(battle.events.flatMap((e) => (e.t === 'died' && player.some((u) => u.uid === e.unit) ? [e.unit] : []))).size,
     fallen: m.fallen ?? [],
     lost: m.lost ?? [],
     // every team: an escort NPC or ally of a defeat objective counts, and a lord who went down but was rescued does too

@@ -9,7 +9,7 @@ import { checkObjectives, mapOf, runTriggers } from '../battle/objectives';
 import { deathless, fleesAtZero, withdraw } from '../rules/effects';
 import { expectedDamage, forecast, type Forecast } from '../rules/combat';
 import { ballistaForecast, ballistaTargets } from '../rules/ballista';
-import { minStepCost, crewSpots, holdZone, levelAt, levelStep, moveCost, stepCost, destinations, pathTo, reachable, threatTiles, waitsToJoin, walkPath } from '../rules/movement';
+import { COST_SCALE, minStepCost, crewSpots, holdZone, levelAt, levelStep, moveCost, stepCost, destinations, pathTo, reachable, threatTiles, waitsToJoin, walkPath } from '../rules/movement';
 import { castSource, castTargets, fireArea } from '../rules/cast';
 import { computeStats } from '../rules/stats';
 import { recordKill } from '../rules/chronicle';
@@ -36,7 +36,7 @@ export interface Plan {
 function distanceField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos[], avoid?: Set<string>): Map<string, number> {
   const out = new Map<string, number>();
   const mt = data.classes[u.classId]!.moveType;
-  // one bucket per half point of cost (index = 2 × cost) instead of a sorted list: the frontier of a 30×40 map is too long to sort for every tile
+  // one bucket per 1/COST_SCALE of cost (index = COST_SCALE × cost) instead of a sorted list: the frontier of a 30×40 map is too long to sort for every tile
   const buckets: Pos[][] = [];
   for (const g of goals) {
     if (!inBounds(s, g)) continue;
@@ -44,7 +44,7 @@ function distanceField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos
     (buckets[0] ??= []).push(g);
   }
   for (let b = 0; b < buckets.length; b++) {
-    const c = b / 2;
+    const c = b / COST_SCALE;
     for (const p of buckets[b] ?? []) {
       const key = posKey(p);
       if (out.get(key) !== c || (avoid && c > 0 && avoid.has(key))) continue;
@@ -57,7 +57,7 @@ function distanceField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos
         const k = posKey(n);
         if ((out.get(k) ?? Infinity) <= total) continue;
         out.set(k, total);
-        (buckets[total * 2] ??= []).push(n);
+        (buckets[total * COST_SCALE] ??= []).push(n);
       }
     }
   }
@@ -503,13 +503,15 @@ function healPlan(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[])
 /**
  * On `defend` and `survive` the player wins by waiting, so a foe must not wait for him: a `trigger` unit that nobody has come
  * close to wakes by itself and takes its `then` profile, at its own `wakeTurn` or else at `ai.sleeperWakePercent` of the
- * mission's rounds.
+ * mission's rounds. A unit with its own `wakeTurn` wakes by it on any kind of mission.
  */
 export function wakesByTime(data: GameData, s: BattleState, u: BattleUnit): boolean {
+  // an own `wakeTurn` counts on every map (review 2026-12-04: it keeps the last sleepers of a rout from being chased through ten rounds)
+  if (u.ai?.wakeTurn !== undefined) return s.turn >= u.ai.wakeTurn;
   // the map's goal, not the active one: after a change to escape (story 11.8) the rounds of the survive part still wake sleepers
   const v = mapOf(data, s).objectives.victory;
   if (v.type !== 'defend' && v.type !== 'survive') return false;
-  return s.turn >= (u.ai?.wakeTurn ?? Math.ceil((v.turns * data.balance.ai.sleeperWakePercent) / 100));
+  return s.turn >= Math.ceil((v.turns * data.balance.ai.sleeperWakePercent) / 100);
 }
 
 /** A `trigger` unit that has not woken up yet (and does not by time either). */

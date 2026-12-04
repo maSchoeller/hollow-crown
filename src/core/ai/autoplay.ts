@@ -7,7 +7,7 @@ import { chestHuntPending, chestProgress } from '../battle/objectives';
 import { applyCommand } from '../battle/apply';
 import type { Command } from '../battle/commands';
 import { itemDef } from '../rules/items';
-import { minStepCost, destinations, levelStep, levelsLink, moveCost, reachable, stepCost, threatTiles } from '../rules/movement';
+import { COST_SCALE, minStepCost, destinations, levelStep, levelsLink, moveCost, reachable, stepCost, threatTiles } from '../rules/movement';
 import { isScout } from '../rules/scout';
 import { computeStats } from '../rules/stats';
 import type { BattleState, BattleUnit } from '../state';
@@ -59,7 +59,7 @@ function walkField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos[], 
     (buckets[0] ??= []).push(g);
   }
   for (let b = 0; b < buckets.length; b++) {
-    const c = b / 2;
+    const c = b / COST_SCALE;
     for (const p of buckets[b] ?? []) {
       if (out.get(posKey(p)) !== c) continue;
       const enter = c + Math.max(minStepCost(data), moveCost(data, s, u, p, over) ?? 1);
@@ -70,7 +70,7 @@ function walkField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos[], 
         const k = posKey(n);
         if (blocked?.has(k) || (out.get(k) ?? Infinity) <= total) continue;
         out.set(k, total);
-        (buckets[total * 2] ??= []).push(n);
+        (buckets[total * COST_SCALE] ??= []).push(n);
       }
     }
   }

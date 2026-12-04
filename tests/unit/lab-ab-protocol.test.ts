@@ -14,11 +14,11 @@ const m11 = readMapView(process.cwd(), 'm1_1', 'm1_1_steckbriefe')!;
 describe('lab A/B knobs: override lines', () => {
   it('turns the level bonus of normal into the exact balance override', () => {
     const v = emptyVariant();
-    v.difficulty.normal = { enemyLevelBonus: '0, 3' };
+    v.difficulty.normal = { enemyLevelBonus: '2, 3' };
     const out = variantLines(v, balance, {});
     expect(out.errors).toEqual([]);
-    expect(out.lines).toEqual(['core/balance#difficulty.normal.enemyLevelBonus=[0,3]']);
-    expect(handEdit(out.lines[0]!)).toBe('content/core/balance.yaml: difficulty.normal.enemyLevelBonus = [0,3]');
+    expect(out.lines).toEqual(['core/balance#difficulty.normal.enemyLevelBonus=[2,3]']);
+    expect(handEdit(out.lines[0]!)).toBe('content/core/balance.yaml: difficulty.normal.enemyLevelBonus = [2,3]');
   });
 
   it('skips values equal to the current one and reports bad numbers', () => {

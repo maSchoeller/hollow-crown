@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import {
   costLabel,
+  restLabel,
   costMarks,
   hasSpecialTerrain,
   lensKinds,
@@ -128,11 +129,24 @@ describe('costLabel', () => {
     expect(costLabel(3)).toBe('3');
     expect(costLabel(0)).toBe('0');
   });
+
+  it('writes the road cost 13/16 as a fifth glyph, never as a decimal number', () => {
+    expect(costLabel(0.8125)).toBe('⅘');
+    expect(costLabel(1.8125)).toBe('1⅘');
+    expect(costLabel(0.8125)).not.toMatch(/[.,]/);
+  });
+
+  it('rounds the rest down to whole or half points', () => {
+    expect(restLabel(5 - 3 * 0.8125)).toBe('2½');
+    expect(restLabel(4 - 4 * 0.8125)).toBe('½');
+    expect(restLabel(2)).toBe('2');
+    expect(restLabel(0.3)).toBe('0');
+  });
 });
 
 describe('costs from the path search', () => {
   it('the cost of the card is moveCost and equals the step in a reach search; the other move types come from the same table', () => {
-    const s = lane(['forest', 'road', 'plain']);
+    const s = lane(['forest', 'bridge', 'plain']);
     const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
     const reach = reachable(data, s, u);
     expect(unitTileCost(data, s, u, [1, 5])).toBe(moveCost(data, s, u, [1, 5]));
@@ -157,13 +171,19 @@ describe('costs from the path search', () => {
 
 describe('costMarks', () => {
   it('dots from cost 2, the half pill below 1, nothing for plain cost and closed fields', () => {
-    const s = lane(['forest', 'road', 'plain', 'mountain']);
+    const s = lane(['forest', 'bridge', 'plain', 'mountain']);
     const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
     const tiles: Pos[] = [[1, 5], [2, 5], [3, 5], [4, 5]];
     expect(costMarks(data, s, u, tiles)).toEqual([
       { at: [1, 5], pips: 2, label: null },
       { at: [2, 5], pips: 0, label: '½' },
     ]);
+  });
+
+  it('a road tile gets no pill: its 13/16 is shown by the lens stripes, not by a number', () => {
+    const s = lane(['road']);
+    const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
+    expect(costMarks(data, s, u, [[1, 5]])).toEqual([]);
   });
 
   it('a heavier class shows the dots of its own cost', () => {
@@ -176,7 +196,7 @@ describe('costMarks', () => {
 
 describe('restMovement ("noch n")', () => {
   it('is the budget minus the cost of the way, as the walk pays it, halves included', () => {
-    const s = lane(['plain', 'plain', 'road', 'road']);
+    const s = lane(['plain', 'plain', 'bridge', 'road']);
     const u = place(data, s, 'player', 'vanguard', [0, 5], 'iron_sword');
     const reach = reachable(data, s, u);
     const w = walkPath(data, s, u, [[0, 5], [1, 5], [2, 5], [3, 5]]);

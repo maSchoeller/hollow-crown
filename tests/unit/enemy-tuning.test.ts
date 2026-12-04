@@ -1,0 +1,27 @@
+/** The calibration scalar of a mission (map `enemyTuning`): stat percent and level offset per difficulty, shown on 1-1. */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadContentFromDisk } from '../../src/content/node';
+import { atBattleLevel, enemyStatPercentOf } from '../../src/core/campaign/position';
+import type { GameData } from '../../src/core';
+
+let data: GameData;
+beforeAll(() => {
+  data = loadContentFromDisk().data;
+});
+
+const settings = (difficulty: 'easy' | 'normal' | 'hard') => ({ difficulty }) as never;
+
+describe('map enemyTuning', () => {
+  it('adds the map percent to the difficulty percent and the level offset to enemy levels only', () => {
+    const map = data.maps.m1_1_steckbriefe!;
+    map.enemyTuning = { normal: { levelOffset: 1, statPercent: 8 } };
+    const base = data.balance.difficulty.normal.enemyStatPercent;
+    const s = { settings: settings('normal'), mapId: 'm1_1_steckbriefe', act: 1 } as never;
+    expect(enemyStatPercentOf(data, s)).toBe(base + 8);
+    expect(enemyStatPercentOf(data, { ...(s as object), mapId: 'm1_2_erlbach' } as never)).toBe(base);
+    const foe = map.units.find((u) => u.id === 'h1')!;
+    const bonus = data.balance.difficulty.normal.enemyLevelBonus?.[0] ?? 0;
+    expect(atBattleLevel(data, foe, s).level).toBe((foe.level ?? 1) + bonus + 1);
+    expect(atBattleLevel(data, { ...foe, team: 'player' }, s).level).toBe(foe.level);
+  });
+});
