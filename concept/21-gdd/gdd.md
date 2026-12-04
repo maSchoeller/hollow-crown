@@ -201,6 +201,7 @@ Siehe **Rollenklassen**. Gegner pro Akt `[ASSUMPTION]`: Akt 1 Banditen, Wolfsrei
 - Halten: Die Pfadsuche der KI kennt die Haltezonen und umgeht sie, wenn der Umweg höchstens 2 Felder länger ist; sonst läuft sie hinein.
 - Gegnerische Elementaristen nutzen Wirken, wenn mindestens 2 Spieler-Einheiten im Brand-Ausbreitungsbereich stehen oder ein Felswall einen Spieler-Pfad zum Ziel sperrt.
 - Niedergestreckte angreifen: Leicht nie, Normal nur wenn kein anderes Ziel, Schwer bevorzugt.
+- **Angriffe verteilen (Produktinhaber 2026-12-04, D5):** Auf Leicht und Normal (`difficulty.<stufe>.aiSpreadTargets`) bekommt ein Ziel, das in der laufenden Gegnerphase schon angegriffen wurde, in der Zielwertung der Gegner einen Abzug von `ai.spreadPenalty` je früherem Angriff (`[ASSUMPTION]`, kalibrieren; Stand 6). Kein Abzug bei sicherem Kill (Kill-Chance ≥ `ai.spreadSureKillPercent`, 100 %), bei Zielen mit ausdrücklichem Auftrag (Verteidigungs-/Geleitziel, Groll-Ziel eines Leutnants, Profil `hunt`, `ai.prefer`) und nie für den Spielerautomaten. Der Abzug ordnet Ziele nur neu, eine Gegnerfigur mit Angriffsmöglichkeit greift weiter an. Schwer bleibt beim Fokusfeuer. Die Zahl der Angriffe führt `runAiPhase` je Phase selbst (Phase wird in einem Zug aufgelöst, nichts im Spielstand, Replay-sicher).
 - Verstärkungen werden eine Runde vorher angekündigt; Hinterhalte nur auf Schwer.
 
 ### Positionierung und Taktik
