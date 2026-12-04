@@ -135,6 +135,8 @@ export interface BattleUnit extends UnitRecord {
   fledBy?: string;
   /** uid of the unit whose blow last hurt a lieutenant: who drove him off when he withdraws on foot (`flee` to its area) */
   hitBy?: string;
+  /** the lord's last stand (`difficulty.<d>.lordLastStand`) was used in this battle; absent = ready */
+  lastStandUsed?: boolean;
   dropUids: string[];
   quote?: string;
   recruit?: { by: string[] | 'any'; dialogue?: string };

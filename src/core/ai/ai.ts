@@ -155,8 +155,17 @@ export interface ScoreOverride {
   dangerAware?: boolean;
 }
 
+/**
+ * Attacks per target in the running enemy phase (decision D5, 2026-12-04): `runAiPhase` owns it, it lives only for that one call
+ * (the phase is resolved in one go), so it is neither saved nor reset and replays reproduce it.
+ * Only the enemy team's plans read it; the simulated player never passes one.
+ */
+type SpreadCount = Map<string, number>;
+/** Marker key in the spread map: this lord's last stand fired in the running enemy phase. */
+const STOOD_PREFIX = 'stood:';
+
 /** What scoring a plan needs once per unit (`attackPlans`, `ballistaPlans`). */
-function scoreContext(data: GameData, s: BattleState, u: BattleUnit, over?: ScoreOverride) {
+function scoreContext(data: GameData, s: BattleState, u: BattleUnit, over?: ScoreOverride, spread?: SpreadCount) {
   const base = data.balance.difficulty[s.settings.difficulty];
   const diff =
     over && (over.finishDowned !== undefined || over.dangerAware !== undefined)
@@ -165,17 +174,27 @@ function scoreContext(data: GameData, s: BattleState, u: BattleUnit, over?: Scor
   const victory = activeVictory(mapOf(data, s), s);
   const objectiveUnit = victory.type === 'defend' || victory.type === 'escort' ? victory.unit : undefined;
   const danger = diff.aiDangerAware ? dangerMap(data, s, u) : undefined;
-  return { diff, w: data.balance.ai, objectiveUnit, danger };
+  // spread and spare-the-lord are enemy-team rules: the simulated player never sees them
+  return { diff, w: data.balance.ai, objectiveUnit, danger, spread: u.team === 'enemy' ? spread : undefined };
 }
 type ScoreContext = ReturnType<typeof scoreContext>;
 
 /** A downed target where finishing is off, or nothing dies (noDeath map), is worth no plan. */
 const skipTarget = (data: GameData, s: BattleState, ctx: ScoreContext, t: BattleUnit): boolean =>
-  t.downed && (ctx.diff.aiFinishDowned === 'never' || deathless(data, s, t));
+  (t.downed && (ctx.diff.aiFinishDowned === 'never' || deathless(data, s, t))) ||
+  // a lord whose last stand fired in this phase (easy, normal) is left alone until the player has had a turn
+  (!!ctx.diff.aiSpreadTargets && !!ctx.spread?.has(STOOD_PREFIX + t.uid));
+
+/** Targets a unit is sent after (objective unit, lieutenant grudge, hunt profile, preferred prey): spreading leaves these alone. */
+const explicitTarget = (u: BattleUnit, t: BattleUnit, objectiveUnit: string | undefined): boolean =>
+  (!!objectiveUnit && (t.id === objectiveUnit || t.uid === objectiveUnit)) ||
+  (!!u.lieutenant && (u.grudge ?? 0) >= 1 && !!u.grudgeTarget && t.id === u.grudgeTarget) ||
+  u.ai?.profile === 'hunt' ||
+  !!u.ai?.prefer;
 
 /** Score of striking `t` from `pos` with the forecast `f`: one formula for attacks and ballista shots. */
 function planScore(data: GameData, s: BattleState, u: BattleUnit, ctx: ScoreContext, t: BattleUnit, pos: Pos, f: Forecast, parts?: Record<string, number>): number {
-  const { diff, w, objectiveUnit, danger } = ctx;
+  const { diff, w, objectiveUnit, danger, spread } = ctx;
   const e = expectedDamage(f);
   let score = e.dealt + w.killChanceWeight * e.killChance - w.counterWeight * e.taken;
   if (parts) {
@@ -199,6 +218,13 @@ function planScore(data: GameData, s: BattleState, u: BattleUnit, ctx: ScoreCont
   if (u.lieutenant && (u.grudge ?? 0) >= 1 && u.grudgeTarget && t.id === u.grudgeTarget) {
     score += w.grudgeTargetBonus;
     if (parts) parts.grudge = w.grudgeTargetBonus;
+  }
+  // spread the attacks (easy, normal): a target already struck in this phase is worth less, a sure kill and explicit targets are not
+  const struck = diff.aiSpreadTargets && spread && u.team === 'enemy' ? (spread.get(t.uid) ?? 0) : 0;
+  if (struck > 0 && e.killChance < w.spreadSureKillPercent / 100 - 1e-9 && !explicitTarget(u, t, objectiveUnit)) {
+    const pen = struck * w.spreadPenalty;
+    score -= pen;
+    if (parts) parts.spread = -pen;
   }
   if (t.downed) {
     const before = score;
@@ -224,8 +250,8 @@ function planScore(data: GameData, s: BattleState, u: BattleUnit, ctx: ScoreCont
 
 const byScore = (a: Plan, b: Plan) => b.score - a.score || a.to[1] - b.to[1] || a.to[0] - b.to[0];
 
-export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], onlyTarget?: string, withParts?: boolean, over?: ScoreOverride): Plan[] {
-  const ctx = scoreContext(data, s, u, over);
+export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], onlyTarget?: string, withParts?: boolean, over?: ScoreOverride, spread?: SpreadCount): Plan[] {
+  const ctx = scoreContext(data, s, u, over, spread);
   const plans: Plan[] = [];
   const prey = u.ai?.prefer ? new Set(preyUnits(s, u).map((o) => o.uid)) : undefined;
   for (const pos of origins) {
@@ -252,10 +278,10 @@ export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origi
  * Balliste (story 11.6): the shots the unit could fire from `origins` (tiles beside a ballista), scored like attacks, best first.
  * The enemy AI passes its `crewSpots` (hold walks to a ballista, the others shoot only from where they stand), the autoplay its walk.
  */
-export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], withParts?: boolean, over?: ScoreOverride): Plan[] {
+export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], withParts?: boolean, over?: ScoreOverride, spread?: SpreadCount): Plan[] {
   const plans: Plan[] = [];
   if (!origins.length || !s.objects.some((o) => o.type === 'ballista')) return plans;
-  const ctx = scoreContext(data, s, u, over);
+  const ctx = scoreContext(data, s, u, over, spread);
   const done = new Set<string>();
   for (const pos of origins) {
     if (done.has(posKey(pos))) continue;
@@ -534,7 +560,7 @@ function wake(data: GameData, s: BattleState, u: BattleUnit): void {
  * Decides and performs one unit's turn. It decides on what it sees (`enemyView`, story 10.5: no hidden shadows, no traps of its foes)
  * and acts on the real board (`real`).
  */
-function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEvent[]): void {
+function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEvent[], spread: SpreadCount): void {
   if (!u.pos) return;
   const s = enemyView(data, real, u.uid);
   const ai = u.ai ?? { profile: 'aggressive' as const };
@@ -545,6 +571,7 @@ function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEve
   if (u.ai) wake(data, s, u);
   const profile = u.ai?.profile ?? ai.profile;
   const here: Pos[] = [u.pos];
+  const plansFrom = (origins: Pos[], only?: string) => attackPlans(data, s, u, origins, only, false, undefined, spread);
   const reach = reachable(data, s, u);
   const all = destinations(s, u, reach);
   let plan: Plan | null;
@@ -553,7 +580,10 @@ function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEve
     if (!p) return applyAct(data, real, u, u.pos!, { kind: 'wait' }, events);
     // stopped on the way (trap, hidden shadow): it decides anew from there without moving on (story 10.5 [ASSUMPTION])
     const action = enemyGo(data, real, s, u, p.to, events) ? p.action : strikeFromHere(data, real, u);
-    if (active(u) && !real.outcome) doAction(data, real, u, action, events);
+    if (active(u) && !real.outcome) {
+      if (action.kind === 'attack' || action.kind === 'ballista') spread.set(action.target, (spread.get(action.target) ?? 0) + 1);
+      doAction(data, real, u, action, events);
+    }
     finishUnit(data, real, u, events);
     checkObjectives(data, real, events);
     if (action.kind !== 'wait') retreatAfterAction(data, real, u, events);
@@ -581,14 +611,14 @@ function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEve
     const healer = profile === 'support' || data.classes[u.classId]!.weaponGroups.includes('staff');
     const heal = healer ? healPlan(data, s, u, profile === 'support' ? all : here) : null;
     if (heal) return act(heal);
-    let shots = ballistaPlans(data, s, u, spots.map((c) => c.from));
+    let shots = ballistaPlans(data, s, u, spots.map((c) => c.from), false, undefined, spread);
     // a hunter shoots only at its target while the ballista reaches it, and weighs it against the blows at that target
     const prey = profile === 'hunt' && ai.target ? s.units.find((o) => (o.id === ai.target || o.uid === ai.target) && onMap(o)) : undefined;
     const atPrey = prey ? shots.filter((p) => p.action.kind === 'ballista' && p.action.target === prey.uid) : [];
     if (atPrey.length) shots = atPrey;
     const shot = shots[0];
     if (shot) {
-      const best = attackPlans(data, s, u, profile === 'aggressive' || profile === 'hunt' ? all : here, atPrey.length ? prey!.uid : undefined)[0];
+      const best = plansFrom(profile === 'aggressive' || profile === 'hunt' ? all : here, atPrey.length ? prey!.uid : undefined)[0];
       if (!best || shot.score > best.score) return act(shot);
     }
   }
@@ -596,19 +626,19 @@ function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEve
     case 'trigger':
     case 'hold':
     case 'guard': {
-      plan = attackPlans(data, s, u, here)[0] ?? null;
+      plan = plansFrom(here)[0] ?? null;
       if (!plan && data.classes[u.classId]!.weaponGroups.includes('staff')) plan = healPlan(data, s, u, here);
       return act(plan);
     }
     case 'support': {
-      plan = healPlan(data, s, u, all) ?? attackPlans(data, s, u, here)[0] ?? null;
+      plan = healPlan(data, s, u, all) ?? plansFrom(here)[0] ?? null;
       return act(plan);
     }
     case 'raider': {
       const target = s.objects.find(
         (o) => o.type === 'village' && o.state === 'closed' && (!ai.target || o.id === ai.target),
       );
-      const kill = attackPlans(data, s, u, all).find((p) => p.score > 40);
+      const kill = plansFrom(all).find((p) => p.score > 40);
       if (kill) return act(kill);
       if (target && samePos(u.pos, target.at)) {
         target.state = 'razed';
@@ -649,7 +679,7 @@ function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEve
         return;
       }
       // the way out is blocked (a figure stands in it): fight where he stands, like `guard`, instead of idling
-      if (!to) return act(attackPlans(data, s, u, here)[0] ?? null);
+      if (!to) return act(plansFrom(here)[0] ?? null);
       return act({ to, action: { kind: 'wait' }, score: 0 });
     }
     case 'follow': {
@@ -664,7 +694,7 @@ function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEve
     }
     case 'hunt': {
       const target = ai.target ? s.units.find((o) => (o.id === ai.target || o.uid === ai.target) && onMap(o)) : undefined;
-      const plans = attackPlans(data, s, u, all);
+      const plans = plansFrom(all);
       const onTarget = target ? plans.find((p) => p.action.kind === 'attack' && p.action.target === target.uid) : undefined;
       const kill = plans.find((p) => p.score > 40);
       plan = onTarget ?? kill ?? null;
@@ -679,7 +709,7 @@ function aiAct(data: GameData, real: BattleState, u: BattleUnit, events: GameEve
       break;
   }
   // aggressive (and fallback)
-  const plans = attackPlans(data, s, u, all);
+  const plans = plansFrom(all);
   plan = plans.find((p) => p.score > -500) ?? plans[0] ?? null;
   if (plan) return act(plan);
   const goals = preyUnits(s, u)
@@ -708,9 +738,12 @@ export function runAiPhase(data: GameData, s: BattleState, team: Team, events: G
   scored.sort(
     (a, b) => Number(b.canKill) - Number(a.canKill) || a.near - b.near || (a.u.uid < b.u.uid ? -1 : a.u.uid > b.u.uid ? 1 : 0),
   );
+  const spread: SpreadCount = new Map();
+  const stoodBefore = new Set(s.units.filter((o) => o.lastStandUsed).map((o) => o.uid));
   for (const { u } of scored) {
     if (s.outcome) return;
     if (!active(u) || u.acted || u.team !== team) continue;
-    aiAct(data, s, u, events);
+    aiAct(data, s, u, events, spread);
+    for (const o of s.units) if (o.lastStandUsed && !stoodBefore.has(o.uid)) spread.set(STOOD_PREFIX + o.uid, 1);
   }
 }

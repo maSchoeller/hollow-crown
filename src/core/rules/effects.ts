@@ -121,12 +121,35 @@ export function damageUnit(
 ): boolean {
   if (!onMap(u) || u.downed || u.untargetable || amount <= 0) return false;
   u.hp = Math.max(0, u.hp - amount);
-  events.push({ t: 'damage', unit: u.uid, amount, hpAfter: u.hp, cause });
+  // a lord's ready last stand holds at 1 HP: the event already says so
+  events.push({ t: 'damage', unit: u.uid, amount, hpAfter: u.hp <= 0 && lastStandReady(data, s, u) ? 1 : u.hp, cause });
   if (u.hp <= 0) {
     knockOut(data, s, u, events, by);
-    return true;
+    return u.hp <= 0; // false when a lord's last stand held
   }
   return false;
+}
+
+/**
+ * Whether the lord's last stand would absorb a lethal hit on `u` now: a player unit with `mustSurvive` (the lords: avatar, lucan;
+ * escort and ward NPCs lose by their `unit_dies` objective and are not lords), difficulty flag `lordLastStand`, not used yet, not in
+ * a haunt (there they are only downed). Forecast and resolution ask this one function.
+ */
+export function lastStandReady(data: GameData, s: BattleState, u: Pick<BattleUnit, 'team' | 'flags' | 'lastStandUsed'>): boolean {
+  return hasLastStand(data, s, u) && !u.lastStandUsed;
+}
+
+/** The unit has a last stand on this difficulty, used or not (the unit card shows ready or used). */
+export function hasLastStand(data: GameData, s: BattleState, u: Pick<BattleUnit, 'team' | 'flags'>): boolean {
+  if (u.team !== 'player' || !u.flags.includes('mustSurvive') || s.hauntId) return false;
+  return !!data.balance.difficulty[s.settings.difficulty]?.lordLastStand;
+}
+
+/** Uses the last stand of `u`: it stays at 1 HP, remembers it, the event is emitted. */
+export function useLastStand(u: BattleUnit, events: GameEvent[]): void {
+  u.hp = 1;
+  u.lastStandUsed = true;
+  events.push({ t: 'lastStand', unit: u.uid });
 }
 
 /** A lieutenant of the enemy flees at 0 HP instead of dying (story 3.2); the forecast asks the same question. */
@@ -169,6 +192,10 @@ export function withdraw(s: BattleState, u: BattleUnit, events: GameEvent[]): vo
 }
 
 export function knockOut(data: GameData, s: BattleState, u: BattleUnit, events: GameEvent[], by?: string): void {
+  if (lastStandReady(data, s, u)) {
+    useLastStand(u, events);
+    return;
+  }
   u.hp = 0;
   u.status = [];
   if (fleesAtZero(u)) {

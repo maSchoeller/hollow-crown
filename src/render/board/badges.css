@@ -133,6 +133,9 @@
 .hc-badge__mark.is-warn .b-skull {
   fill: var(--hc-downed);
 }
+.hc-badge__mark.is-hold .b-skull {
+  fill: var(--hc-cream);
+}
 .hc-badge__mark.is-warn .b-bang {
   display: block;
   fill: var(--hc-cream);

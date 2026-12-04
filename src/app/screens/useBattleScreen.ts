@@ -46,7 +46,7 @@ export function useBattleScreen() {
   }, [wanted]);
   useEffect(() => () => setWanted(null), []);
   const [tileInfo, setTileInfo] = useState<Pos | null>(null);
-  const [banner, setBanner] = useState<{ text: string; cls: string } | null>(null);
+  const [banner, setBanner] = useState<{ text: string; cls: string; sub?: string } | null>(null);
   /** the cut-in band of a critical hit (story 8.6) */
   const [cutIn, setCutIn] = useState<CutInShown | null>(null);
   const cutSeq = useRef(0);

@@ -34,6 +34,7 @@ export const DIFF_KNOBS: DiffKnob[] = [
     ],
   },
   { key: 'aiDangerAware', label: 'Gegner-KI meidet Gefahr', hint: 'Die Gegner-KI zieht bedrohte Felder ab, wenn sie Angriffe wählt (vorsichtiger, schwerer zu fangen).', type: 'bool' },
+  { key: 'aiSpreadTargets', label: 'Gegner verteilen Angriffe', hint: 'Ein Ziel, das in dieser Gegnerphase schon angegriffen wurde, wird für die Gegner-KI unattraktiver (aus = Fokusfeuer); ein sicherer Kill bleibt erlaubt.', type: 'bool' },
   { key: 'ambushReinforcements', label: 'Hinterhalt-Verstärkung', hint: 'Verstärkungswellen können als Überraschung erscheinen statt angekündigt zu werden.', type: 'bool' },
   { key: 'enemyAffixes', label: 'Gegner mit Eigenschaften', hint: 'Gegner tragen zufällige Zusatzeigenschaften (Affixe).', type: 'bool' },
 ];

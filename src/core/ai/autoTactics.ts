@@ -18,6 +18,7 @@ import type { GameData } from '../gameData';
 import type { BattleState, BattleUnit } from '../state';
 import type { Pos } from '../defs';
 import { expectedDamage, forecast } from '../rules/combat';
+import { lastStandReady } from '../rules/effects';
 import { combinedRange, destinations, levelAt, moveCostOf, reachable, threatTiles, weaponRange } from '../rules/movement';
 import { computeStats } from '../rules/stats';
 import { active, dist, getUnit, inBounds, neighbors, posKey, samePos, terrainAt } from '../util';
@@ -263,7 +264,8 @@ function damageDanger(data: GameData, s: BattleState, u: BattleUnit): Map<string
   }
   const lethal = new Set<string>();
   // the unit that must not fall counts a tile where the foes together could kill it as dangerous as the lethal limit says
-  if (u.flags.includes('mustSurvive'))
+  // a ready last stand (easy, normal) leaves the lord at 1 HP once: no tile is lethal for him until it is used, then he counts like any unit at 1 HP
+  if (u.flags.includes('mustSurvive') && !lastStandReady(data, s, u))
     for (const [k, sum] of worst)
       if (sum >= u.hp) {
         lethal.add(k);
@@ -308,7 +310,7 @@ export function planThreat(c: UnitCtx, plan: Plan): { danger: number; lethal: bo
     danger += f.w * share;
     worst += f.uid === target && dead ? 0 : f.worst;
   }
-  const lethal = c.vip && worst >= u.hp;
+  const lethal = c.vip && !lastStandReady(data, s, u) && worst >= u.hp;
   return { danger: lethal ? Math.max(danger, P.lethalDanger) : danger, lethal };
 }
 

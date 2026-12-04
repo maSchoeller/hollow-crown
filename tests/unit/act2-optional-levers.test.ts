@@ -86,7 +86,7 @@ describe('2-7 "Das Kontor am Silbermeer": the crane lever', () => {
     const start = situation();
     for (const p of SPAN) expect(terrainAt(start, p)).toBe('river');
     // before the crane the north quay is only to be had over the bridge in the middle: a long way around
-    expect(way(start, 'avatar', [15, 11]).cost).toBe(11.125);
+    expect(way(start, 'avatar', [15, 11]).cost).toBe(12.0625);
 
     const avatar = labUnit(start, 'avatar');
     expect(availableActions(data, start, avatar, avatar.pos!).some((a) => a.kind === 'lever')).toBe(false);
@@ -97,9 +97,9 @@ describe('2-7 "Das Kontor am Silbermeer": the crane lever', () => {
     expect(dialogues(events)).toEqual(['scn.m2_7.crane']);
     expect(state.firedTriggers).toContain('t_crane');
     for (const p of SPAN) expect(terrainAt(state, p)).toBe('footbridge');
-    // and now the span is the short way to the north quay, four steps straight north (three of them on the footbridge at ½, story 16.1)
+    // and now the span is the short way to the north quay, four steps straight north (three of them on the footbridge at 13/16, decision 2026-12-04)
     const crossing = way(state, 'avatar', [15, 11]);
-    expect(crossing.cost).toBe(2.5);
+    expect(crossing.cost).toBe(3.4375);
     expect(crossing.terrain).toEqual(['footbridge', 'footbridge', 'footbridge', 'quay']);
     // the lever stays down, so the trigger never fires a second time
     expect(state.objects.find((o) => o.id === 'l_crane')!.state).toBe('open');
@@ -214,7 +214,7 @@ describe('N6 "Die Gauklertruppe": the stage of the troupe', () => {
     expect([terrainAt(s, STAIRS), terrainAt(s, STAGE)]).toEqual(['stairs', 'terrace']);
     const fromSlot = way(s, 'lucan', STAGE);
     expect(labUnit(s, 'lucan').pos).toEqual([8, 15]);
-    expect(fromSlot.cost).toBe(11);
+    expect(fromSlot.cost).toBe(11.3125);
     expect(fromSlot.turns).toBe(3);
     expect(fromSlot.terrain.slice(-2)).toEqual(['stairs', 'terrace']);
     // the troupe master waits up there, so whoever climbs the stage stands next to her

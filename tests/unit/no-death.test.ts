@@ -84,6 +84,7 @@ describe('noDeath map flag', () => {
   it('keeps Rhen and Lucan as before: bleed out and death lose the mission', () => {
     for (const id of ['avatar', 'lucan']) {
       const { s } = setup('standard');
+      s.settings.difficulty = 'hard'; // no last stand (tests/unit/last-stand.test.ts)
       const u = getUnit(s, id);
       expect(deathless(data, s, u)).toBe(false);
       expect(bleedsOut(data, s, u)).toBe(true);

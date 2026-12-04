@@ -33,6 +33,7 @@ export const SENTENCES = {
   trapTriggered: '{u} löst eine Falle auf {at} aus: {damage} Schaden',
   heal: '{u} wird um {amount} geheilt{by}, {hp}/{max} LP',
   downed: '{u} geht zu Boden',
+  lastStand: '{u} bäumt sich auf (1 TP, der nächste tödliche Treffer verliert)',
   bleed: '{u} blutet aus ({turns}/{max})',
   died: '{u} stirbt',
   fled: '{u} flieht vom Feld{by}',
@@ -382,6 +383,8 @@ export function describeEvent(e: GameEvent, ctx: DescribeContext): string | null
       return fill('heal', { u: u(e.unit), amount: e.amount, by: e.by ? ` von ${u(e.by)} (${WORDS.healCause[e.cause] ?? e.cause})` : ` (${WORDS.healCause[e.cause] ?? e.cause})`, ...hpOf(ctx, e.unit, e.hpAfter) });
     case 'downed':
       return fill('downed', { u: u(e.unit) });
+    case 'lastStand':
+      return fill('lastStand', { u: u(e.unit) });
     case 'bleed':
       return fill('bleed', { u: u(e.unit), turns: e.turns, max: e.max });
     case 'died':

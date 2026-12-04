@@ -13,9 +13,12 @@ import { labState } from '../fixtures/lab';
 let data: GameData;
 beforeAll(() => {
   const loaded = loadContentFromDisk().data;
-  // the scenarios were laid out when a road step cost 1/2 (road cost is 13/16 since PR 259, 2026-12-04): their equal distances and reach hold only with that cost
-  const road = loaded.terrain.road!;
-  data = { ...loaded, terrain: { ...loaded.terrain, road: { ...road, cost: Object.fromEntries(Object.keys(road.cost).map((k) => [k, 0.5])) as typeof road.cost } } };
+  // the scenarios were laid out when a road step cost 1/2 (road and bridges cost 13/16 since 2026-12-04): their equal distances and reach hold only with that cost
+  const half = (id: string) => {
+    const terr = loaded.terrain[id]!;
+    return [id, { ...terr, cost: Object.fromEntries(Object.keys(terr.cost).map((k) => [k, 0.5])) as typeof terr.cost }] as const;
+  };
+  data = { ...loaded, terrain: { ...loaded.terrain, ...Object.fromEntries(['road', 'bridge', 'boardwalk', 'footbridge', 'rope_bridge'].map(half)) } };
 });
 
 const scenario = (name: string, hp: Record<string, number> = {}): BattleState => {
@@ -164,11 +167,22 @@ describe('danger by damage', () => {
 
   it('a tile where the foes together could kill the lord counts as lethal; for anybody else it does not', () => {
     const s = scenario('ai-tactics-danger', { lucan: 14 });
+    lord(s).lastStandUsed = true; // a lord with a ready last stand is not about to die (next test); once used he counts like any unit at 1 HP
     const lethal = data.balance.simulation.player.lethalDanger;
     expect(dangerOf(s, 'damage').get(`${lord(s).pos![0]},${lord(s).pos![1]}`)).toBeGreaterThanOrEqual(lethal);
     const other = structuredClone(s);
     lord(other).flags = lord(other).flags.filter((f) => f !== 'mustSurvive');
     expect(Math.max(...dangerOf(other, 'damage').values())).toBeLessThan(lethal);
+  });
+
+  it('a lord with a ready last stand has no lethal tile (easy, normal); on hard, where there is no stand, the same tile is lethal', () => {
+    const lethal = data.balance.simulation.player.lethalDanger;
+    const s = scenario('ai-tactics-danger', { lucan: 14 });
+    s.settings.difficulty = 'normal';
+    delete lord(s).lastStandUsed;
+    expect(Math.max(...dangerOf(s, 'damage').values())).toBeLessThan(lethal);
+    s.settings.difficulty = 'hard';
+    expect(dangerOf(s, 'damage').get(`${lord(s).pos![0]},${lord(s).pos![1]}`)).toBeGreaterThanOrEqual(lethal);
   });
 
   it('sleeping trigger foes count where they would wake: a hostile in their radius makes them as dangerous as awake foes', () => {
@@ -187,6 +201,7 @@ describe('danger by damage', () => {
 
   it('the lord does not end his move on a tile where the foes could kill him when a safer one exists', () => {
     const s = scenario('ai-tactics-danger', { lucan: 14 });
+    lord(s).lastStandUsed = true;
     const lethal = data.balance.simulation.player.lethalDanger;
     const map = dangerOf(s, 'damage');
     const risk = (p: readonly [number, number] | number[]) => map.get(`${p[0]},${p[1]}`) ?? 0;

@@ -93,7 +93,12 @@ function lossAtHit(data: GameData, f: Forecast, critFirst: boolean): number {
       if (!a.canStrike) continue;
       dHp = Math.max(0, dHp - (first ? a.damage * data.balance.combat.critMultiplier : a.damage));
       first = false;
-    } else if (d.canStrike) aHp = Math.max(0, aHp - d.damage);
+      // a ready last stand holds the defender at 1 HP and the combat ends
+      if (dHp <= 0 && d.lastStand) return d.hpBefore - 1;
+    } else if (d.canStrike) {
+      aHp = Math.max(0, aHp - d.damage);
+      if (aHp <= 0 && a.lastStand) break;
+    }
   }
   return d.hpBefore - dHp;
 }

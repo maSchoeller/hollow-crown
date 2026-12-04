@@ -106,6 +106,7 @@ describe('defeatSentence (story 6.6)', () => {
 
   it('names the unit that had to survive', () => {
     const s = start();
+    s.settings.difficulty = 'hard'; // no last stand
     const u = getUnit(s, 'lucan');
     u.hp = 0;
     knockOut(data, s, u, [] as GameEvent[]);

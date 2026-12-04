@@ -66,7 +66,7 @@ export interface RecordOptions {
 }
 
 /** Fields of a run row that identify the battle (`ms` and the army figures that only describe the setup are compared too). */
-const COMPARED: Array<keyof RunRow> = ['outcome', 'defeatReason', 'stopped', 'turns', 'downs', 'fallen', 'lost', 'lordDown', 'side', 'armyLevel', 'armyPower', 'deployed'];
+const COMPARED: Array<keyof RunRow> = ['outcome', 'defeatReason', 'stopped', 'turns', 'downs', 'fallen', 'lost', 'lordDown', 'lastStand', 'side', 'armyLevel', 'armyPower', 'deployed'];
 
 /** The fields in which two run rows differ, as `field (a vs b)`. */
 export function rowDifferences(a: RunRow, b: RunRow): string[] {

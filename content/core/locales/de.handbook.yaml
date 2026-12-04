@@ -283,9 +283,9 @@ handbook:
       keywords: "Ebene, Gras, Straße, Brücke, Feld, offen"
     road_half:
       title: "Straße und Brücken"
-      text: "Straßen sind etwas schneller als offenes Gelände: Ein Straßenfeld kostet {road} Bewegung, ein Brückenfeld {bridge}. Wer lange auf der Straße bleibt, kommt etwa ein Feld weiter. Ein Rest an Bewegung bleibt stehen und zählt weiter."
+      text: "Straßen, Brücken und Stege sind etwas schneller als offenes Gelände: Ein Straßenfeld kostet {road} Bewegung, ein Brücken- oder Stegfeld ebenso {bridge}. Wer lange auf der Straße bleibt, kommt etwa ein Feld weiter. Ein Rest an Bewegung bleibt stehen und zählt weiter."
       where: "Die Gelände-Linse zeigt schnelle Felder als Streifen; die Feldkarte nennt die Kosten."
-      keywords: "Straße, Brücke, Weg, Kosten, halber Schritt, schnell, Bewegung"
+      keywords: "Straße, Brücke, Steg, Weg, Kosten, schnell, Bewegung"
     terrain_lens:
       title: "Gelände-Linse"
       text: "Die Linse färbt jedes Feld nach seiner Wirkung: Schutz, langsam, schnell, Schaden und gesperrt. Das Muster steht in der Legende unter der Kopfleiste, damit du es auch ohne Farbe erkennst. Ein Feld mit zwei Wirkungen zeigt beide. Tippst du ein Feld an, nennt die Feldkarte die Kosten für jede Gangart."
@@ -404,6 +404,11 @@ handbook:
       text: "Eine Figur auf dem Nachbarfeld birgt Niedergestreckte; Heiler schaffen es mit Fernbergen aus {far} Feldern. Geborgene sind für den Rest der Mission aus dem Kampf und tragen eine Narbe davon. Bergen bringt {rescueExp} EP."
       where: "„Bergen“ erscheint im grünen Kontext-Band neben einer Niedergestreckten."
       keywords: "Bergen, retten, Fernbergen, Heiler"
+    last_stand:
+      title: "Letztes Aufbäumen"
+      text: "Auf Leicht und Normal übersteht der Avatar oder Lucan den ersten tödlichen Treffer eines Kampfes mit einem einzigen Lebenspunkt, gleich ob Angriff, Gegenschlag, Zauber, Falle oder Gelände. Der Schlagabtausch, in dem das geschieht, endet dort, ohne Rückstoß und Statuseffekte für ihn; der nächste tödliche Treffer ist die Niederlage. Auf Schwer ist das Ende der Lebenspunkte sofort die Niederlage."
+      where: "Die Einheitenkarte zeigt „Aufbäumen bereit“ oder „Aufbäumen verbraucht“; die Kampfvorschau schreibt „bäumt sich auf“, wenn der Treffer abgefangen wird."
+      keywords: "Letztes Aufbäumen, Aufbäumen, standhaft, Fürst, Rhen, Lucan, Niederlage, Leicht, Normal"
     scars:
       title: "Narben"
       text: "Wer geborgen wird, behält eine Narbe mit dauerhaftem Malus, etwa ein lahmes Bein. Nach {limit} Narben ist der nächste Fall auf null TP tödlich. Der Heiler in der Heimat entfernt eine Narbe für {cost} Gold."

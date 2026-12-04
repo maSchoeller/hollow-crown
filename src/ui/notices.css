@@ -81,6 +81,21 @@
   box-shadow: 0 var(--hc-press-depth) 0 var(--hc-ember-dark), 0 var(--hc-press-depth) 0 2px var(--hc-line), var(--hc-soft-shadow);
   animation: none;
 }
+/* the lord's last stand: warm banner with a second line (DESIGN.md: flat, no hard shadow) */
+.banner.stand {
+  background: var(--hc-line);
+  color: var(--hc-cream);
+  box-shadow: var(--hc-soft-shadow);
+  animation-duration: 1.9s;
+}
+.banner__sub {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--hc-font-label);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0;
+}
 @keyframes hc-banner {
   0% {
     opacity: 0;

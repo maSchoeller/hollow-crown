@@ -14,6 +14,9 @@
  * Re-pins: 2026-12-04, merge of main (PR 259) into the AI branch, whose AI code was proven identical at a1ae65ae (138 of 138 cases): road cost
  * 1/2 -> 13/16 (terrain.yaml) and the early-game rebalance changed the live hashes (all re-pinned). The frozen set keeps its a1ae65ae hashes: runCase pins
  * the road cost (1/2) and the normal act-1 enemy level bonus (+1) for scenario cases, so it does not depend on live content.
+ * 2026-12-04, merge of main (mercy rules, triangle 2/20, level curve 70/80/90/100, bridges 13/16, normal aiFinishDowned never, lordLastStand, aiSpreadTargets)
+ * into the AI branch: live set re-pinned (live content and the lord's last-stand awareness of the damage danger model changed the hashes). The frozen set is
+ * unchanged: runCase pins triangle 1/15, the old level curve, the old normal flags, no last stand, no spreading and cost 1/2 for road and bridge family.
  * The sleeper fix (autoTactics `foeTiles`, damage model only) changed no case of either set.
  */
 import { createHash } from 'node:crypto';
@@ -174,12 +177,29 @@ export function runCase(data: GameData, c: GoldenCase, trace?: Parameters<typeof
   let start;
   // the frozen set keeps the early-game balance it was pinned on: normal act 1 had +1 enemy level before PR 259 (2026-12-04) made it +0
   // likewise a road step costs 1/2 (13/16 since PR 259), so the frozen hashes do not depend on live terrain.yaml
+  // main's mercy rules (2026-12-04, merged into the AI branch): the frozen set keeps the pre-merge game rules, so it pins the triangle 1/15,
+  // the old level curve (100 XP for the first four levels), normal aiFinishDowned fallback, no last stand and no spread (flags off)
   if (c.scenario) {
-    const road = data.terrain.road!;
+    const half = (tid: string) => {
+      const terr = data.terrain[tid]!;
+      return [tid, { ...terr, cost: Object.fromEntries(Object.keys(terr.cost).map((k) => [k, 0.5])) as typeof terr.cost }] as const;
+    };
+    const diff = data.balance.difficulty;
+    const old = (d: Difficulty) => ({ ...diff[d]!, lordLastStand: false, aiSpreadTargets: false });
     data = {
       ...data,
-      balance: { ...data.balance, difficulty: { ...data.balance.difficulty, normal: { ...data.balance.difficulty.normal!, enemyLevelBonus: [1, 3] } } },
-      terrain: { ...data.terrain, road: { ...road, cost: Object.fromEntries(Object.keys(road.cost).map((k) => [k, 0.5])) as typeof road.cost } },
+      balance: {
+        ...data.balance,
+        triangle: { ...data.balance.triangle, hit: 15, damage: 1 },
+        levelCurve: [100, 100, 100, 100, ...data.balance.levelCurve.slice(4)],
+        difficulty: {
+          ...diff,
+          easy: old('easy'),
+          normal: { ...old('normal'), enemyLevelBonus: [1, 3], aiFinishDowned: 'fallback' },
+          hard: old('hard'),
+        },
+      },
+      terrain: { ...data.terrain, ...Object.fromEntries(['road', 'bridge', 'boardwalk', 'footbridge', 'rope_bridge'].map(half)) },
     };
   }
   if (c.scenario) {

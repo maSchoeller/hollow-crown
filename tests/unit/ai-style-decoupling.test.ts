@@ -25,9 +25,8 @@ const hits = (plans: ReturnType<typeof plansOn>, id: string) => plans.filter((p)
 describe('player knobs versus difficulty flags', () => {
   it('without a knob the difficulty decides (as before)', () => {
     expect(hits(plansOn(on('easy', true)), 'lab_a')).toHaveLength(0); // never finish a downed foe
-    const normal = hits(plansOn(on('normal', true)), 'lab_a')[0]!;
+    expect(hits(plansOn(on('normal', true)), 'lab_a')).toHaveLength(0); // since 2026-12-04 normal never finishes a downed foe either (fallback is a profile knob)
     const hard = hits(plansOn(on('hard', true)), 'lab_a')[0]!;
-    expect(normal.parts!.downed).toBeLessThan(-900); // fallback: only when nothing else is left
     expect(hard.parts!.downed).toBeGreaterThan(0); // prefer
     expect(hard.parts!.dangerAware).toBeLessThan(0); // hard: -per attacker for a threatened tile
     expect(hits(plansOn(on('normal', false)), 'lab_b').every((p) => p.parts!.dangerAware === undefined)).toBe(true);

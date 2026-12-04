@@ -49,6 +49,7 @@ export function summarizeRuns(rows: RunRow[], sideIds: string[]): CellStats {
     downsAvg: per(played.reduce((a, r) => a + r.downs, 0), played.length),
     deathsAvg: per(played.reduce((a, r) => a + (r.deaths ?? 0), 0), played.length),
     lordDownRate: per(played.filter((r) => r.lordDown).length, played.length),
+    lastStandRate: per(played.filter((r) => r.lastStand).length, played.length),
     lordDownSurvivedRate: per(wins.filter((r) => r.lordDown).length, wins.length),
     timeoutRate: per(played.filter((r) => r.outcome === 'timeout').length, played.length),
     turns: turnStats(wins.map((r) => r.turns)),

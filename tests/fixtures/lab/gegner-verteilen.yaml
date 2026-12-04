@@ -1,0 +1,15 @@
+# Entscheidung D5 (2026-12-04): Gegner verteilen ihre Angriffe auf Leicht und Normal, auf Schwer fokussieren sie.
+#   pnpm lab gegner-verteilen --enemy        Gegnerphase: drei Räuber, ein angeschlagener Lord und ein gesunder Gefährte in Reichweite
+question: Greifen drei Gegner denselben angeschlagenen Lord an oder verteilen sie sich?
+map: dev_terrain_warn
+company: none
+seed: 5
+add:
+  - { id: lab_lord, team: player, class: vanguard, level: 5, at: [4, 8], items: [{ def: iron_lance }] }
+  - { id: lab_mate, team: player, class: vanguard, level: 5, at: [6, 8], items: [{ def: iron_lance }] }
+  - { id: lab_r1, team: enemy, class: brigand, level: 5, at: [3, 10], items: [{ def: iron_axe }] }
+  - { id: lab_r2, team: enemy, class: brigand, level: 5, at: [5, 10], items: [{ def: iron_axe }] }
+  - { id: lab_r3, team: enemy, class: brigand, level: 5, at: [7, 10], items: [{ def: iron_axe }] }
+remove: [liora, dev_raider, dev_archer, dev_marksman, dev_vanguard]
+units:
+  lab_lord: { hp: 14 }

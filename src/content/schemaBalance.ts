@@ -222,7 +222,7 @@ export const balanceSchema = z.object({
       classes: z.array(z.object({ class: z.string(), items: z.array(z.string()), requires: z.array(conditionSchema).optional() })).min(1),
     }),
   }),
-  difficulty: z.record(z.string(), z.looseObject({ enemyStatPercent: z.number(), enemyLevelBonus: z.array(z.number().int().min(0)).min(1).optional() })),
+  difficulty: z.record(z.string(), z.looseObject({ enemyStatPercent: z.number(), enemyLevelBonus: z.array(z.number().int().min(0)).min(1).optional(), lordLastStand: z.boolean().optional() })),
   ai: z.record(z.string(), z.number()),
   lieutenant: z.strictObject({
     grudge: z.strictObject({ max: z.number().int().min(1) }),

@@ -1,0 +1,14 @@
+# Letztes Aufbäumen gegen Rückstoß: Lucan (Erde) mit 2 TP, Rhen dahinter blockiert den Rückstoß; ein Elementarmagier mit Böe schlägt zu.
+question: Beendet das Aufbäumen den Schlagabtausch auch für Rückstoß und Statuseffekte?
+map: m1_1_steckbriefe
+seed: 1
+turn: 2
+difficulty: normal
+company: [lucan]
+locked: []
+remove: [enemy:*]
+units:
+  lucan: { at: [8, 17], hp: 2 }
+  avatar: { at: [8, 18] }
+add:
+  - { id: lab_mage, team: enemy, class: elementalist, level: 8, at: [8, 16], items: [{ def: gust }] }
