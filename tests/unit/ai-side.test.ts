@@ -73,6 +73,20 @@ describe('visit_villages', () => {
     expect(sideSteering(d, bare, unit(bare, 'tobin'), ON)).toBe(NO_STEERING);
   });
 
+  it('the knob changes what the spare unit does: it walks to the village instead of staying at the ward', () => {
+    const d = defend();
+    const s = only(scene([6, 7]), 'tobin');
+    unit(s, 'tobin').pos = [5, 16];
+    const village = d.maps['golden_m1_1']!.objects.find((o) => o.id === 'v_shore')!.at;
+    const off = decide(d, s, STANDARD_STYLE);
+    const on = decide(d, s, ON);
+    const to = (c: ReturnType<typeof autoCommand>) => (c.type === 'act' ? c.to : [99, 99]);
+    const gap = (c: ReturnType<typeof autoCommand>) => Math.abs(to(c)[0]! - village[0]) + Math.abs(to(c)[1]! - village[1]);
+    expect(gap(on.cmd)).toBeLessThan(gap(off.cmd));
+    expect(on.why.tags).toContain('side:s_v:village');
+    expect(off.why.tags ?? []).not.toContain('side:s_v:village');
+  });
+
   it('the steering is only for the unit nearest to a village and never for a lord who must survive', () => {
     const d = patched('golden_m1_1', [side('s_v', 'visit_villages')]);
     const s = scene([12, 2]);

@@ -161,6 +161,8 @@ Sicht durch den Nebel (einzige Ausnahme zur Regel „gleiche Information“); Wa
 
 ### 9.4 Messung: was ist welche Fähigkeit wert (Preset `abilities`)
 
+**Grenzen der Messung (Prüfung 2026-12-04, noch nicht behoben):** (1) In der Armee vom Prolog bis m1_3 trägt niemand einen Heilstab oder wirkt Zauber (Liora stößt nach m1_3 dazu); „ohne-unterstuetzung“ misst nur Befehlen, Rufen und gelegentliches Zielen, nicht Stäbe und Zauber. (2) `terrain` ist nur ein Gleichstand-Entscheider und bewegt kaum etwas; `focusFire` half auf m1_1 und schadete auf m1_2. Die Tabelle ist kein Wert je Fähigkeit. (3) Der Wechsel auf den neuen `average` kippt vor allem auf Schwer die Urteile, hauptsächlich durch die Entkopplung von den Schwierigkeits-Schaltern (`dangerAware` aus, `finishDowned` fallback), nicht durch die Fähigkeiten; das Preset hat dafür jetzt die Spalte Schwer und die Variante „ohne-entkopplung“. (4) Auf den Akt-1-Karten besucht der Standard-Spieler Dörfer ohnehin; `sideObjectives` ändert dort wenig und wirkt erst, wo die Wache am Schutzbefohlenen den Besuch sperrt (Test in `ai-side.test.ts`).
+
 `pnpm balance run abilities --runs 16`: normal, alle Spieler mit derselben Kampagnen-Armee (die des `average`), Seeds 1..16. **16 Läufe sind Rauschen** (ein Lauf = 6 Prozentpunkte); die Tabelle zeigt, dass die Fähigkeiten laufen, kein Urteil über ihren Wert. Für Urteile `--runs 40` oder mehr.
 
 | Mission | Spieler | Sieg % | Niedergestreckte je Lauf | Lord gefallen % |

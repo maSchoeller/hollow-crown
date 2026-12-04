@@ -88,7 +88,7 @@ export const STYLE_KNOBS: Array<Omit<StyleKnob, 'default'>> = [
       { value: 'damage', label: 'erwartetem Schaden' },
     ],
   },
-  { key: 'terrain', label: 'Geländewahl', hint: 'Wie stark die Figur beim Ziehen unter gleich nahen Feldern das mit gutem Gelände und enger Stelle wählt.', type: 'number', min: 0, max: 1, step: 0.1 },
+  { key: 'terrain', label: 'Geländewahl', hint: 'Nur ein Gleichstand-Entscheider: unter gleich nahen Feldern bevorzugt die Figur gutes Gelände und enge Stellen. Wirkt selten (0 bis 2 Mal je Kampf), wiegt weniger als ein Schritt und ändert Siegquoten kaum.', type: 'number', min: 0, max: 1, step: 0.1 },
   { key: 'sideObjectives', label: 'Nebenziele verfolgen', hint: 'Steuert Dörfer, Truhen, Gespräche und Bedingungen der Nebenziele an.', type: 'boolean', min: 0, max: 1, step: 1 },
 ];
 
