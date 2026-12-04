@@ -61,3 +61,16 @@ export function engineHash(root = process.cwd()): string {
     root,
   ));
 }
+
+let recorderHashMemo: string | undefined;
+
+/**
+ * Hash of the code that shapes a battle record without changing the simulation: the recorder, the German sentences and the types.
+ * A stored record is only reused when it matches (the cell cache key ignores these files, the numbers do not depend on them).
+ */
+export function recorderHash(root = process.cwd()): string {
+  return (recorderHashMemo ??= hashFiles(
+    [...walk(join(root, 'src', 'lab'), (f) => /\/(describe|record\w*|balance\w*Types)\.ts$/.test(fwd(f))), ...walk(join(root, 'tools', 'balance'), (f) => /\/record\.ts$/.test(fwd(f)))],
+    root,
+  ));
+}

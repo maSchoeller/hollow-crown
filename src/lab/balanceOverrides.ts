@@ -21,7 +21,10 @@ const OPS: Array<[string, OverrideOp]> = [
 
 /** Parses `file#path<op>value`; without `file#` the file is `core/balance` (the `--set` form). */
 export function parseOverride(spec: string): Override {
-  const hash = spec.indexOf('#');
+  // `#` separates the file only when what stands before it looks like a content file (core/balance, acts/act1/maps/m1_1); in
+  // `ui.color="#ff0000"` the `#` belongs to the value
+  const at = spec.indexOf('#');
+  const hash = at > 0 && /^[\w/-]+$/.test(spec.slice(0, at).trim()) ? at : -1;
   const file = hash > 0 ? spec.slice(0, hash).trim() : BALANCE_FILE;
   const rest = hash > 0 ? spec.slice(hash + 1) : spec;
   if (rest.endsWith('$remove')) return { file, path: rest.slice(0, -'$remove'.length).trim(), op: 'remove' };
@@ -40,7 +43,7 @@ export function parseOverride(spec: string): Override {
       }
     }
   }
-  throw new OverrideError(`override "${spec}": needs file#path=value (or +=, -=, *=, <<, $remove)`);
+  throw new OverrideError(`override "${spec}": needs [file#]path=value (or +=, -=, *=, <<, $remove); a # counts as the file separator only after a plain file name like core/balance`);
 }
 
 /** The string form of an override, for labels and hashes (`parseOverride(overrideToString(o))` gives `o` back). */

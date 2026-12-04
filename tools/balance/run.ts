@@ -3,12 +3,12 @@
  * the cache, plays the others on the worker pool: campaign snapshots first (shared between cells), then per cell the enemy summary
  * and one battle per seed. Every cell sees the same seeds (`spec.seed + run`), so cells can be compared pair by pair.
  */
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { cellKeyInput } from '../../src/lab/balanceSpec';
+import { cellAxes, cellKeyInput } from '../../src/lab/balanceSpec';
 import { cellVerdict, summarizeRuns } from '../../src/lab/balanceStats';
 import type { CampaignState, GameData } from '../../src/core';
-import type { CellArmy, CellResult, CellSpec, ExperimentResult, Override, ExperimentSpec, ProgressLine, RunRow, UnitSummary } from '../../src/lab/balanceTypes';
+import type { CellArmy, CellResult, CellSpec, ExperimentIndexEntry, ExperimentResult, Override, ExperimentSpec, ProgressLine, RunRow, UnitSummary } from '../../src/lab/balanceTypes';
 import { loadContentWithOverrides } from '../simOverrides';
 import { simProfile } from '../simCampaign';
 import { executeTask, type EnemyTaskResult, type RunTaskResult, type SnapshotSpec, type SnapshotTaskResult, type Task } from './exec';
@@ -48,15 +48,27 @@ export function snapshotSpecOf(base: GameData, cell: CellSpec): { spec: Snapshot
   };
 }
 
-/** The cache file of a snapshot group's campaign for `seed`. */
-export const snapshotFile = (spec: SnapshotGroup['spec'], overrides: Override[], seed: number, content = contentHash(), engine = engineHash()): string =>
-  join(dirs.cache, `snap-${hashOf({ spec, overrides, seed, content, engine })}.json`);
+/**
+ * The cache file of the campaign snapshots of `group` (see `snapshotGroupOf`) for `seed`. Which side nodes the campaign plays on the
+ * way (`order`) depends on the group alone, never on the other cells of the experiment, so a cell's numbers do not depend on what
+ * else ran with it or before it. The file may hold more nodes than one experiment asks for; a snapshot never depends on the others.
+ */
+export const snapshotFile = (spec: SnapshotGroup['spec'], overrides: Override[], group: string, seed: number, content = contentHash(), engine = engineHash()): string =>
+  join(dirs.cache, `snap-${hashOf({ spec, overrides, group, seed, content, engine })}.json`);
+
+/**
+ * The part of a snapshot group a node belongs to: all story nodes share one campaign (it plays the story and nothing else, so the
+ * company before a story node never depends on which other nodes are asked for); a side node gets its own campaign, which also
+ * plays that side node on the way and nothing else.
+ */
+export const snapshotGroupOf = (data: GameData, node: string): string => (resolveNode(data, node).kind === 'story' ? 'story' : node);
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
 interface SnapshotGroup {
   spec: Omit<SnapshotSpec, 'nodes' | 'seed'>;
   overrides: CellSpec['overrides'];
+  group: string;
   nodes: Set<string>;
   /** seed → promise of the snapshots taken in that seed's campaign */
   seeds: Map<number, Promise<SnapshotTaskResult>>;
@@ -79,6 +91,7 @@ export function assembleCell(spec: CellSpec, nodeId: string, keys: CellKeys, row
     specKey: keys.specKey,
     spec,
     label: spec.label ?? spec.node,
+    axes: cellAxes(spec),
     runs: sorted,
     stats,
     army,
@@ -88,6 +101,7 @@ export function assembleCell(spec: CellSpec, nodeId: string, keys: CellKeys, row
       difficulty: spec.difficulty,
       simulation: info.simulation,
       ...(arrived.length ? { armyLevel: army.levelAvg, expectedLevel: army.expectedLevel } : {}),
+      ...(info.flags.length ? { extraFlags: info.flags } : {}),
     }),
     ms: sorted.reduce((a, r) => a + r.ms, 0),
   };
@@ -106,6 +120,19 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
     if (c.army.kind === 'campaign') simProfile(base, c.army.profile);
     return node.id;
   });
+  // overrides are checked here, once per distinct set, so a bad path fails before anything is scheduled and names its cell
+  const checked = new Set<string>();
+  for (const c of spec.cells) {
+    const ov = c.overrides ?? [];
+    const k = hashOf(ov);
+    if (!ov.length || checked.has(k)) continue;
+    checked.add(k);
+    try {
+      loadContentWithOverrides(ov);
+    } catch (e) {
+      throw new Error(`cell ${c.label ?? c.node}: ${e instanceof Error ? e.message : e}`, { cause: e });
+    }
+  }
   const keyed = spec.cells.map((cell, i) => ({ cell: { ...cell, node: nodeIds[i]! }, keys: cellKeys({ ...cell, node: nodeIds[i]! }, spec.seed, spec.runs, content, engine), index: i }));
   const results: CellResult[] = new Array(spec.cells.length);
   const todo: typeof keyed = [];
@@ -122,7 +149,7 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
   for (const k of keyed) {
     const hit = opts.cache === false ? undefined : readJson<CellResult>(join(dirs.cache, `${k.keys.key}.json`));
     if (hit) {
-      finish({ ...hit, spec: spec.cells[k.index]!, label: spec.cells[k.index]!.label ?? hit.label, cached: true }, k.index);
+      finish({ ...hit, spec: spec.cells[k.index]!, axes: cellAxes(spec.cells[k.index]!), label: spec.cells[k.index]!.label ?? hit.label, cached: true }, k.index);
       emit(spec.cells[k.index]!.label ?? '', 'cached');
     } else todo.push(k);
   }
@@ -135,9 +162,10 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
       const groupOf = (cell: CellSpec): SnapshotGroup | undefined => {
         const sg = snapshotSpecOf(base, cell);
         if (!sg) return undefined;
-        const gk = hashOf({ gspec: sg.spec, overrides: sg.overrides });
+        const group = snapshotGroupOf(base, cell.node);
+        const gk = hashOf({ gspec: sg.spec, overrides: sg.overrides, group });
         let g = groups.get(gk);
-        if (!g) groups.set(gk, (g = { spec: sg.spec, overrides: sg.overrides, nodes: new Set(), seeds: new Map() }));
+        if (!g) groups.set(gk, (g = { spec: sg.spec, overrides: sg.overrides, group, nodes: new Set(), seeds: new Map() }));
         g.nodes.add(cell.node);
         return g;
       };
@@ -147,17 +175,18 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
         let p = g.seeds.get(seed);
         if (p) return p;
         const nodes = [...g.nodes].sort();
-        const file = snapshotFile(g.spec, g.overrides ?? [], seed, content, engine);
+        const file = snapshotFile(g.spec, g.overrides ?? [], g.group, seed, content, engine);
         const stored = opts.cache === false || !existsSync(file) ? undefined : readJson<SnapshotTaskResult>(file);
         if (stored && nodes.every((n) => n in stored)) p = Promise.resolve(stored);
         else {
+          // nodes stored earlier stay in the file: a snapshot is the same whichever other nodes were asked for
           const wanted = [...new Set([...nodes, ...Object.keys(stored ?? {})])].sort();
           total++;
           const task: Task = { kind: 'snapshot', overrides: g.overrides ?? [], spec: { ...g.spec, nodes: wanted, seed } };
           p = pool.submit(task).then((r) => {
             writeJson(file, r);
             done++;
-            emit(`snapshot ${g.spec.profile}/${g.spec.difficulty} seed ${seed}`, 'snapshot');
+            emit(`snapshot ${g.spec.profile}/${g.spec.difficulty} ${g.group} seed ${seed}`, 'snapshot');
             return r;
           });
         }
@@ -175,6 +204,8 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
           emit(label, 'enemy');
           return r as EnemyTaskResult;
         });
+        // a failing enemy task is reported through `infoP` below; without a handler now it would be an unhandled rejection first
+        infoP.catch(() => undefined);
         const runs = await Promise.all(
           Array.from({ length: spec.runs }, async (_, run): Promise<RunTaskResult> => {
             const seed = spec.seed + run;
@@ -223,11 +254,65 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
   };
 }
 
-/** Writes `.sim/lab/experiments/<id>.json` (or `file`) and returns the path. */
+/** The file `saveExperiment` writes for an experiment id. */
+export const experimentFile = (id: string): string => join(dirs.experiments, `${id}.json`);
+
+/**
+ * Refuses to overwrite a stored experiment of the same id whose spec differs (another `--runs`, `--seed`, `--set`, cells), so a
+ * variant run cannot replace its baseline unnoticed. Throws; call it before the experiment runs.
+ */
+export function assertCanSave(spec: ExperimentSpec, file = experimentFile(spec.id)): void {
+  const old = readJson<ExperimentResult>(file);
+  if (old && hashOf(old.spec) !== hashOf(spec))
+    throw new Error(`${file} holds an experiment "${spec.id}" with another spec (runs, seed, cells or overrides differ). Give this run its own name (--name <id>), another file (--out <file>), or replace the stored one (--force).`);
+}
+
+const INDEX = 'index.json';
+
+/** Writes `.sim/lab/experiments/<id>.json` (or `file`), updates `index.json` next to it, and returns the path. */
 export function saveExperiment(result: ExperimentResult, file?: string): string {
-  const path = file ?? join(dirs.experiments, `${result.spec.id}.json`);
+  const path = file ?? experimentFile(result.spec.id);
   writeJson(path, result, false);
+  if (!file) {
+    const index = listExperiments().filter((e) => e.id !== result.spec.id);
+    index.push(indexEntry(result, path));
+    writeJson(join(dirs.experiments, INDEX), index.sort((a, b) => (a.id < b.id ? -1 : 1)), true);
+  }
   return path;
+}
+
+const indexEntry = (r: ExperimentResult, file: string): ExperimentIndexEntry => ({
+  id: r.spec.id,
+  title: r.spec.title,
+  cells: r.cells.length,
+  runs: r.spec.runs,
+  startedAt: r.startedAt,
+  finishedAt: r.finishedAt,
+  file,
+});
+
+/**
+ * The stored experiments (`.sim/lab/experiments/index.json`, the UI's experiment list). Experiment files that the index does not
+ * know yet (written with `--out` into that directory, or before the index existed) are read once and added.
+ */
+export function listExperiments(): ExperimentIndexEntry[] {
+  const dir = dirs.experiments;
+  if (!existsSync(dir)) return [];
+  const index = (readJson<ExperimentIndexEntry[]>(join(dir, INDEX)) ?? []).filter((e) => existsSync(e.file));
+  const known = new Set(index.map((e) => e.file));
+  let changed = index.length !== (readJson<ExperimentIndexEntry[]>(join(dir, INDEX))?.length ?? 0);
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== INDEX)) {
+    const path = join(dir, f);
+    if (known.has(path)) continue;
+    const r = readJson<ExperimentResult>(path);
+    if (r?.spec) {
+      index.push(indexEntry(r, path));
+      changed = true;
+    }
+  }
+  index.sort((a, b) => (a.id < b.id ? -1 : 1));
+  if (changed) writeJson(join(dir, INDEX), index, true);
+  return index;
 }
 
 export { executeTask };

@@ -12,9 +12,11 @@ import {
   findNode,
   itemCategory,
   itemDef,
+  levelCap,
   levelUp,
   loadoutSlots,
   newItem,
+  nodeAct,
   nodeLevel,
   otherProPath,
   pairKey,
@@ -251,7 +253,9 @@ export function syntheticLevel(data: GameData, c: CampaignState, nodeId: string,
  * Returns the deploy order when a `deploy` patch asked for one.
  */
 export function buildSynthetic(data: GameData, c: CampaignState, nodeId: string, spec: Synthetic): PatchResult {
-  const level = syntheticLevel(data, c, nodeId, spec);
+  const requested = syntheticLevel(data, c, nodeId, spec);
+  // the game never lets a unit past the act's cap (act 1: 10): a bigger army is clamped, the cell gets `level:aboveCap` (see `syntheticFlags`)
+  const level = Math.min(requested, levelCap(data, nodeAct(data, nodeId) ?? 1));
   if (level > levelMax(data)) throw new ArmyError(`synthetic level ${level} is above levels.max ${levelMax(data)}`);
   for (const u of c.roster) raiseTo(data, c, u, level);
   if (spec.promote)
@@ -273,6 +277,18 @@ export function buildSynthetic(data: GameData, c: CampaignState, nodeId: string,
       }
   }
   return applyPatches(data, c, spec.patch ?? []);
+}
+
+/**
+ * Verdict flags of a synthetic army: `level:aboveCap` when the requested level is above the act's level cap (the army is clamped to
+ * it), `level:belowUnit` when a unit of the company is already above the requested level (levelling only goes up, so it stays).
+ */
+export function syntheticFlags(data: GameData, c: CampaignState, nodeId: string, spec: Synthetic): string[] {
+  const requested = syntheticLevel(data, c, nodeId, spec);
+  const flags: string[] = [];
+  if (requested > levelCap(data, nodeAct(data, nodeId) ?? 1)) flags.push('level:aboveCap');
+  if (c.roster.some((u) => u.level > requested)) flags.push('level:belowUnit');
+  return flags;
 }
 
 /** Per-unit summaries of a company; `deployed` lists the unit ids that go into the battle. */

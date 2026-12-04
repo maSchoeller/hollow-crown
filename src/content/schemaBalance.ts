@@ -108,6 +108,8 @@ export const balanceSchema = z.object({
   simulation: z.object({
     armySize: z.number().int().min(1),
     levelTolerance: z.number().min(0),
+    lordDownMax: z.number().min(0).max(1),
+    arrivalMin: z.number().min(0).max(1),
     corridors: z.record(
       z.enum(['easy', 'normal', 'hard']),
       z.object({ winMin: z.number().optional(), winMax: z.number().optional(), downsMin: z.number().optional(), downsMax: z.number().optional() }),

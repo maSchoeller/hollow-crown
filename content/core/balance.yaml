@@ -175,6 +175,10 @@ simulation:
   armySize: 6
   # Abweichung der Armee-Stufe von expectedLevel des Knotens, ab der die Simulation markiert
   levelTolerance: 1
+  # Testlabor: Anteil gewonnener Läufe, in denen ein Lord fiel (und gerettet wurde), ab dem markiert wird
+  lordDownMax: 0.25
+  # Testlabor: Anteil der geplanten Läufe, die den Knoten erreichen müssen, sonst Markierung arrival:low
+  arrivalMin: 0.5
   # NFR12: Sieg-Anteil und Niedergestreckte je Lauf (erster Versuch)
   corridors:
     easy: { winMin: 0.95, downsMax: 0.5 }

@@ -2,17 +2,19 @@
  * Balancing lab (`pnpm balance`): experiments over mission × difficulty × player × army, each cell played `runs` times with the same seeds.
  *
  * pnpm balance run <spec.yaml|preset> [--runs n] [--seed n] [--set file#path=value]... [--node id] [--var name=value]...
- *                  [--out file] [--progress] [--no-cache] [--workers n]
+ *                  [--name id] [--out file] [--force] [--progress] [--no-cache] [--workers n]
  *     Runs an experiment spec (a YAML/JSON file, or a preset of tools/balance/presets: early, level-sweep, profiles, act1), prints one
  *     row per cell (n = arrived/scheduled runs, win % with the Wilson 95 % interval, downs per run, lord-down %, rounds p50, side
  *     objectives, verdict) and writes .sim/lab/experiments/<id>.json (the contract of src/lab/balanceTypes.ts). Cells that did not
  *     change since an earlier run (same content, engine, overrides, cell, seed and runs) come from .sim/lab/cache; --no-cache simulates all.
  *     --set changes a content file for the whole experiment: `file#path=value` (e.g. `core/balance#experience.killBase=38`,
  *     `acts/act1/maps/m1_1#units[id=h9].level=2`, `core/classes#soldier.base.hp+=3`); without `file#` it is core/balance, as in `pnpm sim`.
+ *     With --set the stored id is `<id>.s<hash of the sets>` (so a variant never replaces its baseline), --name <id> chooses it. A stored
+ *     experiment of the same id with another spec (--runs, --seed, cells) is not overwritten unless --force (or --out <file>) is given.
  *     --node / --var fill `$node` / `$name` in a spec (presets: `pnpm balance run level-sweep --node m1_1`).
  *     --progress: stdout holds only JSON lines ({type:'progress',done,total,cellsDone,cellsTotal,cell,phase} and a final {type:'result'}).
  *     --workers n: threads (default: cores − 1); 1 = in this process.
- * pnpm balance list                      stored experiments
+ * pnpm balance list [--json]            stored experiments (--json: ExperimentIndexEntry[], the content of .sim/lab/experiments/index.json)
  * pnpm balance diff <idA> <idB>          paired comparison of two stored experiments (ids or file paths), cell by cell, run by run (same seeds)
  * pnpm balance enemy <node> [--difficulty easy|normal|hard]   the enemy roster of a mission (level, power, reinforcements, difficulty tags)
  * pnpm balance record <experimentId> --cell <index|label> (--seed <n> | --lost) [--print] [--turns a-b] [--unit id] [--brief]
@@ -37,14 +39,15 @@ import type { Difficulty } from '../../src/core';
 import { diffExperiments } from '../../src/lab/balanceDiff';
 import { parseExperiment, resolveExperiment } from '../../src/lab/balanceSpec';
 import { parseOverride } from '../../src/lab/balanceOverrides';
-import type { ArmySource, BattleRecord, CellResult, CellSpec, ExperimentResult, ExperimentSpec } from '../../src/lab/balanceTypes';
+import type { ArmySource, BattleRecord, CellResult, CellSpec, ExperimentResult, ExperimentSpec, ProgressLine } from '../../src/lab/balanceTypes';
 import { loadContentWithOverrides } from '../simOverrides';
 import { campaignAt } from '../simMap';
 import { enemySummary } from './enemy';
 import { playCellRun, resolveNode } from './play';
-import { protocolLines, recordRun, saveRecord } from './record';
-import { runExperiment, saveExperiment } from './run';
-import { dirs, readJson } from './store';
+import { protocolLines } from '../../src/lab/recordRead';
+import { recordRun, saveRecord } from './record';
+import { assertCanSave, listExperiments, runExperiment, saveExperiment } from './run';
+import { dirs, hashOf, readJson } from './store';
 import { recordLostRuns, whyLines } from './why';
 
 const PRESETS = join(dirname(fileURLToPath(import.meta.url)), 'presets');
@@ -76,7 +79,8 @@ const pad = (s: string, n: number, right = false) => (right ? s.padStart(n) : s.
 function cellRow(c: CellResult): string[] {
   const s = c.stats;
   const side = Object.entries(s.side).map(([id, r]) => `${id.replace(/^s_/, '')} ${pct(r)}`).join(' ');
-  const flags = c.verdict.flags.filter((f) => f !== 'win:uncertain' && !f.startsWith('level:'));
+  const flags = c.verdict.flags.filter((f) => f !== 'win:uncertain' && f !== 'level:low' && f !== 'level:high');
+  const uncertain = c.verdict.flags.includes('win:uncertain');
   return [
     c.label,
     `${s.arrived}/${s.n}`,
@@ -86,7 +90,7 @@ function cellRow(c: CellResult): string[] {
     s.turns.p50?.toString() ?? '-',
     `${c.army.levelAvg.toFixed(1)}/${c.army.expectedLevel}`,
     side || '-',
-    `${c.verdict.status}${flags.length ? ` (${flags.join(',')})` : ''}${c.cached ? ' *' : ''}`,
+    `${c.verdict.status}${uncertain ? '?' : ''}${flags.length ? ` (${flags.join(',')})` : ''}${c.cached ? ' *' : ''}`,
   ];
 }
 
@@ -117,8 +121,14 @@ async function run(args: string[]): Promise<void> {
   const num = (name: string) => (o.has(name) ? Number(o.one(name)) : undefined);
   const runs = num('runs');
   const seed = num('seed');
-  const spec: ExperimentSpec = resolveExperiment(parseExperiment(loadSpecDoc(positional, vars)), { ...(runs !== undefined ? { runs } : {}), ...(seed !== undefined ? { seed } : {}), extra: o.all('set') });
+  const sets = o.all('set');
+  const resolved = resolveExperiment(parseExperiment(loadSpecDoc(positional, vars)), { ...(runs !== undefined ? { runs } : {}), ...(seed !== undefined ? { seed } : {}), extra: sets });
+  // a variant run (--set) gets its own id, so it never replaces the baseline; --name chooses the id
+  const name = o.one('name');
+  if (o.has('name') && !name?.match(/^[A-Za-z0-9_.-]+$/)) throw new Error('--name needs an id of letters, digits, _ . - (it is the file name)');
+  const spec: ExperimentSpec = { ...resolved, id: name ?? (sets.length ? `${resolved.id}.s${hashOf(sets).slice(0, 6)}` : resolved.id) };
   const progress = o.has('progress');
+  if (!o.has('out') && !o.has('force')) assertCanSave(spec);
   const workers = o.has('workers') ? Number(o.one('workers')) : Math.max(1, availableParallelism() - 1);
   if (!Number.isInteger(workers) || workers < 1) throw new Error(`--workers needs a whole number ≥ 1`);
   if (!progress) console.log(`${spec.id}: ${spec.title} – ${spec.cells.length} cells × ${spec.runs} runs (seeds ${spec.seed}..${spec.seed + spec.runs - 1}), ${workers} worker${workers === 1 ? '' : 's'}`);
@@ -138,14 +148,11 @@ async function run(args: string[]): Promise<void> {
   console.log(`${((performance.now() - t0) / 1000).toFixed(1)} s, ${cached}/${result.cells.length} cells from the cache → ${file}`);
 }
 
-function list(): void {
-  const dir = dirs.experiments;
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
-  if (!files.length) return void console.log(`no experiments in ${dir}`);
-  for (const f of files) {
-    const r = readJson<ExperimentResult>(join(dir, f))!;
-    console.log(`${pad(r.spec.id, 28)} ${pad(`${r.cells.length} cells × ${r.spec.runs} runs`, 22)} ${r.finishedAt}  ${r.spec.title}`);
-  }
+function list(args: string[]): void {
+  const entries = listExperiments();
+  if (args.includes('--json')) return void console.log(JSON.stringify(entries));
+  if (!entries.length) return void console.log(`no experiments in ${dirs.experiments}`);
+  for (const e of entries) console.log(`${pad(e.id, 28)} ${pad(`${e.cells} cells × ${e.runs} runs`, 22)} ${e.finishedAt}  ${e.title}`);
 }
 
 const loadResult = (idOrFile: string): ExperimentResult => {
@@ -297,14 +304,20 @@ function whyCmd(args: string[]): void {
 const [cmd, ...rest] = process.argv.slice(2);
 try {
   if (cmd === 'run') await run(rest);
-  else if (cmd === 'list') list();
+  else if (cmd === 'list') list(rest);
   else if (cmd === 'diff') diff(rest);
   else if (cmd === 'enemy') enemy(rest);
   else if (cmd === 'record') recordCmd(rest);
   else if (cmd === 'why') whyCmd(rest);
-  else console.log('usage: pnpm balance run <spec|preset> | list | diff <a> <b> | enemy <node> | record <exp> | why <exp> (see the header of tools/balance/cli.ts)');
+  else {
+    console.error(`${cmd ? `unknown command "${cmd}"; ` : ''}usage: pnpm balance run <spec|preset> | list [--json] | diff <a> <b> | enemy <node> | record <exp> | why <exp> (see the header of tools/balance/cli.ts)`);
+    process.exit(cmd ? 1 : 0);
+  }
   process.exit(0);
 } catch (e) {
-  console.error(e instanceof Error ? e.message : e);
+  const message = e instanceof Error ? e.message : String(e);
+  // with --progress stdout is a JSON-lines stream: the failure is one more line there, for a UI that reads only stdout
+  if (rest.includes('--progress')) console.log(JSON.stringify({ type: 'error', message } satisfies ProgressLine));
+  console.error(message);
   process.exit(1);
 }

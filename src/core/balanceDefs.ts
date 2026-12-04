@@ -195,6 +195,10 @@ export interface Balance {
     armySize: number;
     /** army level further than this from a node's `expectedLevel` is marked */
     levelTolerance: number;
+    /** balancing lab: flag `lordDown:high` when more than this share of the won runs saw a lord go down (rescued later) */
+    lordDownMax: number;
+    /** balancing lab: flag `arrival:low` when fewer than this share of the scheduled campaign runs reached the node */
+    arrivalMin: number;
     corridors: Record<Difficulty, { winMin?: number; winMax?: number; downsMin?: number; downsMax?: number }>;
     /** nodes where only the win rate of the corridor counts, not the downs (prologue: Rhen's fall is the defeat, story 15.10) */
     winOnly: string[];

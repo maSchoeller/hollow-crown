@@ -21,6 +21,7 @@ export class LabPool {
   private workers: Array<{ w: Worker; busy: Pending | null }> = [];
   private queue: Pending[] = [];
   private nextId = 0;
+  private closing = false;
   private local?: ContentCache;
 
   /** `workers` ≤ 1 runs in this process, in submit order. */
@@ -40,12 +41,24 @@ export class LabPool {
         else p.resolve(m.result as never);
         this.pump();
       });
-      w.on('error', (e) => {
-        const p = slot.busy;
-        slot.busy = null;
-        p?.reject(e instanceof Error ? e : new Error(String(e)));
-      });
+      w.on('error', (e) => this.lose(slot, e instanceof Error ? e : new Error(String(e))));
+      // a worker that exits while we still use it (out of memory, process.exit) is as lost as one that threw
+      w.on('exit', (code) => this.lose(slot, new Error(`lab worker exited with code ${code}`)));
       this.workers.push(slot);
+    }
+  }
+
+  /** A worker is gone: drop its slot, fail its task, and fail the queue when no worker is left (else those promises would never settle). */
+  private lose(slot: { w: Worker; busy: Pending | null }, error: Error): void {
+    const i = this.workers.indexOf(slot);
+    if (i < 0) return;
+    this.workers.splice(i, 1);
+    const p = slot.busy;
+    slot.busy = null;
+    p?.reject(error);
+    if (!this.workers.length && !this.closing) {
+      const rest = this.queue.splice(0);
+      for (const q of rest) q.reject(error);
     }
   }
 
@@ -71,6 +84,7 @@ export class LabPool {
         });
       });
     }
+    if (!this.workers.length) return Promise.reject(new Error('the lab pool has no worker left'));
     return new Promise((resolve, reject) => {
       this.queue.push({ id: this.nextId++, task, resolve: resolve as (r: never) => void, reject });
       this.pump();
@@ -78,6 +92,7 @@ export class LabPool {
   }
 
   async close(): Promise<void> {
+    this.closing = true;
     await Promise.all(this.workers.map((s) => s.w.terminate()));
   }
 }

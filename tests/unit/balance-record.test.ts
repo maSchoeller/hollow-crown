@@ -16,7 +16,8 @@ import {
 import type { BattleRecord, CellSpec } from '../../src/lab/balanceTypes';
 import { checkBattle } from '../../tools/reportCheck';
 import { playCellRun } from '../../tools/balance/play';
-import { matchUnits, protocolLines, recordRun, RecordMismatchError, rowDifferences, splitSegments, summarize } from '../../tools/balance/record';
+import { recordRun, RecordMismatchError, rowDifferences } from '../../tools/balance/record';
+import { matchUnits, protocolLines, splitSegments, summarize } from '../../src/lab/recordRead';
 import { whyLines } from '../../tools/balance/why';
 
 let data: GameData;
@@ -181,7 +182,7 @@ describe('balance record: recordRun', () => {
     expect(rec.outcome).toBe(bulk.outcome);
     expect(rec.turns).toBe(bulk.turns);
     expect(() => recordRun(cell, 3, { expected: { ...bulk, turns: bulk.turns + 1, downs: bulk.downs + 1 } })).toThrow(RecordMismatchError);
-    expect(() => recordRun(cell, 3, { expected: { ...bulk, turns: bulk.turns + 1 } })).toThrow(/turns \(\d+ vs \d+\).*run the experiment again/);
+    expect(() => recordRun(cell, 3, { expected: { ...bulk, turns: bulk.turns + 1 } })).toThrow(/turns \(\d+ vs \d+\).*run the experiment again/i);
   });
 
   it('replays through the existing battle checker and gives frames that add up to the command log', () => {

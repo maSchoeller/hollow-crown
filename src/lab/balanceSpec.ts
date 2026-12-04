@@ -4,7 +4,7 @@
  */
 import { z } from 'zod';
 import { parseOverride, toOverride } from './balanceOverrides';
-import type { ArmySource, CellSpec, ExperimentInput, ExperimentSpec, MatrixSpec, Override, PlayerSpec } from './balanceTypes';
+import type { ArmySource, CellAxes, CellSpec, ExperimentInput, ExperimentSpec, MatrixSpec, Override, PlayerSpec } from './balanceTypes';
 
 const difficulty = z.enum(['easy', 'normal', 'hard']);
 const death = z.enum(['classic', 'standard', 'casual']);
@@ -148,6 +148,11 @@ export function cellLabel(c: CellSpec): string {
   return c.label ?? [c.node, c.difficulty, c.player.label, armyLabel(c.army, c.player.profile), ...(c.overrideLabel ? [c.overrideLabel] : [])].join('/');
 }
 
+/** The axis values of a cell, as display strings (`node`, `difficulty`, player label, `armyLabel`, override-set label). */
+export function cellAxes(c: CellSpec): CellAxes {
+  return { node: c.node, difficulty: c.difficulty, player: c.player.label, army: armyLabel(c.army, c.player.profile), ...(c.overrideLabel ? { overrides: c.overrideLabel } : {}) };
+}
+
 const asPlayer = (p: string | PlayerSpec): PlayerSpec => (typeof p === 'string' ? { label: p, profile: p } : p);
 
 /** Matrix → cells, nodes × difficulties × players × armies × overrideSets, nodes slowest. `$player` in an army profile becomes the player's profile. */
@@ -199,6 +204,7 @@ export function resolveExperiment(input: ExperimentInput, opts: { runs?: number;
     ...(input.note ? { note: input.note } : {}),
     seed: opts.seed ?? input.seed,
     runs: opts.runs ?? input.runs,
+    ...(input.matrix ? { matrix: input.matrix } : {}),
     cells,
   };
 }

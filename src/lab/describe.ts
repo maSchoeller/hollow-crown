@@ -195,6 +195,10 @@ export interface DescribeContext {
   text(key: string): string | undefined;
   /** the item definition id of an item uid (events and commands name items by uid); undefined = unknown, the id is shown as it is */
   itemDef?(uid: string): string | undefined;
+  /** what the map object of an id is (`village` at (14,2)); undefined = unknown, the id is shown as it is */
+  object?(id: string): { type: string; at: Pos } | undefined;
+  /** the first line of a scene, German (undefined = unknown, the scene id is shown as it is) */
+  scene?(id: string): string | undefined;
 }
 
 function fill(key: SentenceKey, vars: Record<string, string | number>): string {
@@ -202,6 +206,41 @@ function fill(key: SentenceKey, vars: Record<string, string | number>): string {
 }
 
 const pos = (p: Pos): string => `(${p[0]},${p[1]})`;
+
+const OBJECT_WORDS: Record<string, string> = { village: 'das Dorf', chest: 'die Truhe', door: 'die Tür', lever: 'der Hebel', gate: 'das Tor', house: 'das Haus', shrine: 'der Schrein' };
+
+/** A map object as the protocol writes it: `das Dorf (14,2)`; the id when the context does not know it. */
+export function objectLabel(ctx: DescribeContext, id: string): string {
+  const o = ctx.object?.(id);
+  return o ? `${OBJECT_WORDS[o.type] ?? o.type} ${pos(o.at)}` : id;
+}
+
+/** `scn.m1_1.tutorial_triangle` → its first line in quotes, cut short; the id when the scene is unknown. */
+export function sceneLabel(ctx: DescribeContext, id: string): string {
+  const t = ctx.scene?.(id);
+  return t ? `„${t.length > 70 ? `${t.slice(0, 67)}...` : t}“` : id;
+}
+
+/** Known AI notes (`AiDecision.note`) in German; any other note stays as the AI wrote it. */
+export function germanNote(note: string): string {
+  const why: Record<string, string> = { goal: 'dem Ziel', errands: 'den Besorgungen', locks: 'den Schlössern', ward: 'dem Schützling', 'downed ally': 'dem gefallenen Gefährten', treasure: 'dem Schatz', enemies: 'den Feinden' };
+  const rules: Array<[RegExp, (m: RegExpExecArray) => string]> = [
+    [/^towards (.+?), maxDanger (\w+)((?:, siege)?)(?:, trap at (\d+),(\d+))?$/, (m) => `auf dem Weg zu ${why[m[1]!] ?? m[1]}, höchste Gefahr ${m[2] === 'inf' ? 'unbegrenzt' : m[2]}${m[3] ? ', Belagerung' : ''}${m[4] ? `, Falle auf (${m[4]},${m[5]})` : ''}`],
+    [/^hp (\d+)% < (\d+)%$/, (m) => `LP ${m[1]} % unter der Schwelle von ${m[2]} %`],
+    [/^gate (.+)$/, (m) => `Tor ${m[1]}`],
+    [/^opens door (.+)$/, (m) => `öffnet die Tür ${m[1]}`],
+    [/^hold line post$/, () => 'Posten an der Linie'],
+    [/^behind the line$/, () => 'hinter der Linie'],
+    [/^escort leads to exit$/, () => 'führt den Schützling zum Ausgang'],
+    [/^escort returns to the npc$/, () => 'kehrt zum Schützling zurück'],
+    [/^(\w+) danger=(\d+)$/, (m) => `${m[1]}, Gefahr ${m[2]}`],
+  ];
+  for (const [re, f] of rules) {
+    const m = re.exec(note);
+    if (m) return f(m);
+  }
+  return note;
+}
 
 /** The name of a unit as the protocol writes it: its own name, generic units with their id (`Bandit h3`). */
 export function unitLabel(ctx: DescribeContext, uid: string | undefined): string {
@@ -317,17 +356,17 @@ export function describeEvent(e: GameEvent, ctx: DescribeContext): string | null
     case 'material':
       return fill('material', { amount: e.amount, id: e.id });
     case 'visited':
-      return fill('visited', { u: u(e.unit), object: e.object });
+      return fill('visited', { u: u(e.unit), object: objectLabel(ctx, e.object) });
     case 'opened':
-      return fill('opened', { u: u(e.unit), object: e.object });
+      return fill('opened', { u: u(e.unit), object: objectLabel(ctx, e.object) });
     case 'stolen':
       return fill('stolen', { u: u(e.unit), item: itemLabel(ctx, e.item.def), target: u(e.target) });
     case 'razed':
-      return fill('razed', { u: u(e.unit), object: e.object });
+      return fill('razed', { u: u(e.unit), object: objectLabel(ctx, e.object) });
     case 'recruited':
       return fill('recruited', { u: u(e.unit), by: e.by ? ` (durch ${u(e.by)})` : '' });
     case 'dialogue':
-      return fill('dialogue', { id: e.id });
+      return fill('dialogue', { id: sceneLabel(ctx, e.id) });
     case 'quote':
       return fill('quote', { u: u(e.unit), id: e.id });
     case 'spawned':
@@ -357,7 +396,7 @@ export function describeEvent(e: GameEvent, ctx: DescribeContext): string | null
     case 'objectiveChanged':
       return fill('objectiveChanged', { phase: e.phase });
     case 'battleEnd':
-      return fill('battleEnd', { outcome: WORDS.outcome[e.outcome] ?? e.outcome, reason: e.reason ? ` (${e.reason})` : '' });
+      return fill('battleEnd', { outcome: WORDS.outcome[e.outcome] ?? e.outcome, reason: e.reason ? ` (${defeatReasonLabel(ctx, e.reason)})` : '' });
     case 'aiTurn':
       return fill('aiTurn', { u: u(e.unit) });
     case 'promoted':
@@ -411,9 +450,9 @@ function describeAction(a: Action, unit: string, to: Pos, ctx: DescribeContext):
     case 'chest':
       return fill('actChest', base);
     case 'door':
-      return fill('actDoor', { ...base, object: a.object });
+      return fill('actDoor', { ...base, object: objectLabel(ctx, a.object) });
     case 'lever':
-      return fill('actLever', { ...base, object: a.object });
+      return fill('actLever', { ...base, object: objectLabel(ctx, a.object) });
     case 'rescue':
       return fill('actRescue', { ...base, t: t(a.target) });
     case 'talk':
@@ -478,7 +517,8 @@ export function describeCommand(c: Command, ctx: DescribeContext): string {
 /** Lines for why the player AI chose a command: the reason, and for an attack the score broken down and the next-best plans. */
 export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] {
   const t = d.target ? unitLabel(ctx, d.target) : '?';
-  const note = d.note ?? '';
+  const raw = d.note ?? '';
+  const note = germanNote(raw);
   const score = d.score !== undefined ? Math.round(d.score * 10) / 10 : '?';
   const out: string[] = [];
   switch (d.kind) {
@@ -522,7 +562,7 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
               .join('; '),
           }),
         );
-      if (note) out.push(note === 'mistake' ? 'Fehlgriff: der Anfänger wählt einen schlechteren Plan' : note);
+      if (note) out.push(raw === 'mistake' ? 'Fehlgriff: der Anfänger wählt einen schlechteren Plan' : note);
       break;
     case 'approach':
       out.push(fill('decApproach', { note }));
@@ -574,6 +614,13 @@ export function describeVictory(o: ObjectiveDef, ctx: DescribeContext): string {
     default:
       return exhaustive(o);
   }
+}
+
+/** The reason of a lost battle (`avatar`, `unit_dies:avatar`, a unit id): the unit's name when the context knows it. */
+export function defeatReasonLabel(ctx: DescribeContext, reason: string): string {
+  const id = reason.replace(/^unit_dies:/, '');
+  const u = ctx.unit(id);
+  return u ? unitLabel(ctx, id) : reason;
 }
 
 export function describeDefeat(d: DefeatDef, ctx: DescribeContext): string {

@@ -10,213 +10,10 @@
  *
  * Machine-readable progress (`--progress`): one JSON object per stdout line, `ProgressLine`.
  */
-import type { AiDecision, BattleState, Command, DeathMode, DefeatDef, Difficulty, GameEvent, ObjectiveDef, SideObjectiveDef, SimBattleStyle, Team } from '../core';
+import type { AiDecision, BattleState, Command, DefeatDef, Difficulty, GameEvent, ObjectiveDef, SideObjectiveDef, Team } from '../core';
+import type { CellAxes, CellSpec, ExperimentSpec } from './balanceSpecTypes';
 
-// ---------------------------------------------------------------------------------------------------------------------------------
-// Overrides: change any content YAML for one experiment cell
-// ---------------------------------------------------------------------------------------------------------------------------------
-
-/** What an override does to the value it addresses. */
-export type OverrideOp =
-  /** replace the value (`=`) */
-  | 'set'
-  /** number += value (`+=`) */
-  | 'add'
-  /** number -= value (`-=`) */
-  | 'sub'
-  /** number *= value (`*=`), the result is rounded to 4 decimals */
-  | 'mul'
-  /** push value onto the list the path addresses (`<<`) */
-  | 'append'
-  /** remove the list element the path addresses (`$remove`, e.g. `units[id=h9]$remove`) */
-  | 'remove';
-
-/**
- * One change of one content file. String form (what specs and `--set` use): `file#path op value`, e.g.
- *   `core/balance#experience.killBase=38`          (a balance.yaml value; `--set path=value` without `file#` means this file)
- *   `acts/act1/maps/m1_1#units[id=h9].level=2`      (file name may be a unique prefix: m1_1 → m1_1_steckbriefe.yaml)
- *   `core/classes#soldier.base.hp+=3`               (a root list is addressed by the `id` of its elements)
- *   `acts/act1/maps/m1_1#reinforcements[0].units[1]$remove`
- * Path syntax: dot-separated keys; `[n]` list index; `[key=value]` the list element whose `key` equals value (string compare).
- */
-export interface Override {
-  /** content file relative to `content/`, with or without `.yaml`; a unique prefix or bare map file name also resolves */
-  file: string;
-  /** path inside the document; must exist (a typo is an error), except for `append` which needs an existing list */
-  path: string;
-  op: OverrideOp;
-  /** YAML value of the string form; ignored for `remove` */
-  value?: unknown;
-}
-
-// ---------------------------------------------------------------------------------------------------------------------------------
-// Army sources
-// ---------------------------------------------------------------------------------------------------------------------------------
-
-/** Which units an army patch touches: all roster units, a list of unit ids, the n strongest/weakest (effective level), or a class. */
-export type UnitSelector = 'all' | string[] | { top: number } | { bottom: number } | { class: string };
-
-/** Equipment places of a unit. */
-export type PatchSlot = 'mainHand' | 'offHand' | 'head' | 'body' | 'accessory1' | 'accessory2';
-
-/**
- * One operation on the synthetic army (army source `synthetic`, applied in order after the roster is levelled). Every id is checked
- * against the content; an unknown id, a unit that cannot hold the item and similar are errors, never silently skipped.
- */
-export type ArmyPatch =
-  /** raise units to `level` with the game's own level-up dice (seeded by the run seed); never lowers a unit */
-  | { op: 'level'; units?: UnitSelector; level: number }
-  /** promote to a pro class: `a`/`b` = first/last of the role's promotion targets, or a class id; resets level to 1 as the game does */
-  | { op: 'promote'; units?: UnitSelector; path: 'a' | 'b' | string }
-  /** the second pro path learned in the academy (class id of the other path) */
-  | { op: 'secondPath'; units?: UnitSelector; classId: string }
-  /** put an item (new instance, optional upgrade level, affixes, runes) into a slot; replaces what is there */
-  | { op: 'equip'; units?: UnitSelector; item: string; slot?: PatchSlot; upgrade?: number; affixes?: string[]; runes?: Array<string | null> }
-  /** set the forge level (0-5) of the item in `slot` (weapon, armor or shield) */
-  | { op: 'upgrade'; units?: UnitSelector; slot: PatchSlot; level: number }
-  /** put runes into the rune slots of the item in `slot` (checked with `runeSlotCount` and `runeFits`) */
-  | { op: 'rune'; units?: UnitSelector; slot: PatchSlot; runes: Array<string | null> }
-  /** set the affixes of the item in `slot` */
-  | { op: 'affix'; units?: UnitSelector; slot: PatchSlot; affixes: string[] }
-  /** master a skill and/or put it in the loadout (`as`, default both); loadout size is checked */
-  | { op: 'skill'; units?: UnitSelector; skill: string; as?: 'mastered' | 'loadout' | 'both' }
-  /** mercenary traits of `traits.yaml` */
-  | { op: 'trait'; units?: UnitSelector; traits: string[] }
-  /** the heritage lesson of the memorial hall (a `source: heritage` skill) */
-  | { op: 'heritage'; units?: UnitSelector; skill: string }
-  /** support rank of a pair (key = both unit ids sorted and joined with `|` as the game's `pairKey` does, e.g. `avatar|lucan`; `_` is accepted too) */
-  | { op: 'support'; pair: string; rank: 'C' | 'B' | 'A' | 'S' }
-  /** build a home room up to `level` (no cost, no requirements) */
-  | { op: 'room'; room: string; level: number }
-  /** ember sparks (promotion seals) in the convoy */
-  | { op: 'sparks'; count: number }
-  /** a consumable: in the bag of the given units, or in the convoy when `units` is omitted */
-  | { op: 'consumable'; units?: UnitSelector; item: string; count?: number }
-  | { op: 'gold'; amount: number }
-  | { op: 'material'; id: string; count: number }
-  /** a scar of the act's scar list on units */
-  | { op: 'scar'; units?: UnitSelector; scar: string }
-  /** grudge (0-3) of an enemy lieutenant against the company, makes him level and equip accordingly */
-  | { op: 'grudge'; lieutenant: string; grudge: number }
-  /** who goes into the battle: roster order (the engine default), the strongest/weakest first, or an explicit list first; `max` caps the party */
-  | { op: 'deploy'; strategy?: 'roster' | 'strongest' | 'weakest'; units?: string[]; max?: number };
-
-/**
- * Where the player's army of a cell comes from.
- * - `chain`: play the missions before the node with the player's battle style (today's `pnpm sim`; no home heuristic, army only grows by EP)
- * - `fresh`: the roster at the node without having played (level 1 in act 1, position level in later acts)
- * - `synthetic`: everyone who joined before the node, levelled to `level`, optionally promoted, gear tiers, plus `patch` operations
- * - `campaign`: the army a simulated player of `profile` really has before the node (campaign sim with home heuristic)
- * `label` shows in the cell label; a default is derived from the fields.
- */
-export type ArmySource =
-  | { kind: 'chain'; chainDifficulty?: Difficulty; label?: string }
-  | { kind: 'fresh'; label?: string }
-  | {
-      kind: 'synthetic';
-      /** a number = that level for everyone; `expectedOffset` = the node's expected level (act 1 `expectedLevel`, act 2 position P) + offset */
-      level: number | { expectedOffset: number };
-      /** forge level of the main-hand weapon / of every armor piece (head, body, offHand) */
-      gear?: { weaponUpgrade?: number; armorUpgrade?: number };
-      /** promote every unit that reached `levels.promoteFrom` (before `patch`) */
-      promote?: 'a' | 'b';
-      patch?: ArmyPatch[];
-      label?: string;
-    }
-  | {
-      kind: 'campaign';
-      /** key of `simulation.profiles`, plays battles AND the home; `$player` in a matrix = the player's profile */
-      profile: string;
-      /** difficulty the campaign before the node is played on (default: the cell's difficulty) */
-      difficulty?: Difficulty;
-      /** `expected` skips the earlier acts (default for acts above 1), `chained` plays them */
-      start?: 'chained' | 'expected';
-      label?: string;
-    };
-
-// ---------------------------------------------------------------------------------------------------------------------------------
-// Experiment spec
-// ---------------------------------------------------------------------------------------------------------------------------------
-
-/** The simulated player of a cell: a battle style of `simulation.profiles` and/or single style fields; `label` shows in the cell label. */
-export interface PlayerSpec {
-  label: string;
-  /** key of `simulation.profiles` (its battle part); none = standard */
-  profile?: string;
-  /** fields that replace the profile's battle style (e.g. `{ healBelow: 70 }`) */
-  style?: Partial<SimBattleStyle>;
-}
-
-/** One experiment cell: one mission under one set of conditions, played `runs` times with the seeds `seed + run`. */
-export interface CellSpec {
-  /** map id or campaign node id (any act) */
-  node: string;
-  /** difficulty of the target battle */
-  difficulty: Difficulty;
-  /** death mode of the campaign (default `standard`) */
-  death?: DeathMode;
-  player: PlayerSpec;
-  army: ArmySource;
-  /** content changes for this cell only (the experiment's global overrides come first) */
-  overrides?: Override[];
-  /** name of the override set the cell came from (label part) */
-  overrideLabel?: string;
-  /** campaign flags set before the battle, `name` or `name=value` as `pnpm sim --flag` */
-  flags?: string[];
-  /** companions removed from the roster before the battle */
-  leave?: string[];
-  /** every unit of the promotion level promotes to path a/b before the battle (as `pnpm sim --promote`) */
-  promote?: 'a' | 'b';
-  /** label for tables; derived from the fields when missing (`node/difficulty/player/army[/overrides]`) */
-  label?: string;
-}
-
-/** An override set of a matrix axis. */
-export interface OverrideSet {
-  label: string;
-  overrides: Array<Override | string>;
-}
-
-/**
- * The compact form: every axis is a list, the cells are the product in the order nodes × difficulties × players × armies × overrideSets
- * (nodes slowest). A player may be a profile name; an army may carry the profile `$player`.
- */
-export interface MatrixSpec {
-  nodes: string[];
-  difficulties: Difficulty[];
-  players: Array<string | PlayerSpec>;
-  armies: ArmySource[];
-  overrideSets?: OverrideSet[];
-  /** applied to every cell of the matrix */
-  death?: DeathMode;
-  flags?: string[];
-  leave?: string[];
-  promote?: 'a' | 'b';
-}
-
-/** What a spec file (YAML/JSON) holds: `cells` and/or `matrix`. */
-export interface ExperimentInput {
-  id: string;
-  title: string;
-  note?: string;
-  /** first seed; run r of every cell uses `seed + r`, so all cells see the same seeds (paired comparison) */
-  seed: number;
-  runs: number;
-  /** content changes for the whole experiment (before cell overrides) */
-  overrides?: Array<Override | string>;
-  matrix?: MatrixSpec;
-  cells?: CellSpec[];
-}
-
-/** The resolved experiment: `cells` expanded (matrix cells first, then explicit ones), overrides normalised to objects, global overrides merged into every cell. */
-export interface ExperimentSpec {
-  id: string;
-  title: string;
-  note?: string;
-  seed: number;
-  runs: number;
-  cells: CellSpec[];
-}
+export * from './balanceSpecTypes';
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Results
@@ -238,7 +35,7 @@ export interface RunRow {
   fallen: string[];
   /** units of the defeat objectives that were lost */
   lost: string[];
-  /** a unit of the map's defeat objectives (the lords) fell to 0 HP at some time of the battle's end state */
+  /** a unit of the map's defeat objectives (the lords, any team) fell to 0 HP at some time of the battle, also when it was rescued later */
   lordDown: boolean;
   /** side objective id → fulfilled (only counts on victory) */
   side: Record<string, boolean>;
@@ -272,8 +69,13 @@ export interface CellStats {
   winCI: [number, number];
   /** mean downs per arrived run */
   downsAvg: number;
-  /** share of arrived runs in which a lord (defeat-objective unit) ended down or dead */
+  /** share of arrived runs in which a lord (defeat-objective unit, any team) fell to 0 HP at some time, also when rescued later */
   lordDownRate: number;
+  /**
+   * share of the won runs in which a lord went down anyway (rescued): the signal of `lordDown:high`. `lordDownRate` alone is no
+   * signal on maps where a lord's fall ends the battle, there it equals the defeat rate.
+   */
+  lordDownSurvivedRate: number;
   /** share of arrived runs that hit the turn/command limit without outcome */
   timeoutRate: number;
   /** rounds of the won runs */
@@ -343,7 +145,8 @@ export interface CellVerdict {
   /**
    * Machine-readable findings: `win:low`, `win:high`, `downs:low`, `downs:high`, `lordDown:high`, `timeouts`, `arrival:low`,
    * `win:uncertain` (the Wilson interval crosses a corridor bound), `level:low|high` (army level off the expected level by more than
-   * `simulation.levelTolerance`).
+   * `simulation.levelTolerance`), `level:aboveCap` (a synthetic army asked for more than the act's level cap and was clamped to it),
+   * `level:belowUnit` (a synthetic army asked for less than a unit of the company already has).
    */
   flags: string[];
 }
@@ -356,6 +159,8 @@ export interface CellResult {
   spec: CellSpec;
   /** the label the table shows (`spec.label` or the derived one) */
   label: string;
+  /** the axis values of the cell (see `CellAxes`); filled from the spec, also for cells read from an older cache */
+  axes: CellAxes;
   runs: RunRow[];
   stats: CellStats;
   army: CellArmy;
@@ -395,7 +200,9 @@ export type ProgressLine =
       /** `cached`: the cell was served from the cache; `done`: the last task of the cell finished */
       phase: 'snapshot' | 'enemy' | 'run' | 'cached' | 'done';
     }
-  | { type: 'result'; file: string; id: string };
+  | { type: 'result'; file: string; id: string }
+  /** the run failed (bad spec, bad override, a crashed worker); the process exits with 1 right after */
+  | { type: 'error'; message: string };
 
 /** An index entry for `pnpm balance list` / the UI's experiment list. */
 export interface ExperimentIndexEntry {
@@ -561,6 +368,8 @@ export interface RecordLoss {
   name: string;
   /** `downed` (can still be saved or bleeds out) or `died` */
   kind: 'downed' | 'died';
+  /** `died` of a unit that was down before (it has its own `downed` loss): a count of units out takes the `downed` entry and skips this one */
+  afterDown?: boolean;
   turn: number;
   /** frame in which it happened */
   frame: number;
@@ -568,7 +377,7 @@ export interface RecordLoss {
   by?: string;
   /** name of the attacker, German */
   byName?: string;
-  /** `strike`, `burn`, `fire`, `item`, `trap`, or `bleed` (bled out) */
+  /** `strike`, `burn`, `fire`, `item`, `trap`, or `bleed` (a downed unit that bled out with nothing hitting it after it went down; a foe finishing it off is `strike`) */
   cause: string;
   /** damage of the blow that did it */
   damage?: number;
@@ -601,6 +410,8 @@ export interface BattleRecord {
   /** hash of the content YAMLs (before overrides) and of the engine code, as the cell cache keys have them */
   contentHash: string;
   engineHash: string;
+  /** hash of the recorder code, the German sentences and these types: a stored record is only reused while it matches */
+  recorderHash: string;
   /** the cell's cache key (file name prefix); equals `CellResult.key` when the cell comes from an experiment */
   cellKey: string;
   cell: CellSpec;

@@ -7,6 +7,7 @@ import type { CellEnemy, CellSpec, Override, RunRow, UnitSummary } from '../../s
 import { loadContentWithOverrides } from '../simOverrides';
 import { campaignAt } from '../simMap';
 import { prepareActData, simulateCampaign } from '../simCampaign';
+import { syntheticFlags } from './army';
 import { enemySummary } from './enemy';
 import { playCellRun, resolveNode } from './play';
 import { hashOf } from './store';
@@ -31,10 +32,12 @@ export type Task =
 export interface EnemyTaskResult {
   enemy: CellEnemy;
   /** what the verdict needs from the (overridden) content */
-  simulation: { corridors: GameData['balance']['simulation']['corridors']; winOnly: string[]; levelTolerance: number };
+  simulation: { corridors: GameData['balance']['simulation']['corridors']; winOnly: string[]; levelTolerance: number; lordDownMax: number; arrivalMin: number };
   sideIds: string[];
   /** the node's expected level (act 1 `expectedLevel`, act 2 position P) */
   expectedLevel: number;
+  /** extra verdict flags that depend on the army source (`level:aboveCap`, `level:belowUnit`) */
+  flags: string[];
 }
 
 export type SnapshotTaskResult = Record<string, CampaignState | null>;
@@ -88,11 +91,13 @@ export function executeTask(cache: ContentCache, t: Task): EnemyTaskResult | Sna
     case 'enemy': {
       const node = resolveNode(data, t.cell.node);
       const sim = data.balance.simulation;
+      const company = campaignAt(data, 1, node.id, t.cell.difficulty, t.cell.death ?? 'standard');
       return {
         enemy: enemySummary(data, node.id, t.cell.difficulty, t.cell.death),
-        simulation: { corridors: sim.corridors, winOnly: sim.winOnly, levelTolerance: sim.levelTolerance },
+        simulation: { corridors: sim.corridors, winOnly: sim.winOnly, levelTolerance: sim.levelTolerance, lordDownMax: sim.lordDownMax, arrivalMin: sim.arrivalMin },
         sideIds: data.maps[node.map]!.objectives.side.map((s) => s.id),
-        expectedLevel: nodeLevel(data, campaignAt(data, 1, node.id, t.cell.difficulty, t.cell.death ?? 'standard'), node),
+        expectedLevel: nodeLevel(data, company, node),
+        flags: t.cell.army.kind === 'synthetic' && company ? syntheticFlags(data, company, node.id, t.cell.army) : [],
       };
     }
     case 'run': {
