@@ -59,7 +59,10 @@ const simPlayerSchema = z
     sideDanger: z.number().int().min(0).default(1),
     noDowns: z.strictObject({ lowHp: z.number().default(15), healBelow: z.number().default(15), dangerShift: z.number().int().default(-1) }).prefault({}),
     turnLimit: z.strictObject({ slack: z.number().int().min(0).default(2), dangerShift: z.number().int().default(2) }).prefault({}),
-    killWith: z.strictObject({ bonus: z.number().default(60), hold: z.number().default(100) }).prefault({}),
+    killWith: z.strictObject({ bonus: z.number().default(60), hold: z.number().default(100), holdChance: z.number().min(0).max(1).default(0.3) }).prefault({}),
+    wardCalm: z.number().int().min(0).default(5),
+    wardCover: z.strictObject({ radius: z.number().int().min(1).default(4), units: z.number().int().min(0).default(2) }).prefault({}),
+    villageFoeDist: z.number().int().min(0).default(3),
   })
   .prefault({});
 

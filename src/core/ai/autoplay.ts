@@ -20,7 +20,7 @@ import type { SimBattleStyle } from '../balanceDefs';
 import { STANDARD_STYLE, type AutoStyle, type ResolvedStyle, type UnitCtx } from './autoCtx';
 import { planKind, pursueStep, supportAtEnd, supportBeforeAttack, supportPlans } from './autoSupport';
 import { adjustPlans, approachTags, focusTags, rosterFor, safestTile, tileBonus, unitDanger, updatePhase } from './autoTactics';
-import { sideSteering } from './autoSide';
+import { sideChestHunt, sideExplain, sidePlans, sideSteering, type SideLog } from './autoSide';
 import { hash32, nextFloat, nextInt, seedRng } from '../rng';
 import type { AiCandidate, AiExplain, AutoStopped, AutoTrace } from './trace';
 import type { AiDecision } from './trace';
@@ -312,7 +312,8 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
   const secured = v.type === 'treasure' && chestProgress(s, v.chests).have >= v.chests.length;
   const wanted = v.type !== 'treasure' ? [] : secured && chestHuntPending(data, s) ? s.objects.filter((o) => o.type === 'chest').map((o) => o.id) : v.chests;
   // a collector (profile `chests`) hunts the shut chests of any map as a treasure hunt
-  const hunted = style.chests && v.type !== 'treasure' ? s.objects.filter((o) => o.type === 'chest' && o.state === 'closed').map((o) => o.id) : [];
+  const sideHunt = sideChestHunt(data, s, style);
+  const hunted = (style.chests || sideHunt) && v.type !== 'treasure' ? s.objects.filter((o) => o.type === 'chest' && o.state === 'closed').map((o) => o.id) : [];
   const openable =
     v.type === 'treasure'
       ? new Set([...wanted, ...s.objects.filter((o) => o.type === 'door').map((o) => o.id)].filter((id) => s.objects.some((o) => o.id === id && o.state === 'closed')))
@@ -341,6 +342,8 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
     // tactics track: the danger map this unit plays by; side track: what the side objectives change for it (neutral by default)
     const danger = unitDanger(data, s, u, style, dangerAll);
     const steer = sideSteering(data, s, u, style);
+    // the explain sink of this unit carries the side-objective tags (neutral without the knob)
+    if (explain && style.sideObjectives) explain = sideExplain(explain, data, s, steer, style, () => hpPct);
     const lowHp = style.lowHp + steer.lowHp;
     const healBelow = style.healBelow + steer.healBelow;
     const errandDanger = style.errandDanger + steer.errandDanger;
@@ -398,7 +401,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
         return pick.action;
       }
     }
-    const job = line ? null : errand(data, s, u, dests, danger, vip ? 0 : errandDanger, openable);
+    const job = line || steer.dropErrands ? null : errand(data, s, u, dests, danger, vip ? 0 : errandDanger, sideHunt && !style.chests && isGoalUnit ? undefined : openable);
     if (job) {
       if (explain) {
         const a = (job as Command & { type: 'act' }).action as { kind: string; target?: string };
@@ -438,7 +441,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
         return { ...p, score: p.score - threat, ...(p.parts ? { parts: { ...p.parts, threat: -threat } } : {}) };
       });
     // tactics track: focus bonus and the like on the finished plans
-    const plans = adjustPlans(ctx(), planList).sort((a, b) => b.score - a.score);
+    const plans = adjustPlans(ctx(), sidePlans(data, s, u, style, planList)).sort((a, b) => b.score - a.score);
     let plan = plans.find((p) => p.score > 0);
     let slipped = false;
     // a mistake: the second or third best plan instead of the best
@@ -469,7 +472,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       }
       return { type: 'act', unit: u.uid, to: plan.to, action: plan.action };
     }
-    const ward = defended;
+    const ward = defended ?? steer.ward;
     // the unit closest to an unvisited village heads there; a unit that can recruit seeks its target
     const nearestTo = (p: Pos) =>
       s.units
@@ -481,7 +484,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
     // (a full bag sends the pick-up to the convoy, out of reach during the battle)
     const keyLoot = openable ? s.loot.filter((l) => itemDef(data, l.item).use?.open).map((l) => l.at) : [];
     const fetchAt = plan0?.loot.get(u.uid);
-    const errands = guarding
+    const errands = guarding || steer.dropErrands
       ? []
       : [...villages.filter((p) => nearestTo(p) === u.uid), ...(plan0 ? (fetchAt ? [fetchAt] : []) : keyLoot.filter((p) => nearestTo(p) === u.uid)), ...recruitable(u), ...steer.errands];
     // treasure: whoever can open a chest heads for the lock the allocation gave it
@@ -662,10 +665,12 @@ export function autoplay(
   maxCommands = 2000,
   profile?: Partial<SimBattleStyle>,
   trace?: AutoTrace,
-): { state: BattleState; log: Command[]; events: GameEvent[]; stopped: AutoStopped } {
+): { state: BattleState; log: Command[]; events: GameEvent[]; stopped: AutoStopped; side?: SideLog } {
   const style: AutoStyle | undefined = profile && {
     ...profile,
     ...(profile.mistakes ? { rng: seedRng(hash32((start.rng[0] ^ start.rng[2]) >>> 0, (start.rng[1] ^ start.rng[3]) >>> 0)) } : {}),
+    // side track: what was pursued and what was given up (only with the knob)
+    ...(profile.sideObjectives ? { sideLog: {} } : {}),
   };
   let s = start;
   const log: Command[] = [];
@@ -694,5 +699,5 @@ export function autoplay(
     }
     if (s.turn > 40) break;
   }
-  return { state: s, log, events, stopped: s.outcome ? 'outcome' : s.turn > 40 ? 'turnLimit' : 'commandLimit' };
+  return { state: s, log, events, stopped: s.outcome ? 'outcome' : s.turn > 40 ? 'turnLimit' : 'commandLimit', ...(style?.sideLog ? { side: style.sideLog } : {}) };
 }

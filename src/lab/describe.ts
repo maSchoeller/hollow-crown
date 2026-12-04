@@ -148,6 +148,15 @@ export const SENTENCES = {
   // decisions and tags of the side-objective track (placeholders)
   decSide: 'Nebenziel: {note}',
   tagSide: 'Nebenziel „{id}“ bestimmt diesen Zug',
+  tagSideVillage: 'Nebenziel „{id}“: geht zum Dorf, um es zu besuchen',
+  tagSideChest: 'Nebenziel „{id}“: geht zur Truhe für das Nebenziel',
+  tagSideRecruit: 'Nebenziel „{id}“: sucht das Gespräch, um den Gegner anzuwerben',
+  tagSideCareful: 'Nebenziel „{id}“: spielt vorsichtiger (früher Rückzug und Heiltrank), damit niemand zu Boden geht',
+  tagSideRush: 'Nebenziel „{id}“: drängt auf Tempo, weil das Rundenlimit näher rückt (riskiert mehr, lässt Besorgungen liegen)',
+  tagSideWard: 'Nebenziel „{id}“: bleibt beim Schützling und stellt sich den Gegnern in seiner Nähe',
+  tagSideKill: 'Nebenziel „{id}“: greift den Boss mit der geforderten Waffe an',
+  tagSideHold: 'Nebenziel „{id}“: spart den letzten Schlag auf den Boss für die geforderte Waffe auf',
+  tagSideLost: 'Nebenziel „{id}“ ist verloren oder aufgegeben, ab hier spielt die Figur ohne Rücksicht darauf',
 
   // objectives (the map's goals)
   goalRout: 'Besiege alle Gegner',
@@ -691,7 +700,12 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
     else if (tag === 'lethal') out.push(fill('tagLethal', {}));
     else if (tag === 'terrain') out.push(fill('tagTerrain', {}));
     else if (tag === 'danger:damage') out.push(fill('tagDangerDamage', {}));
-    else if (tag.startsWith('side:')) out.push(fill('tagSide', { id: tag.slice(5) }));
+    else if (tag.startsWith('side:')) {
+      // `side:<objective id>` or `side:<objective id>:<what>`
+      const [id = '', what = ''] = tag.slice(5).split(':');
+      const keys: Record<string, keyof typeof SENTENCES> = { village: 'tagSideVillage', chest: 'tagSideChest', recruit: 'tagSideRecruit', careful: 'tagSideCareful', rush: 'tagSideRush', ward: 'tagSideWard', kill: 'tagSideKill', hold: 'tagSideHold', lost: 'tagSideLost' };
+      out.push(fill(keys[what] ?? 'tagSide', { id }));
+    }
   }
   return out;
 }

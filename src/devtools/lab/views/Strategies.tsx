@@ -19,13 +19,13 @@ import './curves.css';
 
 const ALL = '*';
 
-function SideRates({ side }: { side: Record<string, number> }) {
+function SideRates({ side, tried }: { side: Record<string, number>; tried?: Record<string, number> }) {
   const e = Object.entries(side);
   if (!e.length) return <span class="muted">–</span>;
   return (
     <ul class="siderates">
       {e.map(([id, v]) => (
-        <li key={id} title={`Nebenziel „${sideName(id)}“ (${id}): in ${pct(v)} der angekommenen Läufe erfüllt (zählt nur bei Sieg)`}>
+        <li key={id} title={`Nebenziel „${sideName(id)}“ (${id}): in ${pct(v)} der angekommenen Läufe erfüllt (zählt nur bei Sieg)${tried?.[id] !== undefined ? `, in ${pct(tried[id]!)} versucht` : ''}`}>
           {sideName(id)} <strong>{pct(v)}</strong>
         </li>
       ))}
@@ -279,7 +279,7 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
                       <td>{s.turns.p50 !== null ? `${s.turns.p50} Runden` : '–'}</td>
                       <td>{s.arrived ? pct(s.timeoutRate) : '–'}</td>
                       <td>
-                        <SideRates side={sides} />
+                        <SideRates side={sides} {...(s.sideTried ? { tried: s.sideTried } : {})} />
                       </td>
                       <td>
                         {isRef ? (

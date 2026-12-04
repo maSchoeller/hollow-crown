@@ -235,7 +235,10 @@ simulation:
     sideDanger: 1
     noDowns: { lowHp: 15, healBelow: 15, dangerShift: -1 }
     turnLimit: { slack: 2, dangerShift: 2 }
-    killWith: { bonus: 60, hold: 100 }
+    killWith: { bonus: 60, hold: 100, holdChance: 0.3 }
+    wardCalm: 5            # Nebenziele: Besorgungen neben einem Schutzbefohlenen nur, wenn alle Gegner weiter weg sind (Felder)
+    wardCover: { radius: 4, units: 2 }   # ... und mindestens so viele andere Einheiten im Umkreis bleiben
+    villageFoeDist: 3      # ein Dorf mit Gegner in dieser Nähe überlässt die Truppe dem Kampf
   profiles:
     standard: {}
     # Durchschnittsspieler (Referenz des Balancing-Labors, Produktinhaber 2026-12-04): Standard-KI im Kampf, in der Heimat zwischen
