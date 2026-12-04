@@ -12,7 +12,10 @@ import { labState } from '../fixtures/lab';
 // Tactics track of the simulated player (focus fire, danger by damage, terrain) on small lab scenarios: no whole battles.
 let data: GameData;
 beforeAll(() => {
-  data = loadContentFromDisk().data;
+  const loaded = loadContentFromDisk().data;
+  // the scenarios were laid out when a road step cost 1/2 (road cost is 13/16 since PR 259, 2026-12-04): their equal distances and reach hold only with that cost
+  const road = loaded.terrain.road!;
+  data = { ...loaded, terrain: { ...loaded.terrain, road: { ...road, cost: Object.fromEntries(Object.keys(road.cost).map((k) => [k, 0.5])) as typeof road.cost } } };
 });
 
 const scenario = (name: string, hp: Record<string, number> = {}): BattleState => {

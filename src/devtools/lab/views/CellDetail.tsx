@@ -71,6 +71,12 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
           <dd>
             {num(s.downsAvg)} je Lauf <span class="muted">(Korridor {v.corridor.downsChecked ? corridorDowns(v.corridor) : 'wird hier nicht geprüft'})</span>
           </dd>
+          {s.deathsAvg !== undefined && (
+            <>
+              <dt>Gefallene</dt>
+              <dd>{num(s.deathsAvg)} je Lauf <span class="muted">(endgültige Verluste)</span></dd>
+            </>
+          )}
           <dt>
             <Term text={GLOSSARY.lordDown}>Lord-Fall</Term>
           </dt>

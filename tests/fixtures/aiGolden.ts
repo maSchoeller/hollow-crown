@@ -11,6 +11,9 @@
  * - frozen (`frozen.json`): plays frozen map copies (`tests/fixtures/maps/golden_*.yaml`) from scenario files
  *   (`tests/fixtures/ai-golden/golden_*.yaml`); this is what `pnpm test` runs (`tests/unit/ai-golden.test.ts`).
  * Runner: `pnpm ai:golden` (tools/aiGolden.ts).
+ * Re-pins: 2026-12-04, merge of main (PR 259) into the AI branch, whose AI code was proven identical at a1ae65ae (138 of 138 cases): road cost
+ * 1/2 -> 13/16 (terrain.yaml) and the early-game rebalance changed live and frozen hashes. live: all re-pinned. frozen: the 13 cases with road tiles re-pinned
+ * (only golden_m1_5 and golden_m1_7 are unchanged); the normal act-1 enemy level bonus is pinned in runCase for scenario cases, so those cases did not change for it.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -168,6 +171,8 @@ export function runCase(data: GameData, c: GoldenCase, trace?: Parameters<typeof
     return { outcome: `${sim.missions.length} missions`, turn: 0, commands: summary.missions.reduce((a, m) => a + m.actions, 0), log: sha(summary), state: sha(summary.missions.map((m) => m.armyLevel)) };
   }
   let start;
+  // the frozen set keeps the early-game balance it was pinned on: normal act 1 had +1 enemy level before PR 259 (2026-12-04) made it +0
+  if (c.scenario) data = { ...data, balance: { ...data.balance, difficulty: { ...data.balance.difficulty, normal: { ...data.balance.difficulty.normal!, enemyLevelBonus: [1, 3] } } } };
   if (c.scenario) {
     const raw = { ...(parse(readFileSync(c.scenario, 'utf8')) as object), seed: c.seed, difficulty: c.difficulty };
     start = buildLab(data, raw, fixtureMapsFromDisk(), c.scenario).state;

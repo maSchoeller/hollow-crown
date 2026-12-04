@@ -88,7 +88,7 @@ const pad = (s: string, n: number, right = false) => (right ? s.padStart(n) : s.
 
 function cellRow(c: CellResult): string[] {
   const s = c.stats;
-  const side = Object.entries(s.side).map(([id, r]) => `${id.replace(/^s_/, '')} ${pct(r)}`).join(' ');
+  const side = Object.entries(s.side).map(([id, r]) => `${id.replace(/^s_/, '')} ${pct(r)}${s.sideTried ? `/${pct(s.sideTried[id] ?? 0)}` : ''}`).join(' ');
   const flags = c.verdict.flags.filter((f) => f !== 'win:uncertain' && f !== 'level:low' && f !== 'level:high');
   const uncertain = c.verdict.flags.includes('win:uncertain');
   return [
@@ -105,7 +105,7 @@ function cellRow(c: CellResult): string[] {
   ];
 }
 
-const HEAD = ['cell', 'arr/n', 'win % [95% CI]', 'downs', 'dead', 'lord%', 't p50', 'lvl/exp', 'side %', 'verdict'];
+const HEAD = ['cell', 'arr/n', 'win % [95% CI]', 'downs', 'dead', 'lord%', 't p50', 'lvl/exp', 'side % (done/tried)', 'verdict'];
 
 function printTable(cells: CellResult[]): void {
   const rows = [HEAD, ...cells.map(cellRow)];
