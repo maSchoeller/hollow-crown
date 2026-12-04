@@ -24,7 +24,7 @@
  *     what differs); a direct record has the cell's spec key as its key, --verify also plays the untraced bulk run and compares.
  *     --lost picks the first run of the cell that was not won. --print writes the protocol as German text lines grouped by round
  *     (--turns 1-3 cuts rounds, --unit rhen shows the frames of one unit, --brief leaves out the player AI's reasons).
- * pnpm balance why <experimentId> --cell <index|label> [--limit n]
+ * pnpm balance why <experimentId> --cell <index|label> [--limit n] [--json]
  *     Records the cell's lost runs (default at most 20, reusing stored records) and says what ended them: who went down in which round,
  *     by which foe and damage, how many foes were left, which player units dealt little damage.
  *
@@ -56,6 +56,7 @@ import { protocolLines } from '../../src/lab/recordRead';
 import { recordRun, saveRecord } from './record';
 import { assertCanSave, listExperiments, runExperiment, saveExperiment } from './run';
 import { dirs, hashOf, readJson } from './store';
+import { aggregateWhy } from '../../src/lab/whyAggregate';
 import { recordLostRuns, whyLines } from './why';
 import { contentMeta } from './meta';
 
@@ -309,7 +310,9 @@ function whyCmd(args: string[]): void {
   const { records, lost } = recordLostRuns(cell, limit, (done, total, seed) => process.stderr.write(`recorded ${done}/${total} (seed ${seed})\r`));
   process.stderr.write('\n');
   const arrived = cell.runs.filter((r) => r.outcome !== 'notArrived').length;
-  for (const l of whyLines(cell.label, arrived, lost, records)) console.log(l);
+  const lines = whyLines(cell.label, arrived, lost, records);
+  if (o.has('json')) return void console.log(JSON.stringify({ lines, aggregate: records.length ? aggregateWhy(records) : undefined, lost, arrived }));
+  for (const l of lines) console.log(l);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);

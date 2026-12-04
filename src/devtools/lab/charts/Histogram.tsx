@@ -1,7 +1,7 @@
 /** Rounds of the won runs: one bar per round, count above the bar, median marked. */
-export function Histogram({ dist, p50, unit = 'Runden', width = 400, height = 110 }: { dist: Record<string, number>; p50: number | null; unit?: string; width?: number; height?: number }) {
+export function Histogram({ dist, p50, unit = 'Runden', subject = 'der gewonnenen Läufe', empty = 'Kein gewonnener Lauf, also keine Rundenverteilung.', width = 400, height = 110 }: { dist: Record<string, number>; p50: number | null; unit?: string; subject?: string; empty?: string; width?: number; height?: number }) {
   const keys = Object.keys(dist).map(Number).sort((a, b) => a - b);
-  if (!keys.length) return <p class="muted">Kein gewonnener Lauf, also keine Rundenverteilung.</p>;
+  if (!keys.length) return <p class="muted">{empty}</p>;
   const lo = keys[0]!;
   const hi = keys.at(-1)!;
   const rounds = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
@@ -11,7 +11,7 @@ export function Histogram({ dist, p50, unit = 'Runden', width = 400, height = 11
   const top = 14;
   const slot = (width - padL * 2) / rounds.length;
   const bw = Math.min(28, slot - 2);
-  const label = `Verteilung der ${unit} der gewonnenen Läufe: ${rounds.map((r) => `${r}: ${dist[r] ?? 0}`).join(', ')}`;
+  const label = `Verteilung der ${unit} ${subject}: ${rounds.map((r) => `${r}: ${dist[r] ?? 0}`).join(', ')}`;
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" class="hist" role="img" aria-label={label}>
       <title>{label}</title>

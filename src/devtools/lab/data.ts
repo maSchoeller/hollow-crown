@@ -1,6 +1,6 @@
 /** Typed data layer: fetch + cache of the dev API (src/lab/balanceApi.ts), small observable resources for Preact hooks, job watching. */
 import { useEffect, useState } from 'preact/hooks';
-import { API_BASE, isFinished, type EnemyResponse, type ExperimentListEntry, type JobInfo, type LabMeta, type RunRequest, type WhyResponse } from '../../lab/balanceApi';
+import { API_BASE, isFinished, type ContentView, type EnemyResponse, type ExperimentListEntry, type JobInfo, type LabMeta, type RunRequest, type WhyResponse } from '../../lab/balanceApi';
 import type { BattleRecord, ExperimentResult } from '../../lab/balanceTypes';
 
 async function call<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -34,6 +34,7 @@ export const api = {
   cancel: (id: string) => call<JobInfo>(`jobs/${id}/cancel`, { method: 'POST', body: {} }),
   record: (experiment: string, cell: string, seed: number) => call<BattleRecord>('record', { method: 'POST', body: { experiment, cell, seed } }),
   why: (experiment: string, cell: string) => call<WhyResponse>(`why?experiment=${encodeURIComponent(experiment)}&cell=${encodeURIComponent(cell)}`),
+  content: (node?: string) => call<ContentView>(node ? `content?node=${encodeURIComponent(node)}` : 'content'),
   enemy: (node: string) => call<EnemyResponse>(`enemy?node=${encodeURIComponent(node)}`),
 };
 
@@ -129,4 +130,17 @@ export function pollSoon(): void {
   if (timer) clearTimeout(timer);
   timer = undefined;
   startJobPolling();
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Content values for the A/B knobs
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+export const contentResource = new Resource(() => api.content());
+const mapResources = new Map<string, Resource<ContentView>>();
+/** The current content values of one mission (its enemy units, reinforcement waves, deploy slots). */
+export function mapContentResource(node: string): Resource<ContentView> {
+  let r = mapResources.get(node);
+  if (!r) mapResources.set(node, (r = new Resource(() => api.content(node))));
+  return r;
 }

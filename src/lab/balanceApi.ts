@@ -16,6 +16,7 @@
  * Errors: HTTP status >= 400 with `{ error: string }`.
  */
 import type { Difficulty, SimBattleStyle, SimHomeStyle } from '../core';
+import type { WhyAggregate } from './whyAggregate';
 import type { CellEnemy, ExperimentIndexEntry, ExperimentInput, ProgressLine } from './balanceTypes';
 
 /** Ids that may appear in a path, a file name or a command line (experiment ids, job ids, node ids, profile ids). */
@@ -152,9 +153,57 @@ export const isFinished = (s: JobState): boolean => s === 'done' || s === 'faile
 
 export interface WhyResponse {
   lines: string[];
+  /** absent when the cell has no lost run */
+  aggregate?: WhyAggregate;
+  /** lost runs of the cell / runs that reached the mission */
+  lost?: number;
+  arrived?: number;
 }
 
 export interface EnemyResponse {
   node: string;
   difficulties: Partial<Record<Difficulty, CellEnemy>>;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// GET content[?node=<id>]: the current values the "Stellschrauben" view shows next to its inputs (raw content, before any override)
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** One unit of a map or of a reinforcement wave, as the content file has it. `raw` is the whole entry (for replacing it by an override). */
+export interface ContentUnit {
+  /** the unit's `id` (map units); reinforcement units have none: they are addressed by their index */
+  id?: string;
+  /** override path of this entry: `units[id=h9]`, `reinforcements[0].units[1]` */
+  path: string;
+  classId: string;
+  level: number;
+  /** the `difficulty` tag; absent = on every difficulty */
+  difficulty?: string[];
+  boss?: boolean;
+  raw: Record<string, unknown>;
+}
+
+export interface ContentWave {
+  index: number;
+  turn?: number;
+  units: ContentUnit[];
+}
+
+export interface ContentView {
+  balance: {
+    difficulty: Record<string, Record<string, unknown>>;
+    experience: Record<string, unknown>;
+    levelCurve: number[];
+    levels: Record<string, unknown>;
+    armySize: number;
+  };
+  map?: {
+    node: string;
+    /** the file token overrides use, `acts/act1/maps/m1_1_steckbriefe` */
+    file: string;
+    /** the deploy slots (`deploy.slots`); absent when the map has none */
+    deploySlots?: Array<[number, number]>;
+    units: ContentUnit[];
+    reinforcements: ContentWave[];
+  };
 }

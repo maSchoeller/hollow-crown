@@ -11,9 +11,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
-import { API_BASE, type EnemyResponse, type ExperimentListEntry, type JobInfo, type LabMeta, type WhyResponse } from '../../src/lab/balanceApi';
+import { API_BASE, type ContentView, type EnemyResponse, type ExperimentListEntry, type JobInfo, type LabMeta, type WhyResponse } from '../../src/lab/balanceApi';
 import type { BattleRecord, ExperimentResult } from '../../src/lab/balanceTypes';
 import { ApiError, idOf, intOf, isId, isLocalHost, isSameOrigin, JobQueue, planRun, runArgs, type Launch } from './api';
+import { readBalanceView, readMapView } from './ui/contentView';
 import { contentHash, engineHash, recorderHash, resetHashMemo } from './store';
 
 const LIMITS = { maxRuns: 500, maxCells: 400, maxBattles: 60_000 };
@@ -229,8 +230,16 @@ export function labPlugin(): Plugin {
           const exp = idOf(query.get('experiment'), 'experiment');
           const { index } = pickCell(readExperiment(exp), query.get('cell'));
           const limit = intOf(query.has('limit') ? Number(query.get('limit')) : undefined, 'limit', 1, 60, 20);
-          const lines = await exec('why', `Warum verloren? ${exp} #${index}`, ['why', exp, '--cell', String(index), '--limit', String(limit)]);
-          return send(res, 200, { lines } satisfies WhyResponse);
+          const lines = await exec('why', `Warum verloren? ${exp} #${index}`, ['why', exp, '--cell', String(index), '--limit', String(limit), '--json']);
+          return send(res, 200, JSON.parse(lines.join('')) as WhyResponse as unknown as Json);
+        }
+        if (route === 'GET content') {
+          const nodeId = query.get('node');
+          const meta = await getMeta();
+          const n = nodeId ? meta.nodes.find((x) => x.id === nodeId) : undefined;
+          if (nodeId && !n) throw new ApiError('unknown mission', 404);
+          const map = n ? readMapView(root, n.id, n.map) : undefined;
+          return send(res, 200, { balance: readBalanceView(root), ...(map ? { map } : {}) } satisfies ContentView as unknown as Json);
         }
         if (route === 'GET enemy') {
           const node = query.get('node');

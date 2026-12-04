@@ -11,8 +11,9 @@ import { requestNewRun } from './requestRun';
 import { T } from './text';
 import { Campaign } from './views/Campaign';
 import { LevelCurve } from './views/LevelCurve';
+import { AB } from './views/AB';
 import { Overview } from './views/Overview';
-import { Placeholder } from './views/Placeholder';
+import { Protocols } from './views/Protocols';
 import { Strategies } from './views/Strategies';
 
 const STORE = 'lab.experiment';
@@ -70,14 +71,13 @@ export function LabShell() {
     }
   }, [entry?.finishedAt]);
 
-  const tabHref = (t: TabId) => href(t, expId && t !== 'protokolle' && t !== 'stufen-kurve' ? [expId] : []);
+  const tabHref = (t: TabId) => href(t, expId && t !== 'stufen-kurve' && t !== 'stellschrauben' ? [expId] : []);
 
   const body = () => {
     if (meta.status === 'error' && !meta.data) return <ErrorBox message={meta.error ?? ''} onRetry={meta.reload} />;
     if (list.status === 'error' && !list.data) return <ErrorBox message={list.error ?? ''} onRetry={list.reload} />;
     if (!meta.data || !list.data) return <Busy text={T.loading} />;
-    if (route.tab === 'protokolle') return <Placeholder route={route} title={T.tabs.protokolle} will="der Kampf als 2D-Raster, Zug für Zug, mit den Gründen der Spieler-KI." />;
-    if (route.tab === 'stellschrauben') return <Placeholder route={route} title={T.tabs.stellschrauben} will="zwei Läufe nebeneinander (gleiche Seeds), Unterschiede je Zelle und die --set-Zeilen zum Kopieren." />;
+    if (route.tab === 'stellschrauben') return <AB route={route} meta={meta.data} list={experiments} />;
     if (route.tab === 'stufen-kurve') return <LevelCurve route={route} list={experiments} meta={meta.data} />;
     if (!experiments.length)
       return (
@@ -96,6 +96,7 @@ export function LabShell() {
           <p>Wähle oben einen gespeicherten Lauf.</p>
         </div>
       );
+    if (route.tab === 'protokolle') return <Protocols route={route} expId={entry.id} meta={meta.data} />;
     if (exp.status === 'error' && !exp.data) return <ErrorBox message={exp.error ?? ''} onRetry={exp.reload} />;
     if (!exp.data) return <Busy text={`${T.loading} ${entry.id}`} />;
     switch (route.tab) {
@@ -124,7 +125,7 @@ export function LabShell() {
             disabled={!experiments.length}
             onChange={(e) => {
               const id = (e.target as HTMLSelectElement).value;
-              navigate(buildHash({ tab: route.tab, args: route.tab === 'protokolle' ? [] : [id, ...route.args.slice(1)], query: {} }));
+              navigate(buildHash({ tab: route.tab, args: route.tab === 'protokolle' ? [id] : [id, ...route.args.slice(1)], query: {} }));
             }}
           >
             {!experiments.length && <option value="">{T.noExperiments}</option>}
