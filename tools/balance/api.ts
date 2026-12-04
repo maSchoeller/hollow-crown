@@ -181,7 +181,7 @@ export function planRun(body: unknown, meta: LabMeta): RunPlan {
       if (!n) throw new ApiError(`preset ${p.id} needs a mission (node)`);
       plan.node = n.id;
     }
-    return { ...plan, title: `${p.title}${plan.node ? ` (${plan.node})` : ''}`, preset: p.id } as RunPlan;
+    return { ...plan, title: p.title.includes('$node') ? p.title.replaceAll('$node', plan.node ?? '') : `${p.title}${plan.node ? ` (${plan.node})` : ''}`, preset: p.id } as RunPlan;
   }
   const doc = sanitizeInput(r.input, meta);
   return { ...plan, title: doc.title, doc } as RunPlan;

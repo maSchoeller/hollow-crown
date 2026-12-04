@@ -77,7 +77,8 @@ export function readPresets(dir = PRESET_DIR): PresetInfo[] {
       const needsNode = /\$node\b/.test(text.replace(/^\s*#.*$/gm, ''));
       const doc = parse(needsNode ? text.replaceAll('$node', 'm1_1') : text) as unknown;
       const spec = resolveExperiment(parseExperiment(doc));
-      return { id: f.replace(/\.yaml$/, ''), title: spec.title, ...(spec.note ? { note: spec.note } : {}), cells: spec.cells.length, runs: spec.runs, needsNode };
+      const rawTitle = needsNode ? (parse(text) as { title?: string }).title : undefined;
+      return { id: f.replace(/\.yaml$/, ''), title: rawTitle ?? spec.title, ...(spec.note ? { note: spec.note } : {}), cells: spec.cells.length, runs: spec.runs, needsNode };
     });
 }
 

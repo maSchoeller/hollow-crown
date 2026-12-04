@@ -9,8 +9,11 @@ import { isStale } from './pivot';
 import { buildHash, href, navigate, TAB_IDS, useRoute, type Route, type TabId } from './router';
 import { requestNewRun } from './requestRun';
 import { T } from './text';
+import { Campaign } from './views/Campaign';
+import { LevelCurve } from './views/LevelCurve';
 import { Overview } from './views/Overview';
 import { Placeholder } from './views/Placeholder';
+import { Strategies } from './views/Strategies';
 
 const STORE = 'lab.experiment';
 
@@ -67,7 +70,7 @@ export function LabShell() {
     }
   }, [entry?.finishedAt]);
 
-  const tabHref = (t: TabId) => href(t, expId && t !== 'protokolle' ? [expId] : []);
+  const tabHref = (t: TabId) => href(t, expId && t !== 'protokolle' && t !== 'stufen-kurve' ? [expId] : []);
 
   const body = () => {
     if (meta.status === 'error' && !meta.data) return <ErrorBox message={meta.error ?? ''} onRetry={meta.reload} />;
@@ -75,6 +78,7 @@ export function LabShell() {
     if (!meta.data || !list.data) return <Busy text={T.loading} />;
     if (route.tab === 'protokolle') return <Placeholder route={route} title={T.tabs.protokolle} will="der Kampf als 2D-Raster, Zug für Zug, mit den Gründen der Spieler-KI." />;
     if (route.tab === 'stellschrauben') return <Placeholder route={route} title={T.tabs.stellschrauben} will="zwei Läufe nebeneinander (gleiche Seeds), Unterschiede je Zelle und die --set-Zeilen zum Kopieren." />;
+    if (route.tab === 'stufen-kurve') return <LevelCurve route={route} list={experiments} meta={meta.data} />;
     if (!experiments.length)
       return (
         <div class="state state-empty">
@@ -97,12 +101,12 @@ export function LabShell() {
     switch (route.tab) {
       case 'uebersicht':
         return <Overview route={route} exp={exp.data} meta={meta.data} />;
-      case 'stufen-kurve':
-        return <Placeholder route={route} title={T.tabs['stufen-kurve']} will="Siegquote über der Armee-Stufe (E−2 bis E+3) je Mission, mit Intervall und Korridor." />;
       case 'strategien':
-        return <Placeholder route={route} title={T.tabs.strategien} will="Anfänger, Durchschnitt, Optimierer und eigene Spieler im Vergleich." />;
+        return <Strategies route={route} exp={exp.data} meta={meta.data} list={experiments} />;
       case 'kampagne':
-        return <Placeholder route={route} title={T.tabs.kampagne} will="Stufe, Gold und Siegquote entlang der Missionen des Akts." />;
+        return <Campaign route={route} exp={exp.data} meta={meta.data} />;
+      default:
+        return null;
     }
   };
 
