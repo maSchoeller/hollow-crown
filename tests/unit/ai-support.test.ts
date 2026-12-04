@@ -209,6 +209,27 @@ describe('rally and command', () => {
   });
 });
 
+describe('cheer', () => {
+  it('the minstrel cheers the comrade with the best attack to come, and the command is legal', () => {
+    const s = only(scenario('ai-support-cheer'), 'jory', 'lucan', 'brenna', 'tobin');
+    const jory = unit(s, 'jory');
+    const why: AiDecision[] = [];
+    const cheer = supportAtEnd({ ...ctxOf(s, jory, { support: true }), explain: (d) => void why.push(d) }, jory.pos!);
+    expect(act(cheer!)?.kind).toBe('cheer');
+    legal(s, cheer!);
+    expect(why[0]).toMatchObject({ kind: 'cheer' });
+    expect(why[0]!.note).toMatch(/^score \d+/);
+    // knob off: nothing
+    expect(supportAtEnd(ctxOf(s, jory, {}), jory.pos!)).toBeNull();
+  });
+
+  it('cheers nobody when nobody has anything to hit', () => {
+    const s = calm(only(scenario('ai-support-cheer'), 'jory', 'lucan', 'brenna', 'tobin'));
+    const jory = unit(s, 'jory');
+    expect(supportAtEnd(ctxOf(s, jory, { support: true }), jory.pos!)).toBeNull();
+  });
+});
+
 describe('integration: support and danger', () => {
   it('a unit that must survive gives no command from a threatened tile, a free one does when the threat is within its limit', () => {
     const s = only(scenario('ai-support-rally'), 'avatar');

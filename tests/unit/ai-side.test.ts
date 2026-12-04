@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import { attackPlans, autoCommand, autoplay, computeStats, STANDARD_STYLE, type AiDecision, type BattleState, type BattleUnit, type GameData, type SideObjectiveDef } from '../../src/core';
-import { NO_STEERING, sideChestHunt, sidePlans, sideSteering, sideStates } from '../../src/core/ai/autoSide';
+import { NO_STEERING, sideChestHunt, sideExplain, sidePlans, sideSteering, sideStates, type SideSteering } from '../../src/core/ai/autoSide';
 import { summarizeRuns } from '../../src/lab/balanceStats';
 import type { RunRow } from '../../src/lab/balanceTypes';
 import { describeDecision, type DescribeContext } from '../../src/lab/describe';
@@ -285,6 +285,58 @@ describe('kill_with (no map uses it yet: synthetic objective)', () => {
     const sword = structuredClone(s);
     sword.stats.bossKilledWith = 'sword';
     expect(sideStates(d, sword)[0]!.status).toBe('done');
+  });
+});
+
+describe('trace tags of the side objectives (sideExplain)', () => {
+  const steer = (marks: SideSteering['marks'], extra: Partial<SideSteering> = {}): SideSteering => ({ ...NO_STEERING, marks, ...extra });
+  const tagsOf = (marks: SideSteering['marks'], d: AiDecision, hp = 100, state?: BattleState, style = { ...STANDARD_STYLE, sideObjectives: true }): string[] => {
+    const out: AiDecision[] = [];
+    const s = state ?? labState(data, 'ai-side-villages').state;
+    sideExplain((x) => void out.push(x), data, s, steer(marks, { lowHp: 10 }), style, () => hp)(d);
+    return out[0]!.tags ?? [];
+  };
+  const m = (what: SideSteering['marks'][number]['what']) => [{ id: 's', what }];
+
+  it('tags a decision only when it is what the objective changed', () => {
+    expect(tagsOf(m('lost'), { kind: 'approach' })).toEqual(['side:s:lost']);
+    expect(tagsOf(m('village'), { kind: 'errand', note: 'visit' })).toEqual(['side:s:village']);
+    expect(tagsOf(m('village'), { kind: 'approach', note: 'towards errands, maxDanger 1' })).toEqual(['side:s:village']);
+    expect(tagsOf(m('village'), { kind: 'approach', note: 'towards enemies, maxDanger 1' })).toEqual([]);
+    expect(tagsOf(m('recruit'), { kind: 'errand', note: 'talk' })).toEqual(['side:s:recruit']);
+    expect(tagsOf(m('recruit'), { kind: 'errand', note: 'visit' })).toEqual([]);
+    expect(tagsOf(m('chest'), { kind: 'errand', note: 'open' })).toEqual(['side:s:chest']);
+    expect(tagsOf(m('chest'), { kind: 'errand', note: 'visit' })).toEqual([]);
+    expect(tagsOf(m('chest'), { kind: 'approach', note: 'towards treasure, maxDanger 1' })).toEqual(['side:s:chest']);
+    expect(tagsOf(m('ward'), { kind: 'approach', note: 'towards ward, maxDanger 1' })).toEqual(['side:s:ward']);
+    expect(tagsOf(m('ward'), { kind: 'approach', note: 'towards goal, maxDanger 1' })).toEqual([]);
+    expect(tagsOf(m('rush'), { kind: 'attack' })).toEqual(['side:s:rush']);
+    expect(tagsOf(m('rush'), { kind: 'heal' })).toEqual([]);
+  });
+
+  it('"careful" is tagged where the raised thresholds made the difference, and other tags stay', () => {
+    const style = { ...STANDARD_STYLE, sideObjectives: true, healBelow: 40, lowHp: 30 };
+    expect(tagsOf(m('careful'), { kind: 'heal' }, 55, undefined, style)).toEqual(['side:s:careful']); // would not have healed by itself
+    expect(tagsOf(m('careful'), { kind: 'heal' }, 20, undefined, style)).toEqual([]); // healed anyway
+    expect(tagsOf(m('careful'), { kind: 'approach' }, 35, undefined, style)).toEqual(['side:s:careful']); // between lowHp and lowHp + 10
+    expect(tagsOf(m('careful'), { kind: 'approach' }, 80, undefined, style)).toEqual([]);
+    expect(tagsOf(m('careful'), { kind: 'attack', tags: ['focus'] }, 35, undefined, style)).toEqual(['focus']);
+  });
+
+  it('a kill_with objective tags the blow that took the bonus or the hold', () => {
+    const s = labState(data, 'ai-side-recruit').state;
+    const kill = patched('golden_m1_4', [side('s_k', 'kill_with', { weaponType: 'sword' })]);
+    const tags = (killWith: number): string[] => {
+      const out: AiDecision[] = [];
+      sideExplain((x) => void out.push(x), kill, s, NO_STEERING, { ...STANDARD_STYLE, sideObjectives: true }, () => 100)({ kind: 'attack', parts: { killWith } });
+      return out[0]!.tags ?? [];
+    };
+    expect(tags(60)).toEqual(['side:s_k:kill']);
+    expect(tags(-100)).toEqual(['side:s_k:hold']);
+    expect(tags(0)).toEqual([]);
+    const plain: AiDecision[] = [];
+    const same = (x: AiDecision) => void plain.push(x);
+    expect(sideExplain(same, data, s, NO_STEERING, { ...STANDARD_STYLE, sideObjectives: true }, () => 100)).toBe(same); // nothing to say: the sink itself
   });
 });
 
