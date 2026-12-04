@@ -1,0 +1,5 @@
+# Simulated player, side objectives recruit / protect_npc / kill_with (tests/unit/ai-side.test.ts). Frozen copy of 1-4 (boss Osric, recruitable Ysolde).
+question: Verfolgt der Spieler Anwerbung, Schutz und Waffenvorgabe, ohne das Hauptziel zu opfern?
+map: golden_m1_4
+company: [lucan, tobin, mira]
+level: 4

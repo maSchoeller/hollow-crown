@@ -83,7 +83,13 @@ export interface SimPlayerTuning {
   /** rush when the turn is within `slack` of a `turn_limit` */
   turnLimit: { slack: number; dangerShift: number };
   /** `kill_with`: bonus for a plan with the right weapon on the boss, hold-back for another weapon */
-  killWith: { bonus: number; hold: number };
+  killWith: { bonus: number; hold: number; holdChance: number };
+  /** errands beside a defended ward need every foe farther than this from the ward (tiles) */
+  wardCalm: number;
+  /** ... and this many other units of the company within `radius` tiles of the ward */
+  wardCover: { radius: number; units: number };
+  /** a village with a foe within this many tiles is left to the fight */
+  villageFoeDist: number;
 }
 
 /** Home behaviour of a simulated player (`simulation.profiles.*.home`); the defaults are today's home heuristic. */

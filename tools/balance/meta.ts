@@ -88,7 +88,7 @@ export const STYLE_KNOBS: Array<Omit<StyleKnob, 'default'>> = [
     ],
   },
   { key: 'terrain', label: 'Geländewahl', hint: 'Wie stark die Figur beim Ziehen unter gleich nahen Feldern das mit gutem Gelände und enger Stelle wählt. Noch ohne Wirkung: wird in den nächsten Arbeitsschritten eingebaut.', type: 'number', min: 0, max: 1, step: 0.1 },
-  { key: 'sideObjectives', label: 'Nebenziele verfolgen', hint: 'Steuert Dörfer, Truhen, Gespräche und Bedingungen der Nebenziele an. Noch ohne Wirkung: wird in den nächsten Arbeitsschritten eingebaut.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'sideObjectives', label: 'Nebenziele verfolgen', hint: 'Steuert Dörfer, Truhen, Gespräche und Bedingungen der Nebenziele an.', type: 'boolean', min: 0, max: 1, step: 1 },
 ];
 
 export const ARMY_KINDS: ArmyKindInfo[] = [

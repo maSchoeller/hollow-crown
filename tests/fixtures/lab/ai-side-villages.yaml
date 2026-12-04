@@ -1,0 +1,13 @@
+# Simulated player, side objective visit_villages (tests/unit/ai-side.test.ts). Frozen copy of 1-1 (rout, five villages).
+# Lucan walks the road at [7,15]; the village v_shore lies at [2,11], no foe is near. The test swaps in a defend goal and a foe.
+question: Geht der Spieler mit dem Nebenziel zum Dorf, auch wenn ein Schutzbefohlener bedroht ist?
+map: golden_m1_1
+company: [lucan, tobin, mira]
+level: 3
+remove: [enemy:*]
+units:
+  lucan: { at: [6, 14] }
+  tobin: { at: [5, 14] }
+  mira: { at: [7, 14] }
+add:
+  - { id: lab_far, team: enemy, class: brigand, level: 3, at: [12, 2], items: [{ def: iron_axe }] }

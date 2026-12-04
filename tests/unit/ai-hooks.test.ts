@@ -43,7 +43,7 @@ describe('hook points of the simulated player', () => {
   it('the side hook steers nothing', () => {
     const steer = sideSteering(data, s, s.units[0]!, STANDARD_STYLE);
     expect(steer).toBe(NO_STEERING);
-    expect(steer).toEqual({ errands: [], ignoreGuard: false, errandDanger: 0, lowHp: 0, healBelow: 0, dangerShift: 0 });
+    expect(steer).toEqual({ errands: [], ignoreGuard: false, dropErrands: false, errandDanger: 0, lowHp: 0, healBelow: 0, dangerShift: 0, marks: [] });
     expect(Object.isFrozen(NO_STEERING)).toBe(true);
   });
 });

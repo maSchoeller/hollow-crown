@@ -8,6 +8,7 @@ import type { BattleState, BattleUnit } from '../state';
 import type { SimBattleStyle } from '../balanceDefs';
 import type { RngState } from '../rng';
 import type { AiExplain } from './trace';
+import type { SideLog } from './autoSide';
 
 /** Today's player: what `autoCommand` plays without a profile (`simulation.profiles` in balance.yaml only changes these). */
 export const STANDARD_STYLE: SimBattleStyle = {
@@ -50,10 +51,10 @@ export interface AutoPhase {
  * stream for the mistakes (never the battle's RNG, so the combat rolls stay as they are); without it no mistakes are made.
  * `phase` is the runtime-only phase plan of the tactics track.
  */
-export type AutoStyle = Partial<SimBattleStyle> & { rng?: RngState; phase?: AutoPhase };
+export type AutoStyle = Partial<SimBattleStyle> & { rng?: RngState; phase?: AutoPhase; sideLog?: SideLog };
 
 /** `AutoStyle` with the defaults filled in (what `autoCommand` works with). `finishDowned` and `dangerAware` stay optional (undefined = the difficulty). */
-export type ResolvedStyle = SimBattleStyle & { rng?: RngState; phase?: AutoPhase };
+export type ResolvedStyle = SimBattleStyle & { rng?: RngState; phase?: AutoPhase; sideLog?: SideLog };
 
 /**
  * What the track hooks see of the unit being evaluated now. Built once per unit at the top of the unit loop; the hooks must not
