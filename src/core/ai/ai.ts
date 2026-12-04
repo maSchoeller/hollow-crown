@@ -23,6 +23,8 @@ interface Plan {
   to: Pos;
   action: Action;
   score: number;
+  /** The named terms of `score` (only when asked for, see `attackPlans`). */
+  parts?: Record<string, number>;
 }
 
 /**
@@ -156,26 +158,57 @@ const skipTarget = (data: GameData, s: BattleState, ctx: ScoreContext, t: Battle
   t.downed && (ctx.diff.aiFinishDowned === 'never' || deathless(data, s, t));
 
 /** Score of striking `t` from `pos` with the forecast `f`: one formula for attacks and ballista shots. */
-function planScore(data: GameData, s: BattleState, u: BattleUnit, ctx: ScoreContext, t: BattleUnit, pos: Pos, f: Forecast): number {
+function planScore(data: GameData, s: BattleState, u: BattleUnit, ctx: ScoreContext, t: BattleUnit, pos: Pos, f: Forecast, parts?: Record<string, number>): number {
   const { diff, w, objectiveUnit, danger } = ctx;
   const e = expectedDamage(f);
   let score = e.dealt + w.killChanceWeight * e.killChance - w.counterWeight * e.taken;
+  if (parts) {
+    parts.dealt = e.dealt;
+    parts.kill = w.killChanceWeight * e.killChance;
+    parts.counter = -w.counterWeight * e.taken;
+  }
   const tCls = data.classes[t.classId]!;
-  if (tCls.weaponGroups.includes('staff') || tCls.weaponGroups.includes('anima')) score += w.healerBonus;
-  if (t.hp <= Math.min(...hostileUnits(s, u).filter(active).map((o) => o.hp))) score += w.lowestHpBonus;
-  if (objectiveUnit && (t.id === objectiveUnit || t.uid === objectiveUnit)) score += w.objectiveBonus;
-  if (u.lieutenant && (u.grudge ?? 0) >= 1 && u.grudgeTarget && t.id === u.grudgeTarget) score += w.grudgeTargetBonus;
-  if (t.downed) score = diff.aiFinishDowned === 'prefer' ? score + w.objectiveBonus : -1000 + score;
+  if (tCls.weaponGroups.includes('staff') || tCls.weaponGroups.includes('anima')) {
+    score += w.healerBonus;
+    if (parts) parts.healer = w.healerBonus;
+  }
+  if (t.hp <= Math.min(...hostileUnits(s, u).filter(active).map((o) => o.hp))) {
+    score += w.lowestHpBonus;
+    if (parts) parts.lowestHp = w.lowestHpBonus;
+  }
+  if (objectiveUnit && (t.id === objectiveUnit || t.uid === objectiveUnit)) {
+    score += w.objectiveBonus;
+    if (parts) parts.objective = w.objectiveBonus;
+  }
+  if (u.lieutenant && (u.grudge ?? 0) >= 1 && u.grudgeTarget && t.id === u.grudgeTarget) {
+    score += w.grudgeTargetBonus;
+    if (parts) parts.grudge = w.grudgeTargetBonus;
+  }
+  if (t.downed) {
+    const before = score;
+    score = diff.aiFinishDowned === 'prefer' ? score + w.objectiveBonus : -1000 + score;
+    if (parts) parts.downed = score - before;
+  }
   const terr = data.terrain[terrainAt(s, pos)];
-  score += ((terr?.def ?? 0) + (terr?.avoid ?? 0) / 10) * 0.5;
-  score += levelAt(data, s, pos) * w.highGroundBonus;
-  if (danger) score -= (danger.get(posKey(pos)) ?? 0) * w.dangerPerAttacker;
+  const terrain = ((terr?.def ?? 0) + (terr?.avoid ?? 0) / 10) * 0.5;
+  score += terrain;
+  const high = levelAt(data, s, pos) * w.highGroundBonus;
+  score += high;
+  if (parts) {
+    parts.terrain = terrain;
+    parts.highGround = high;
+  }
+  if (danger) {
+    const d = (danger.get(posKey(pos)) ?? 0) * w.dangerPerAttacker;
+    score -= d;
+    if (parts) parts.dangerAware = -d;
+  }
   return score;
 }
 
 const byScore = (a: Plan, b: Plan) => b.score - a.score || a.to[1] - b.to[1] || a.to[0] - b.to[0];
 
-export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], onlyTarget?: string): Plan[] {
+export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], onlyTarget?: string, withParts?: boolean): Plan[] {
   const ctx = scoreContext(data, s, u);
   const plans: Plan[] = [];
   const prey = u.ai?.prefer ? new Set(preyUnits(s, u).map((o) => o.uid)) : undefined;
@@ -188,7 +221,9 @@ export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origi
       if (skipTarget(data, s, ctx, t)) continue; // nothing to finish on a noDeath map
       for (const wid of weapons) {
         const f = forecast(data, s, u.uid, tid, wid, pos);
-        plans.push({ to: pos, action: { kind: 'attack', target: tid, weapon: wid }, score: planScore(data, s, u, ctx, t, pos, f) });
+        const parts = withParts ? {} : undefined;
+        const score = planScore(data, s, u, ctx, t, pos, f, parts);
+        plans.push(parts ? { to: pos, action: { kind: 'attack', target: tid, weapon: wid }, score, parts } : { to: pos, action: { kind: 'attack', target: tid, weapon: wid }, score });
       }
     }
   }
@@ -201,7 +236,7 @@ export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origi
  * Balliste (story 11.6): the shots the unit could fire from `origins` (tiles beside a ballista), scored like attacks, best first.
  * The enemy AI passes its `crewSpots` (hold walks to a ballista, the others shoot only from where they stand), the autoplay its walk.
  */
-export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[]): Plan[] {
+export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], withParts?: boolean): Plan[] {
   const plans: Plan[] = [];
   if (!origins.length || !s.objects.some((o) => o.type === 'ballista')) return plans;
   const ctx = scoreContext(data, s, u);
@@ -214,7 +249,9 @@ export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, ori
         const t = getUnit(s, tid);
         if (skipTarget(data, s, ctx, t)) continue;
         const f = ballistaForecast(data, s, u.uid, object, tid, pos);
-        plans.push({ to: pos, action: { kind: 'ballista', object, target: tid }, score: planScore(data, s, u, ctx, t, pos, f) });
+        const parts = withParts ? {} : undefined;
+        const score = planScore(data, s, u, ctx, t, pos, f, parts);
+        plans.push(parts ? { to: pos, action: { kind: 'ballista', object, target: tid }, score, parts } : { to: pos, action: { kind: 'ballista', object, target: tid }, score });
       }
     }
   }

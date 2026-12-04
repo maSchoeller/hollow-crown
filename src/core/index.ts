@@ -84,3 +84,4 @@ export * from './campaign/training';
 export * from './campaign/armory';
 export * from './campaign/relics';
 export * from './ai/autoplay';
+export * from './ai/trace';

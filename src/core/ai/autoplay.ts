@@ -18,6 +18,8 @@ import { enemyView } from './enemyView';
 import { trapTiles } from '../rules/traps';
 import type { SimBattleStyle } from '../balanceDefs';
 import { hash32, nextFloat, nextInt, seedRng, type RngState } from '../rng';
+import type { AiCandidate, AiExplain, AutoStopped, AutoTrace } from './trace';
+import type { AiDecision } from './trace';
 
 /** Today's player: what `autoCommand` plays without a profile (`simulation.profiles` in balance.yaml only changes these). */
 const STANDARD_STYLE: SimBattleStyle = { healBelow: 50, lowHp: 60, dangerWeight: 1, dangerShift: 0, errandDanger: 2, chests: false, mistakes: 0 };
@@ -296,7 +298,7 @@ function errand(data: GameData, s: BattleState, u: BattleUnit, dests: Pos[], dan
  * visit villages and talk to recruitable foes, heal when low, attack the best target without walking
  * into crowds, Lucan walks to reach/seize goals, protect units that must survive. Deterministic.
  */
-export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle): Command {
+export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle, explain?: AiExplain): Command {
   const style = { ...STANDARD_STYLE, ...profile };
   // a mistake (novice): drawn only when the profile makes them, so every other profile leaves its stream alone
   const slip = (): boolean => !!profile?.rng && style.mistakes > 0 && nextFloat(profile.rng) < style.mistakes;
@@ -357,6 +359,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
       const onGoal = dests.find((p) => goal.some((g) => posKey(g) === posKey(p)));
       if (onGoal) {
         const action = v.type === 'seize' ? { kind: 'seize' as const } : v.type === 'escape' ? { kind: 'escape' as const } : { kind: 'wait' as const };
+        explain?.({ unit: u.uid, kind: 'goal', to: onGoal, note: action.kind });
         return { type: 'act', unit: u.uid, to: onGoal, action };
       }
     }
@@ -380,17 +383,31 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
           break;
         }
       }
-      if (pick) return pick.action;
+      if (pick) {
+        const a = pick.action.action as { kind: string; target?: string };
+        explain?.({ unit: u.uid, kind: 'rescue', target: a.target, to: pick.to, note: `${a.kind} danger=${pick.danger}` });
+        return pick.action;
+      }
     }
     const job = line ? null : errand(data, s, u, dests, danger, vip ? 0 : style.errandDanger, openable);
-    if (job) return job;
+    if (job) {
+      if (explain) {
+        const a = (job as Command & { type: 'act' }).action as { kind: string; target?: string };
+        explain({ unit: u.uid, kind: 'errand', target: a.target, to: (job as Command & { type: 'act' }).to, note: a.kind });
+      }
+      return job;
+    }
     if (gate?.uid === u.uid) {
       const beside = dests.find((p) => availableActions(data, s, u, p).some((a) => a.kind === 'lever' && a.object === gate.lever.id));
-      if (beside) return { type: 'act', unit: u.uid, to: beside, action: { kind: 'lever', object: gate.lever.id } };
+      if (beside) {
+        explain?.({ unit: u.uid, kind: 'lever', to: beside, note: `gate ${gate.lever.id}` });
+        return { type: 'act', unit: u.uid, to: beside, action: { kind: 'lever', object: gate.lever.id } };
+      }
     }
     const potion = u.bag.find((i) => itemDef(data, i).use?.heal && (i.charges ?? 1) > 0);
     if (hpPct < style.healBelow && potion) {
       const safe = approach(s, u, dests, [u.pos], danger, 0);
+      explain?.({ unit: u.uid, kind: 'heal', to: safe, note: `hp ${Math.round(hpPct)}% < ${style.healBelow}%` });
       return { type: 'act', unit: u.uid, to: safe, action: { kind: 'item', item: potion.uid } };
     }
     const spare = new Set(recruitable(u).map(posKey));
@@ -398,21 +415,42 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
     // holding the line: the holders fight only from their tile, the rest from behind the line
     const placed = (to: Pos) => (!line ? true : post ? posKey(to) === posKey(post) : line.inside.has(posKey(to)));
     // a ballista shot counts like an attack and is taken when it scores better (story 11.6)
-    const plans = [...attackPlans(data, s, u, dests), ...ballistaPlans(data, s, u, dests)]
+    const plans = [...attackPlans(data, s, u, dests, undefined, !!explain), ...ballistaPlans(data, s, u, dests, !!explain)]
       .filter((p) => placed(p.to))
       .filter((p) => (p.action.kind !== 'attack' && p.action.kind !== 'ballista') || !spare.has(posKey(s.units.find((o) => o.uid === (p.action as { target: string }).target)!.pos!)))
-      .map((p) => ({ ...p, score: p.score - (danger.get(posKey(p.to)) ?? 0) * (vip || hpPct < style.lowHp ? 12 : 4) * style.dangerWeight }))
+      .map((p) => {
+        const threat = (danger.get(posKey(p.to)) ?? 0) * (vip || hpPct < style.lowHp ? 12 : 4) * style.dangerWeight;
+        return { ...p, score: p.score - threat, ...(p.parts ? { parts: { ...p.parts, threat: -threat } } : {}) };
+      })
       .sort((a, b) => b.score - a.score);
     let plan = plans.find((p) => p.score > 0);
+    let slipped = false;
     // a mistake: the second or third best plan instead of the best
     if (plan && plans.length > 1 && slip()) {
       const alt = plans.slice(1, 3);
       plan = alt[nextInt(profile!.rng!, alt.length)]!;
+      slipped = true;
     }
     // the way to the goal runs around walls and around foes that stay put; where they bar every way, the goal unit fights its way through
     const goalWay = isGoalUnit ? walkField(data, s, u, goal!, false, new Set(enemies.filter((o) => staysPut(data, s, o)).map((o) => posKey(o.pos!)))) : undefined;
     const barred = !!goalWay && !goalWay.has(posKey(u.pos));
-    if (plan && !(isGoalUnit && plan.score < 30 && !barred)) return { type: 'act', unit: u.uid, to: plan.to, action: plan.action };
+    if (plan && !(isGoalUnit && plan.score < 30 && !barred)) {
+      if (explain) {
+        const chosen = plan;
+        const rejected: AiCandidate[] = plans.filter((p) => p !== chosen).slice(0, 3).map((p) => ({ to: p.to, action: p.action, score: p.score }));
+        explain({
+          unit: u.uid,
+          kind: 'attack',
+          target: (plan.action as { target?: string }).target,
+          to: plan.to,
+          score: plan.score,
+          ...(plan.parts ? { parts: plan.parts } : {}),
+          ...(rejected.length ? { rejected } : {}),
+          ...(slipped ? { note: 'mistake' } : {}),
+        });
+      }
+      return { type: 'act', unit: u.uid, to: plan.to, action: plan.action };
+    }
     const ward = defended;
     // the unit closest to an unvisited village heads there; a unit that can recruit seeks its target
     const nearestTo = (p: Pos) =>
@@ -459,6 +497,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
       const behind = free.filter((p) => line.inside.has(posKey(p)));
       const aim = post ? [post] : line.cut;
       const to = approach(s, u, post ? free : behind.length ? behind : free, aim, danger, 99, walkDistances(data, s, aim));
+      explain?.({ unit: u.uid, kind: 'wait', to, note: post ? 'hold line post' : 'behind the line' });
       return { type: 'act', unit: u.uid, to, action: { kind: 'wait' } };
     }
     if (npc && v.type === 'escort') {
@@ -467,6 +506,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
       const close = dests.filter((p) => dist(p, npc.pos!) <= radius);
       const lead = close.length ? approach(s, u, close, areaTiles(v.area), danger, vip || hpPct < style.lowHp ? 0 : 1) : null;
       const to = lead ?? approach(s, u, dests, [npc.pos!], danger, 1);
+      explain?.({ unit: u.uid, kind: 'wait', to, note: lead ? 'escort leads to exit' : 'escort returns to the npc' });
       return { type: 'act', unit: u.uid, to, action: { kind: 'wait' } };
     }
     let maxDanger =
@@ -512,7 +552,10 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
       if (lever) {
         for (const p of dests) {
           if ((danger.get(posKey(p)) ?? 0) > maxDanger) continue;
-          if (availableActions(data, s, u, p).some((a) => a.kind === 'lever' && a.object === lever.id)) return { type: 'act', unit: u.uid, to: p, action: { kind: 'lever', object: lever.id } };
+          if (availableActions(data, s, u, p).some((a) => a.kind === 'lever' && a.object === lever.id)) {
+            explain?.({ unit: u.uid, kind: 'lever', to: p, note: `opens door ${door!.id}` });
+            return { type: 'act', unit: u.uid, to: p, action: { kind: 'lever', object: lever.id } };
+          }
         }
         aim = [lever.at];
         field = walkField(data, s, u, aim, false);
@@ -524,7 +567,10 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
           for (const p of dests) {
             if ((danger.get(posKey(p)) ?? 0) > maxDanger) continue;
             const o = availableActions(data, s, u, p).find((a) => (a.kind === 'open' || a.kind === 'door') && a.object === door.id);
-            if (o) return { type: 'act', unit: u.uid, to: p, action: o.kind === 'open' ? { kind: 'open', object: door.id } : { kind: 'door', object: door.id } };
+            if (o) {
+              explain?.({ unit: u.uid, kind: 'door', to: p, note: `${o.kind} ${door.id}` });
+              return { type: 'act', unit: u.uid, to: p, action: o.kind === 'open' ? { kind: 'open', object: door.id } : { kind: 'door', object: door.id } };
+            }
           }
           aim = [door.at];
           field = walkField(data, s, u, aim, false);
@@ -554,8 +600,14 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle)
     // a mistake: any tile the unit can stop on
     if (dests.length > 1 && slip()) to = dests[nextInt(profile!.rng!, dests.length)]!;
     const trap = trapSpot(data, s, u, to, enemies);
+    if (explain) {
+      const why = isGoalUnit ? 'goal' : errands.length ? 'errands' : keys.length ? 'locks' : nearWard.length || ward ? 'ward' : fetch.length ? 'downed ally' : idleHunt ? 'treasure' : 'enemies';
+      const limit = maxDanger === Infinity ? 'inf' : String(maxDanger);
+      explain({ unit: u.uid, kind: trap ? 'trap' : 'approach', to, note: `towards ${why}, maxDanger ${limit}${siege ? ', siege' : ''}${trap ? `, trap at ${trap[0]},${trap[1]}` : ''}` });
+    }
     return { type: 'act', unit: u.uid, to, action: trap ? { kind: 'trap', at: trap } : { kind: 'wait' } };
   }
+  explain?.({ kind: 'endPhase' });
   return { type: 'endPhase' };
 }
 
@@ -574,15 +626,18 @@ export function trapSpot(data: GameData, s: BattleState, u: BattleUnit, to: Pos,
 }
 
 /**
- * Plays a battle to the end with autoCommand; returns the final state and the command log. `profile` (`pnpm sim --profile`):
- * a profile that makes mistakes draws them from a stream seeded from the start state's RNG, which it only reads.
+ * Plays a battle to the end with autoCommand; returns the final state, the command log and why it stopped. `profile`
+ * (`pnpm sim --profile`): a profile that makes mistakes draws them from a stream seeded from the start state's RNG, which it
+ * only reads. `trace` (optional, for a recorded re-run of one battle) is told every command with its own events, the state
+ * after it and the decision behind it; without it the loop does the same work as before (one branch per command).
  */
 export function autoplay(
   data: GameData,
   start: BattleState,
   maxCommands = 2000,
   profile?: Partial<SimBattleStyle>,
-): { state: BattleState; log: Command[]; events: GameEvent[] } {
+  trace?: AutoTrace,
+): { state: BattleState; log: Command[]; events: GameEvent[]; stopped: AutoStopped } {
   const style: AutoStyle | undefined = profile && {
     ...profile,
     ...(profile.mistakes ? { rng: seedRng(hash32((start.rng[0] ^ start.rng[2]) >>> 0, (start.rng[1] ^ start.rng[3]) >>> 0)) } : {}),
@@ -590,13 +645,22 @@ export function autoplay(
   let s = start;
   const log: Command[] = [];
   const events: GameEvent[] = [];
+  let decision: AiDecision | undefined;
+  const explain: AiExplain | undefined = trace?.onStep ? (d) => void (decision = d) : undefined;
+  trace?.onStart?.(start);
   for (let i = 0; i < maxCommands && !s.outcome; i++) {
-    const cmd = autoCommand(data, s, style);
+    const cmd = autoCommand(data, s, style, explain);
+    const turn = s.turn;
+    const phase = s.phase;
     const r = applyCommand(data, s, cmd);
     s = r.state;
     log.push(cmd);
     events.push(...r.events);
+    if (trace?.onStep) {
+      trace.onStep({ index: i, command: cmd, turn, phase, events: r.events, state: s, ...(decision ? { decision } : {}) });
+      decision = undefined;
+    }
     if (s.turn > 40) break;
   }
-  return { state: s, log, events };
+  return { state: s, log, events, stopped: s.outcome ? 'outcome' : s.turn > 40 ? 'turnLimit' : 'commandLimit' };
 }

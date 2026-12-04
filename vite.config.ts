@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { packsPlugin } from './tools/build/packs-plugin.ts';
 import { CONTENT_HASHED } from './tools/build/precache.ts';
 import { firstMissionFiles } from './tools/build/first-mission.mjs';
+import { labPlugin } from './tools/balance/vitePlugin.ts';
 
 const packs = packsPlugin();
 
@@ -64,6 +65,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       packs,
       yamlPlugin(),
+      // dev server only (apply: 'serve'): /__lab/api for the balancing lab page lab.html, which is no build input
+      labPlugin(),
       preact(),
       VitePWA({
         registerType: 'prompt',

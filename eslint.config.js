@@ -9,7 +9,7 @@ const layer = (from, forbidden, packages = []) => ({
       'error',
       {
         patterns: [
-          ...forbidden.map((f) => ({ group: [`**/${f}/**`, `**/${f}`], message: `${from} must not import ${f} (layer rule, concept/10 §2)` })),
+          ...[...forbidden, 'devtools'].map((f) => ({ group: [`**/${f}/**`, `**/${f}`], message: `${from} must not import ${f} (layer rule, concept/10 §2)` })),
           ...packages.map((p) => ({ group: [p, `${p}/**`], message: `${from} must not import ${p} (pure core, concept/10 §2)` })),
         ],
       },
@@ -39,6 +39,27 @@ export default tseslint.config(
   layer('persistence', ['render', 'ui', 'app', 'input', 'packs', 'i18n', 'worker', 'platform'], ['@babylonjs/*', 'preact', '@preact/*']),
   // Testlabor (pnpm lab, __hc.lab): lab ← core, content; the app's dev hooks and tools/lab.ts call it, never the other way round
   layer('lab', ['render', 'ui', 'app', 'input', 'persistence', 'packs', 'i18n', 'worker', 'platform'], ['@babylonjs/*', 'preact', '@preact/*']),
+  // dev tools (page lab.html, never in the build): nothing of the game may import them
+  {
+    files: ['src/app/**/*.{ts,tsx}', 'src/input/**/*.{ts,tsx}', 'src/i18n/**/*.{ts,tsx}', 'src/platform/**/*.{ts,tsx}', 'src/main.tsx'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/devtools/**', '**/devtools'], message: 'the game must not import dev tools (src/devtools is dev-only, not part of the build)' }] }] },
+  },
+  // src/devtools: may import preact, src/lab and (types only) src/core; nothing of the game itself
+  {
+    files: ['src/devtools/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...['content', 'render', 'ui', 'app', 'input', 'persistence', 'packs', 'i18n', 'worker', 'platform'].map((f) => ({ group: [`**/${f}/**`, `**/${f}`], message: `devtools must not import ${f}` })),
+            { group: ['@babylonjs/*', '@babylonjs/**'], message: 'devtools: no Babylon' },
+            { group: ['**/core/**', '**/core'], allowTypeImports: true, message: 'devtools may import types only from src/core' },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['src/core/**/*.ts'],
     rules: {

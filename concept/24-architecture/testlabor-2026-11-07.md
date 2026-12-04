@@ -8,6 +8,9 @@
 - Balancing-Läufe dauern 5,5–12,5 Minuten je Variante (einkernig) und werden als Textdateien von Hand verglichen.
 - **Empfehlung:** zuerst S1 (Sim zeigt Nebenziele und Rundenverteilung, gibt JSON aus), S2 (`--set` für Balancewerte, parallele Läufe, `sim:diff`), dann M1 (`pnpm lab` mit Szenario-YAML, das auch im Browser startet). Kein Ausbau der Autoplay-KI zur Zielsuche jetzt (L, unsicherer Nutzen).
 
+
+> **Stand 2026-12-04:** Die Auswertung über Mission × Schwierigkeit × Spielertyp × Armee (Zellen-Cache, Paarvergleich, Protokoll verlorener Läufe, Oberfläche `/lab.html`) deckt das [Balancing-Labor](balancing-labor-2026-12-04.md) ab; es setzt S1/S2 fort. Offen bleiben M2 (Autoplay verfolgt Nebenziele) und L1.
+
 ## 1. Bestand, im Code nachgemessen
 
 | Baustein | Wo | Stärken | Lücken |

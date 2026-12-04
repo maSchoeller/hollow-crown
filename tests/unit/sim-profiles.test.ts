@@ -18,7 +18,9 @@ beforeAll(() => {
 
 describe('simulated player profiles (pnpm sim --profile)', () => {
   it('lists the approved profiles and rejects an unknown one', () => {
-    expect(Object.keys(data.balance.simulation.profiles)).toEqual(['standard', 'cautious', 'aggressive', 'novice', 'optimizer', 'collector']);
+    expect(Object.keys(data.balance.simulation.profiles)).toEqual(['standard', 'average', 'cautious', 'aggressive', 'novice', 'optimizer', 'collector']);
+    expect(data.balance.simulation.referenceProfile).toBe('average');
+    expect(Object.keys(data.balance.simulation.profiles)).toContain(data.balance.simulation.referenceProfile);
     expect(simProfile(data, undefined)).toBeUndefined();
     expect(() => simProfile(data, 'reckless')).toThrow(/unknown profile reckless/);
   });

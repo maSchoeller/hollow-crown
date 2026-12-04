@@ -1,0 +1,11 @@
+# Every story mission of act 1 on all difficulties with the standard player and the army of its campaign: the corridor check of the act.
+id: act1
+title: Act 1 story missions, three difficulties, standard player
+seed: 1
+runs: 20
+matrix:
+  nodes: [prologue, m1_1, m1_2, m1_3, m1_4, m1_5, m1_6, m1_7, m1_8]
+  difficulties: [easy, normal, hard]
+  players: [standard]
+  armies:
+    - { kind: campaign, profile: $player }

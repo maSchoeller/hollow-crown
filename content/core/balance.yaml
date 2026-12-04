@@ -175,6 +175,10 @@ simulation:
   armySize: 6
   # Abweichung der Armee-Stufe von expectedLevel des Knotens, ab der die Simulation markiert
   levelTolerance: 1
+  # Testlabor: Anteil gewonnener Läufe, in denen ein Lord fiel (und gerettet wurde), ab dem markiert wird
+  lordDownMax: 0.25
+  # Testlabor: Anteil der geplanten Läufe, die den Knoten erreichen müssen, sonst Markierung arrival:low
+  arrivalMin: 0.5
   # NFR12: Sieg-Anteil und Niedergestreckte je Lauf (erster Versuch)
   corridors:
     easy: { winMin: 0.95, downsMax: 0.5 }
@@ -206,8 +210,14 @@ simulation:
   #   Dörfer, Gespräche, Truhen; chests jagt alle Truhen der Karte; mistakes Anteil der Züge mit schlechterer Wahl (eigener RNG)
   # home: haunts Anteil der offenen Heimsuchungen je Tag; hauntsAlways auch ohne --haunts; healItems Anteil der Starken mit
   #   Heiltrank; upgrades Chance je Lagerbesuch auf Waffen-Aufwertungen; promoteDelay Stufen nach der frühesten Beförderung; sparks
+  # referenceProfile: der Maßstab des Balancing-Labors (Ampel der Übersicht) = der „Durchschnittsspieler“
+  referenceProfile: average
   profiles:
     standard: {}
+    # Durchschnittsspieler (Referenz des Balancing-Labors, Produktinhaber 2026-12-04): Standard-KI im Kampf, in der Heimat zwischen
+    # novice und standard (haunts 0.3 / 1, healItems 0.5 / 1, upgrades 0.3 / 1, promoteDelay 4 / 0). [ASSUMPTION] 2026-12-04, kalibrieren
+    average:
+      home: { haunts: 0.6, healItems: 0.75, upgrades: 0.65, promoteDelay: 2 }
     cautious:
       battle: { healBelow: 70, lowHp: 75, dangerWeight: 2, dangerShift: -1, errandDanger: 1 }
       home: { haunts: 0.5 }

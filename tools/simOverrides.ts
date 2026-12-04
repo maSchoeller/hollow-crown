@@ -4,6 +4,8 @@
  */
 import { parse } from 'yaml';
 import { buildContent, type LoadedContent } from '../src/content/load';
+import { applyOverrides } from '../src/lab/balanceOverrides';
+import type { Override } from '../src/lab/balanceTypes';
 import { readContentFiles } from '../src/content/node';
 
 const BALANCE = 'content/core/balance.yaml';
@@ -42,5 +44,22 @@ export function loadContentWithSets(sets: Record<string, unknown>, root = proces
   const loaded = buildContent(files);
   const bad = loaded.issues.filter((i) => i.file.includes('balance'));
   if (bad.length) throw new Error(`--set breaks balance.yaml: ${bad.map((i) => i.message).join('; ')}`);
+  return loaded;
+}
+
+/**
+ * Balancing lab: loads the content with overrides on ANY content file (`file#path=value`, see src/lab/balanceOverrides.ts); the
+ * old `--set path=value` is the same thing for `core/balance`. The schema checks the changed content like a real edit: every issue that
+ * the unchanged content does not have is an error.
+ */
+export function loadContentWithOverrides(overrides: Array<Override | string>, root = process.cwd()): LoadedContent {
+  const files = readContentFiles(root);
+  if (!overrides.length) return buildContent(files);
+  applyOverrides(files, overrides);
+  const loaded = buildContent(files);
+  if (!loaded.issues.length) return loaded;
+  const known = new Set(buildContent(readContentFiles(root)).issues.map((i) => `${i.file}|${i.message}`));
+  const bad = loaded.issues.filter((i) => !known.has(`${i.file}|${i.message}`));
+  if (bad.length) throw new Error(`overrides break the content: ${bad.slice(0, 5).map((i) => `${i.file}: ${i.message}`).join('; ')}`);
   return loaded;
 }

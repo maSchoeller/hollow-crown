@@ -108,6 +108,8 @@ export const balanceSchema = z.object({
   simulation: z.object({
     armySize: z.number().int().min(1),
     levelTolerance: z.number().min(0),
+    lordDownMax: z.number().min(0).max(1),
+    arrivalMin: z.number().min(0).max(1),
     corridors: z.record(
       z.enum(['easy', 'normal', 'hard']),
       z.object({ winMin: z.number().optional(), winMax: z.number().optional(), downsMin: z.number().optional(), downsMax: z.number().optional() }),
@@ -123,7 +125,9 @@ export const balanceSchema = z.object({
     craftIronOreAbove: z.number().int().min(0).default(4),
     hire: z.object({ reserve: z.number().int().min(0) }).default({ reserve: 0 }),
     profiles: z.record(z.string().min(1), simProfileSchema).default({}),
-  }),
+    /** the yardstick profile of the balancing lab (the traffic light measures this player); must be a key of `profiles` */
+    referenceProfile: z.string().min(1).default('standard'),
+  }).refine((sim) => sim.referenceProfile === 'standard' || sim.referenceProfile in sim.profiles, { message: 'simulation.referenceProfile is not a key of simulation.profiles', path: ['referenceProfile'] }),
   elevation: z.object({
     rangedBonus: z.number().int().min(0),
     freeMoveTypes: z.array(moveType),

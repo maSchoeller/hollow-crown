@@ -1,0 +1,18 @@
+# One mission (--node), a synthetic army at the expected level -2 .. +3, all difficulties: which army level does the mission need?
+# `pnpm balance run level-sweep --node m1_1`
+id: level-sweep-$node
+title: Level sweep on $node (synthetic army, expected level -2 .. +3)
+note: Alle, die vor der Mission dazugekommen sind, mit den Aufstiegs-Würfeln des Spiels auf die erwartete Stufe plus Abstand gebracht (nie unter ihre eigene Stufe).
+seed: 1
+runs: 20
+matrix:
+  nodes: [$node]
+  difficulties: [easy, normal, hard]
+  players: [standard]
+  armies:
+    - { kind: synthetic, level: { expectedOffset: -2 } }
+    - { kind: synthetic, level: { expectedOffset: -1 } }
+    - { kind: synthetic, level: { expectedOffset: 0 } }
+    - { kind: synthetic, level: { expectedOffset: 1 } }
+    - { kind: synthetic, level: { expectedOffset: 2 } }
+    - { kind: synthetic, level: { expectedOffset: 3 } }

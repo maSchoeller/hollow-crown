@@ -23,6 +23,7 @@
     "content:lock": "tsx tools/content-lock.ts",
     "sim": "tsx tools/simulate.ts",
     "sim:diff": "tsx tools/simDiff.ts",
+    "balance": "tsx tools/balance/cli.ts",
     "lab": "tsx tools/lab.ts",
     "report": "tsx tools/report.ts",
     "journey": "tsx tools/journey.ts",
