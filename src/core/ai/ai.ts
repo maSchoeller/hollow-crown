@@ -25,6 +25,8 @@ export interface Plan {
   score: number;
   /** The named terms of `score` (only when asked for, see `attackPlans`). */
   parts?: Record<string, number>;
+  /** English key facts of a plan the simulated player's support track made (aim, command); shown in the protocol. */
+  note?: string;
 }
 
 /**
@@ -268,6 +270,30 @@ export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, ori
         plans.push(parts ? { to: pos, action: { kind: 'ballista', object, target: tid }, score, parts } : { to: pos, action: { kind: 'ballista', object, target: tid }, score });
       }
     }
+  }
+  plans.sort(byScore);
+  return plans;
+}
+
+/** A strike whose forecast the caller made itself (a class action such as `aim`), for `classPlans`. */
+export interface ClassShot {
+  action: Action;
+  target: string;
+  forecast: Forecast;
+  note?: string;
+}
+
+/** Plans for class-action strikes from `pos`, scored exactly like attacks (same formula, same downed-foe rule), best first. Simulated player only. */
+export function classPlans(data: GameData, s: BattleState, u: BattleUnit, pos: Pos, shots: ClassShot[], withParts?: boolean, over?: ScoreOverride): Plan[] {
+  if (!shots.length) return [];
+  const ctx = scoreContext(data, s, u, over);
+  const plans: Plan[] = [];
+  for (const shot of shots) {
+    const t = getUnit(s, shot.target);
+    if (skipTarget(data, s, ctx, t)) continue;
+    const parts = withParts ? {} : undefined;
+    const score = planScore(data, s, u, ctx, t, pos, shot.forecast, parts);
+    plans.push({ to: pos, action: shot.action, score, ...(parts ? { parts } : {}), ...(shot.note ? { note: shot.note } : {}) });
   }
   plans.sort(byScore);
   return plans;

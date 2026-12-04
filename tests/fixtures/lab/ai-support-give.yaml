@@ -1,0 +1,17 @@
+# Support track of the simulated player (tests/unit/ai-support.test.ts): allyHeal
+# Frozen map copy 1-5 (grass everywhere around the camp), nothing on the board but the units named here; the test marks the units it does not look at as acted.
+question: Gibt der Spieler einen Heiltrank an den verletzten Nachbarn weiter?
+map: golden_m1_5
+company: [lucan, brenna, tobin, mira, liora, varek, ysolde]
+level: 4
+remove: [enemy:*, other:*]
+locked: []
+units:
+  avatar: { at: [1, 14] }
+  lucan: { at: [1, 15] }
+  brenna: { at: [8, 16], items: [iron_axe, vulnerary] }
+  tobin: { at: [9, 16], hp: 6, items: [iron_axe] }
+  mira: { at: [1, 16] }
+  liora: { at: [2, 16] }
+  varek: { at: [3, 14] }
+  ysolde: { at: [3, 15] }
