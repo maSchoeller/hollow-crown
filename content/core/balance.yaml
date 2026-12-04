@@ -10,8 +10,8 @@ combat:
   effectiveMightMultiplier: 3
   twoRnHit: true
 triangle:
-  hit: 15
-  damage: 1
+  hit: 20
+  damage: 2
   beats: { sword: axe, axe: lance, lance: sword }
 element:
   cycle: { fire: wind, wind: earth, earth: water, water: fire }   # Schlüssel schlägt Wert
@@ -69,7 +69,7 @@ supports:
 # statt EP zu kürzen; Gegner über der Figur geben dafür mehr EP (experience.killPerLevelAbove)
 # Kalibrierung 2026-11-21 (pnpm sim --campaign act2, 24 Läufe, Normal): vor 2-7 Armee-Stufe mit allen Heimsuchungen 20,1 statt
 # vorher 25,6 (Ziel: höchstens etwa +2), ohne Heimsuchungen 16,7 (Akt 2 begann schon vorher eine Stufe unter positionLevel.base)
-levelCurve: [100, 100, 100, 100, 110, 120, 130, 140, 150, 160, 175, 190, 205, 220, 260, 300, 340, 380, 420, 470, 520, 580, 640, 700, 760]
+levelCurve: [70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 175, 190, 205, 220, 260, 300, 340, 380, 420, 470, 520, 580, 640, 700, 760]
 experience:
   advancedLevelOffset: 15
   # Story 15.10, Nachtrag 2026-11-07 (Produktinhaber: mehr EP, Normal vor 1-7 Stufe 8, vor 1-8 Stufe 9): combatBase 10 → 11,
@@ -339,7 +339,7 @@ economy:
 # Heimsuchungen); GDD Schwierigkeitskurve „+0 bis +2 über der erwarteten Stufe“. Normal Akt 1 von +1 auf +0 gesenkt (2026-12-04, Neuausrichtung der frühen Karten): sonst stand Normal auf Schwere von Schwer, die Gegnerstufen setzt der Begegnungsentwurf je Karte; mit den Zahlen zu bestätigen.
 difficulty:
   easy:   { enemyStatPercent: -15, enemyLevelBonus: [0], aiFinishDowned: never,    enemyAffixes: false, lordLastStand: true, aiSpreadTargets: true }
-  normal: { enemyStatPercent: 0,   enemyLevelBonus: [0, 3], aiFinishDowned: fallback, enemyAffixes: false, lordLastStand: true, aiSpreadTargets: true }
+  normal: { enemyStatPercent: 0,   enemyLevelBonus: [0, 3], aiFinishDowned: never,    enemyAffixes: false, lordLastStand: true, aiSpreadTargets: true }
   hard:   { enemyStatPercent: 15,  enemyLevelBonus: [0], aiFinishDowned: prefer,   enemyAffixes: true, aiDangerAware: true, ambushReinforcements: true, lordLastStand: false }
 ai:
   killChanceWeight: 50

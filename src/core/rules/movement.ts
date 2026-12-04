@@ -91,7 +91,7 @@ export const COST_SCALE = 16;
 const minSteps = new WeakMap<object, number>();
 
 /**
- * The least a step onto a tile can cost in this content (halves count since story 16.1: road and bridge cost 0.5): the unit of the AI's
+ * The least a step onto a tile can cost in this content (fractions count since story 16.1: road and bridges cost 13/16): the unit of the AI's
  * distance buckets and the bound its pruning tests need (a way of n steps costs at least n times this). Derived from `terrain.yaml`, never a constant.
  */
 export function minStepCost(data: GameData): number {

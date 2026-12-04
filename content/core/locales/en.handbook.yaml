@@ -283,9 +283,9 @@ handbook:
       keywords: "plain, grass, road, bridge, field, open"
     road_half:
       title: "Roads and bridges"
-      text: "Roads are a little faster than open ground: a road tile costs {road} movement, a bridge tile {bridge}. Staying on the road for a long way takes you about one tile further. Leftover movement stays and keeps counting."
+      text: "Roads, bridges and boardwalks are a little faster than open ground: a road tile costs {road} movement, a bridge or boardwalk tile the same, {bridge}. Staying on the road for a long way takes you about one tile further. Leftover movement stays and keeps counting."
       where: "The terrain lens shows fast tiles as stripes; the tile card names the cost."
-      keywords: "road, bridge, path, cost, half step, fast, movement"
+      keywords: "road, bridge, boardwalk, path, cost, fast, movement"
     terrain_lens:
       title: "Terrain lens"
       text: "The lens tints every tile by its effect: cover, slow, fast, harm and blocked. The pattern is in the legend under the top bar, so you can read it without color. A tile with two effects shows both. Tap a tile and the tile card names the cost for every movement type."
