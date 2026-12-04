@@ -19,7 +19,7 @@ import { trapTiles } from '../rules/traps';
 import type { SimBattleStyle } from '../balanceDefs';
 import { STANDARD_STYLE, type AutoStyle, type ResolvedStyle, type UnitCtx } from './autoCtx';
 import { pursueStep, supportAtEnd, supportBeforeAttack, supportPlans } from './autoSupport';
-import { adjustPlans, rosterFor, tileBonus, unitDanger, updatePhase } from './autoTactics';
+import { adjustPlans, approachTags, focusTags, rosterFor, safestTile, tileBonus, unitDanger, updatePhase } from './autoTactics';
 import { sideSteering } from './autoSide';
 import { hash32, nextFloat, nextInt, seedRng } from '../rng';
 import type { AiCandidate, AiExplain, AutoStopped, AutoTrace } from './trace';
@@ -452,6 +452,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
     if (plan && !(isGoalUnit && plan.score < 30 && !barred)) {
       if (explain) {
         const chosen = plan;
+        const focusTagList = focusTags(ctx(), chosen);
         const rejected: AiCandidate[] = plans.filter((p) => p !== chosen).slice(0, 3).map((p) => ({ to: p.to, action: p.action, score: p.score }));
         explain({
           unit: u.uid,
@@ -461,7 +462,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
           score: plan.score,
           ...(plan.parts ? { parts: plan.parts } : {}),
           ...(rejected.length ? { rejected } : {}),
-          ...(slipped ? { tags: ['mistake'] } : {}),
+          ...(slipped || focusTagList.length ? { tags: [...(slipped ? ['mistake'] : []), ...focusTagList] } : {}),
         });
       }
       return { type: 'act', unit: u.uid, to: plan.to, action: plan.action };
@@ -611,7 +612,9 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       const rest = dests.filter((p) => !blocked.has(posKey(p)));
       if (rest.length) dests = rest;
     }
-    let to = approach(s, u, dests, aim, danger, maxDanger, field, tileBonus(ctx()));
+    // tactics track: terrain tie-break (not for goal units), and a unit that must survive leaves a tile it cannot make safe for the safest one
+    const bonus = isGoalUnit ? undefined : tileBonus(ctx());
+    let to = safestTile(ctx(), approach(s, u, dests, aim, danger, maxDanger, field, bonus), maxDanger, aim);
     // a mistake: any tile the unit can stop on
     const slippedMove = dests.length > 1 && slip();
     if (slippedMove) to = dests[nextInt(profile!.rng!, dests.length)]!;
@@ -622,7 +625,8 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
     if (explain) {
       const why = isGoalUnit ? 'goal' : errands.length ? 'errands' : keys.length ? 'locks' : nearWard.length || ward ? 'ward' : fetch.length ? 'downed ally' : idleHunt ? 'treasure' : 'enemies';
       const limit = maxDanger === Infinity ? 'inf' : String(maxDanger);
-      explain({ unit: u.uid, kind: trap ? 'trap' : 'approach', to, note: `towards ${why}, maxDanger ${limit}${siege ? ', siege' : ''}${trap ? `, trap at ${trap[0]},${trap[1]}` : ''}`, ...(slippedMove ? { tags: ['mistake'] } : {}) });
+      const moveTags = slippedMove ? [] : approachTags(ctx(), to, (d, b) => approach(s, u, dests, aim, d, maxDanger, field, b), dangerAll, bonus);
+      explain({ unit: u.uid, kind: trap ? 'trap' : 'approach', to, note: `towards ${why}, maxDanger ${limit}${siege ? ', siege' : ''}${trap ? `, trap at ${trap[0]},${trap[1]}` : ''}`, ...(slippedMove || moveTags.length ? { tags: [...(slippedMove ? ['mistake'] : []), ...moveTags] } : {}) });
     }
     return { type: 'act', unit: u.uid, to, action: trap ? { kind: 'trap', at: trap } : { kind: 'wait' } };
   }
