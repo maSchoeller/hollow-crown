@@ -7,8 +7,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { cellKeyInput } from '../../src/lab/balanceSpec';
 import { cellVerdict, summarizeRuns } from '../../src/lab/balanceStats';
-import type { CampaignState } from '../../src/core';
-import type { CellArmy, CellResult, CellSpec, ExperimentResult, ExperimentSpec, ProgressLine, RunRow, UnitSummary } from '../../src/lab/balanceTypes';
+import type { CampaignState, GameData } from '../../src/core';
+import type { CellArmy, CellResult, CellSpec, ExperimentResult, Override, ExperimentSpec, ProgressLine, RunRow, UnitSummary } from '../../src/lab/balanceTypes';
 import { loadContentWithOverrides } from '../simOverrides';
 import { simProfile } from '../simCampaign';
 import { executeTask, type EnemyTaskResult, type RunTaskResult, type SnapshotSpec, type SnapshotTaskResult, type Task } from './exec';
@@ -36,6 +36,21 @@ export function cellKeys(cell: CellSpec, seed: number, runs: number, content = c
   const input = cellKeyInput(cell);
   return { key: hashOf({ cell: input, seed, runs, content, engine }), specKey: hashOf(input) };
 }
+
+/** The campaign snapshot group a cell with army source `campaign` plays from (undefined for the other sources). */
+export function snapshotSpecOf(base: GameData, cell: CellSpec): { spec: SnapshotGroup['spec']; overrides: Override[] } | undefined {
+  const a = cell.army;
+  if (a.kind !== 'campaign') return undefined;
+  const act = actOfNode(base, cell.node);
+  return {
+    spec: { profile: a.profile, difficulty: a.difficulty ?? cell.difficulty, death: deathOf(cell), act, start: a.start ?? (act > 1 ? 'expected' : 'chained') },
+    overrides: cell.overrides ?? [],
+  };
+}
+
+/** The cache file of a snapshot group's campaign for `seed`. */
+export const snapshotFile = (spec: SnapshotGroup['spec'], overrides: Override[], seed: number, content = contentHash(), engine = engineHash()): string =>
+  join(dirs.cache, `snap-${hashOf({ spec, overrides, seed, content, engine })}.json`);
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 
@@ -118,13 +133,11 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
       // campaign snapshot groups: one campaign sim per (group, seed) gives the company before every wanted node
       const groups = new Map<string, SnapshotGroup>();
       const groupOf = (cell: CellSpec): SnapshotGroup | undefined => {
-        const a = cell.army;
-        if (a.kind !== 'campaign') return undefined;
-        const act = actOfNode(base, cell.node);
-        const gspec = { profile: a.profile, difficulty: a.difficulty ?? cell.difficulty, death: deathOf(cell), act, start: a.start ?? (act > 1 ? 'expected' : 'chained') } as const;
-        const gk = hashOf({ gspec, overrides: cell.overrides ?? [] });
+        const sg = snapshotSpecOf(base, cell);
+        if (!sg) return undefined;
+        const gk = hashOf({ gspec: sg.spec, overrides: sg.overrides });
         let g = groups.get(gk);
-        if (!g) groups.set(gk, (g = { spec: gspec, overrides: cell.overrides ?? [], nodes: new Set(), seeds: new Map() }));
+        if (!g) groups.set(gk, (g = { spec: sg.spec, overrides: sg.overrides, nodes: new Set(), seeds: new Map() }));
         g.nodes.add(cell.node);
         return g;
       };
@@ -134,7 +147,7 @@ export async function runExperiment(spec: ExperimentSpec, opts: RunOptions): Pro
         let p = g.seeds.get(seed);
         if (p) return p;
         const nodes = [...g.nodes].sort();
-        const file = join(dirs.cache, `snap-${hashOf({ spec: g.spec, overrides: g.overrides, seed, content, engine })}.json`);
+        const file = snapshotFile(g.spec, g.overrides ?? [], seed, content, engine);
         const stored = opts.cache === false || !existsSync(file) ? undefined : readJson<SnapshotTaskResult>(file);
         if (stored && nodes.every((n) => n in stored)) p = Promise.resolve(stored);
         else {

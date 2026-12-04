@@ -151,6 +151,8 @@ export interface MapBattle {
   row: MapRun;
   stopped: AutoStopped;
   start: BattleState;
+  /** the events `beginBattle` returned (opening phase banner, turn-1 triggers); not part of the command log */
+  startEvents: GameEvent[];
   state: BattleState;
   events: GameEvent[];
 }
@@ -158,7 +160,8 @@ export interface MapBattle {
 /** The battle of one run: the company `c` goes into `nodeId` (deploy order `deploy`), autoplay plays it with `battle`. Optional `trace` is handed to autoplay. */
 export function playMapBattle(data: GameData, c: CampaignState, nodeId: string, battle: Partial<SimBattleStyle> | undefined, deploy: string[], run: number, seed: number, trace?: AutoTrace): MapBattle {
   const t0 = performance.now();
-  const start = beginBattle(data, c, nodeId, deploy).state;
+  const begun = beginBattle(data, c, nodeId, deploy);
+  const start = begun.state;
   const { state, events, stopped } = autoplay(data, start, undefined, battle, trace);
   const ms = performance.now() - t0;
   const map = data.maps[state.mapId]!;
@@ -185,7 +188,7 @@ export function playMapBattle(data: GameData, c: CampaignState, nodeId: string, 
     traps: events.filter((e) => e.t === 'trapTriggered').length,
     ms,
   };
-  return { row, stopped, start, state, events };
+  return { row, stopped, start, startEvents: begun.events, state, events };
 }
 
 export function simulateMapRun(data: GameData, o: MapSimOptions, run: number, seed: number): MapRun {

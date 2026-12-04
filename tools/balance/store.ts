@@ -49,14 +49,14 @@ export function contentHash(root = process.cwd()): string {
   return (contentHashMemo ??= hashFiles(walk(join(root, 'content'), (f) => /\.ya?ml$/.test(f)), root));
 }
 
-/** Hash of the code that decides a simulation's result: the rules core, the content loader, the sim tools and the lab engine. */
+/** Hash of the code that decides a simulation's result: the rules core, the content loader, the sim tools and the lab engine (not the CLI and the record/why readers). */
 export function engineHash(root = process.cwd()): string {
   return (engineHashMemo ??= hashFiles(
     [
       ...walk(join(root, 'src', 'core'), (f) => f.endsWith('.ts')),
       ...walk(join(root, 'src', 'content'), (f) => f.endsWith('.ts')),
       ...walk(join(root, 'src', 'lab'), (f) => /balance\w*\.ts$/.test(f)),
-      ...walk(join(root, 'tools'), (f) => /\/(sim\w*|enemyPhase)\.ts$/.test(fwd(f)) || /\/balance\/[^/]+\.ts$/.test(fwd(f))),
+      ...walk(join(root, 'tools'), (f) => /\/(sim\w*|enemyPhase)\.ts$/.test(fwd(f)) || /\/balance\/(?!cli|record|why)[^/]+\.ts$/.test(fwd(f))),
     ],
     root,
   ));

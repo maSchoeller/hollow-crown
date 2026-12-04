@@ -15,6 +15,16 @@
  * pnpm balance list                      stored experiments
  * pnpm balance diff <idA> <idB>          paired comparison of two stored experiments (ids or file paths), cell by cell, run by run (same seeds)
  * pnpm balance enemy <node> [--difficulty easy|normal|hard]   the enemy roster of a mission (level, power, reinforcements, difficulty tags)
+ * pnpm balance record <experimentId> --cell <index|label> (--seed <n> | --lost) [--print] [--turns a-b] [--unit id] [--brief]
+ * pnpm balance record --node m1_1 --difficulty normal --profile standard --army chain|fresh|campaign --seed 3 [--set file#path=value]... [--verify] [--print]
+ *     Plays one (cell, seed) again with autoplay's trace on and writes the battle record (BattleRecord of src/lab/balanceTypes.ts) to
+ *     .sim/lab/records/<cellKey>-<seed>.json. From an experiment the record must reproduce the stored bulk row (else it fails and says
+ *     what differs); a direct record has the cell's spec key as its key, --verify also plays the untraced bulk run and compares.
+ *     --lost picks the first run of the cell that was not won. --print writes the protocol as German text lines grouped by round
+ *     (--turns 1-3 cuts rounds, --unit rhen shows the frames of one unit, --brief leaves out the player AI's reasons).
+ * pnpm balance why <experimentId> --cell <index|label> [--limit n]
+ *     Records the cell's lost runs (default at most 20, reusing stored records) and says what ended them: who went down in which round,
+ *     by which foe and damage, how many foes were left, which player units dealt little damage.
  *
  * Army sources, patches and overrides are documented in src/lab/balanceTypes.ts; the output store is .sim/lab/ (git-ignored).
  */
@@ -26,13 +36,16 @@ import { parse } from 'yaml';
 import type { Difficulty } from '../../src/core';
 import { diffExperiments } from '../../src/lab/balanceDiff';
 import { parseExperiment, resolveExperiment } from '../../src/lab/balanceSpec';
-import type { CellResult, ExperimentResult, ExperimentSpec } from '../../src/lab/balanceTypes';
+import { parseOverride } from '../../src/lab/balanceOverrides';
+import type { ArmySource, BattleRecord, CellResult, CellSpec, ExperimentResult, ExperimentSpec } from '../../src/lab/balanceTypes';
 import { loadContentWithOverrides } from '../simOverrides';
 import { campaignAt } from '../simMap';
 import { enemySummary } from './enemy';
-import { resolveNode } from './play';
+import { playCellRun, resolveNode } from './play';
+import { protocolLines, recordRun, saveRecord } from './record';
 import { runExperiment, saveExperiment } from './run';
 import { dirs, readJson } from './store';
+import { recordLostRuns, whyLines } from './why';
 
 const PRESETS = join(dirname(fileURLToPath(import.meta.url)), 'presets');
 
@@ -193,13 +206,103 @@ function enemy(args: string[]): void {
   }
 }
 
+/** The cell of a stored experiment `--cell` names: an index, an exact label, or a label part that fits one cell. */
+function pickCell(result: ExperimentResult, token: string | undefined): CellResult {
+  if (token === undefined) {
+    if (result.cells.length === 1) return result.cells[0]!;
+    throw new Error(`--cell needed (an index or a label): ${result.cells.map((c, i) => `${i}: ${c.label}`).join(' | ')}`);
+  }
+  if (/^\d+$/.test(token) && result.cells[Number(token)]) return result.cells[Number(token)]!;
+  const exact = result.cells.filter((c) => c.label === token);
+  const part = result.cells.filter((c) => c.label.includes(token));
+  const hit = exact.length === 1 ? exact : part;
+  if (hit.length !== 1) throw new Error(`--cell "${token}" ${hit.length ? 'fits several cells' : 'fits no cell'}: ${result.cells.map((c, i) => `${i}: ${c.label}`).join(' | ')}`);
+  return hit[0]!;
+}
+
+function printRecord(rec: BattleRecord, o: ReturnType<typeof options>): void {
+  const turns = o.one('turns');
+  let range: [number, number] | undefined;
+  if (turns) {
+    const m = /^(\d+)(?:-(\d+))?$/.exec(turns);
+    if (!m) throw new Error('--turns needs a-b (e.g. 1-3) or a single round');
+    range = [Number(m[1]), Number(m[2] ?? m[1])];
+  }
+  const unit = o.one('unit');
+  for (const l of protocolLines(rec, { ...(range ? { turns: range } : {}), ...(unit ? { unit } : {}), reasons: !o.has('brief') })) console.log(l);
+}
+
+function recordCmd(args: string[]): void {
+  const o = options(args);
+  const positional = args.find((x, i) => !x.startsWith('--') && !(args[i - 1] ?? '').startsWith('--'));
+  const t0 = performance.now();
+  let rec: BattleRecord;
+  if (positional) {
+    const result = loadResult(positional);
+    const cell = pickCell(result, o.one('cell'));
+    let seed: number;
+    if (o.has('lost')) {
+      const row = cell.runs.find((r) => r.outcome !== 'victory' && r.outcome !== 'notArrived');
+      if (!row) throw new Error(`cell ${cell.label}: no run was lost, nothing to pick with --lost`);
+      seed = row.seed;
+    } else if (o.has('seed')) seed = Number(o.one('seed'));
+    else throw new Error('--seed <n> or --lost needed');
+    const row = cell.runs.find((r) => r.seed === seed);
+    if (!row) throw new Error(`cell ${cell.label} has seeds ${cell.runs[0]?.seed}..${cell.runs.at(-1)?.seed}, not ${seed}`);
+    if (row.outcome === 'notArrived') throw new Error(`cell ${cell.label}, seed ${seed}: the simulated campaign never reached the node`);
+    rec = recordRun({ ...cell.spec, label: cell.label }, seed, { run: row.run, expected: row, cellKey: cell.key });
+  } else {
+    const node = o.one('node');
+    if (!node) throw new Error('usage: pnpm balance record <experimentId> --cell <..> --seed <n>, or --node <id> --difficulty <d> --profile <p> --army chain|fresh|campaign --seed <n>');
+    const profile = o.one('profile') ?? 'standard';
+    const kind = o.one('army') ?? 'chain';
+    const army: ArmySource = kind === 'chain' ? { kind: 'chain' } : kind === 'fresh' ? { kind: 'fresh' } : kind === 'campaign' ? { kind: 'campaign', profile } : (() => { throw new Error(`--army: chain, fresh or campaign (synthetic armies need an experiment spec), not "${kind}"`); })();
+    const difficulty = (o.one('difficulty') ?? 'normal') as Difficulty;
+    const overrides = o.all('set').map(parseOverride);
+    const cell: CellSpec = {
+      node,
+      difficulty,
+      player: { label: profile, ...(profile !== 'standard' ? { profile } : {}) },
+      army,
+      ...(overrides.length ? { overrides } : {}),
+      label: `${node}/${difficulty}/${profile}/${kind}`,
+    };
+    const seed = o.has('seed') ? Number(o.one('seed')) : 1;
+    let expected;
+    if (o.has('verify')) {
+      const data = loadContentWithOverrides(overrides).data;
+      expected = playCellRun(data, { ...cell, node: resolveNode(data, node).id }, 0, seed).row;
+    }
+    rec = recordRun(cell, seed, expected ? { expected } : {});
+  }
+  const file = saveRecord(rec);
+  const s = rec.summary;
+  console.log(`${rec.cell.label}: seed ${rec.seed} ${rec.outcome} in round ${rec.turns}, ${rec.frames.length} frames, ${s.losses.length} player unit(s) out, ${((performance.now() - t0) / 1000).toFixed(1)} s → ${file}`);
+  if (o.has('print')) printRecord(rec, o);
+}
+
+function whyCmd(args: string[]): void {
+  const o = options(args);
+  const positional = args.find((x, i) => !x.startsWith('--') && !(args[i - 1] ?? '').startsWith('--'));
+  if (!positional) throw new Error('usage: pnpm balance why <experimentId> --cell <index|label> [--limit n]');
+  const result = loadResult(positional);
+  const cell = pickCell(result, o.one('cell'));
+  const limit = o.has('limit') ? Number(o.one('limit')) : 20;
+  const { records, lost } = recordLostRuns(cell, limit, (done, total, seed) => process.stderr.write(`recorded ${done}/${total} (seed ${seed})\r`));
+  process.stderr.write('\n');
+  const arrived = cell.runs.filter((r) => r.outcome !== 'notArrived').length;
+  for (const l of whyLines(cell.label, arrived, lost, records)) console.log(l);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 try {
   if (cmd === 'run') await run(rest);
   else if (cmd === 'list') list();
   else if (cmd === 'diff') diff(rest);
   else if (cmd === 'enemy') enemy(rest);
-  else console.log('usage: pnpm balance run <spec|preset> | list | diff <a> <b> | enemy <node> (see the header of tools/balance/cli.ts)');
+  else if (cmd === 'record') recordCmd(rest);
+  else if (cmd === 'why') whyCmd(rest);
+  else console.log('usage: pnpm balance run <spec|preset> | list | diff <a> <b> | enemy <node> | record <exp> | why <exp> (see the header of tools/balance/cli.ts)');
   process.exit(0);
 } catch (e) {
   console.error(e instanceof Error ? e.message : e);

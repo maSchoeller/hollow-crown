@@ -6,11 +6,11 @@
  *   experiments/<id>.json        ExperimentResult (all cells of one experiment, `cells[i].runs` = the per-run rows)
  *   cache/<cellKey>.json         CellResult (the same object as in the experiment file; reused when nothing changed)
  *   cache/snap-<hash>.json       campaign snapshots of the army source `campaign` (internal, UI does not need them)
- *   records/<cellKey>-<seed>.json  per-battle protocol of one (cell, seed) re-run with a trace (a later stage writes it; `playCellRun` takes the trace)
+ *   records/<cellKey>-<seed>.json  BattleRecord: the protocol of one (cell, seed) re-run with a trace (`pnpm balance record`)
  *
  * Machine-readable progress (`--progress`): one JSON object per stdout line, `ProgressLine`.
  */
-import type { DeathMode, Difficulty, SimBattleStyle } from '../core';
+import type { AiDecision, BattleState, Command, DeathMode, DefeatDef, Difficulty, GameEvent, ObjectiveDef, SideObjectiveDef, SimBattleStyle, Team } from '../core';
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Overrides: change any content YAML for one experiment cell
@@ -406,4 +406,220 @@ export interface ExperimentIndexEntry {
   startedAt: string;
   finishedAt: string;
   file: string;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Battle record: one (cell, seed) re-run with a trace, readable step by step
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/**
+ * One terrain kind of the map's legend. The numbers are the rules' own (`content/core/terrain.yaml`), shown as the board shows them.
+ * `cost` is per move type (`foot`, `armored`, `mounted`, `flier`, `monster`); `null` = impassable.
+ */
+export interface RecordTerrain {
+  id: string;
+  /** German name (locale `terrain.<id>`; the id when the locale has none) */
+  name: string;
+  /** defence bonus of the unit standing there */
+  defence: number;
+  /** avoid bonus */
+  avoid: number;
+  /** HP healed per own phase */
+  heal: number;
+  cost: Record<string, number | null>;
+}
+
+/** A door, lever, chest, village or ballista (state `closed` | `open` | `visited` | `razed`). */
+export interface RecordObject {
+  id: string;
+  type: 'village' | 'chest' | 'door' | 'lever' | 'ballista';
+  at: [number, number];
+  state: 'closed' | 'open' | 'visited' | 'razed';
+}
+
+/** The map as the battle starts. Terrain changes during the battle (fire, rock walls, doors) are listed per frame (`Frame.tiles`). */
+export interface RecordMap {
+  id: string;
+  /** German map name */
+  name: string;
+  width: number;
+  height: number;
+  /** terrain kinds used at the start or at any later frame; `tiles` and `Frame.tiles` index into it */
+  legend: RecordTerrain[];
+  /** `width * height` indices into `legend`, row-major (`tiles[y * width + x]`) */
+  tiles: number[];
+  objects: RecordObject[];
+  objectives: {
+    /** the rules' own definitions (`MapDef.objectives`), for a viewer that wants the exact values */
+    victory: ObjectiveDef;
+    defeat: DefeatDef[];
+    side: SideObjectiveDef[];
+    /** the same as one German line each (victory first, then each defeat condition, then the side objectives; `side[i]` has the id) */
+    text: { victory: string; defeat: string[]; side: Array<{ id: string; text: string }> };
+  };
+}
+
+/** Who stood on the map in this battle (including units that arrive later by reinforcement, trigger or recruiting). */
+export interface RecordUnit {
+  /** unique within the battle; the key of every event, command, decision and `FrameUnit` */
+  uid: string;
+  /** the unit's id in the roster or the map file (`h3`, `lucan`); not unique for generic units of several waves */
+  id: string;
+  /** display name: the unit's own name or the locale name; generic units add their id (`Bandit h3`) */
+  name: string;
+  classId: string;
+  /** German class name */
+  className: string;
+  team: Team;
+  /** level at the start (or when it arrived) */
+  level: number;
+  boss?: boolean;
+  lieutenant?: string;
+  /** the player's own units were `fromRoster`: members of the company before the battle */
+  fromRoster: boolean;
+  /** max HP when it first appeared (later values are in the frames) */
+  maxHp: number;
+  /** index of the first frame the unit is on the map in (0 = from the start) */
+  firstFrame: number;
+}
+
+/**
+ * Snapshot of one unit after a frame: `[uid, x, y, hp, maxHp, flags]`.
+ * `x`, `y` are `-1` when the unit is not on the map (carried off, escaped, dead and removed, not yet arrived).
+ * `flags` (any of): `downed`, `dead`, `fled`, `escaped`, `rescued`, `retreated`, `acted` (used its action this phase), `burning`, `wet`, `slowed`, `boss`.
+ */
+export type FrameUnit = [uid: string, x: number, y: number, hp: number, maxHp: number, flags: string[]];
+
+/**
+ * One step of the protocol. A player command is one frame. The enemy phase (`endPhase`) is split into one frame per acting foe
+ * (`aiTurn` events) and per phase change; `sub` counts them (0 = the first frame of the command). `frames[0]` is the start
+ * (`commandIndex` -1, the opening events of the battle).
+ *
+ * Snapshots of the sub-frames of an `endPhase` are derived from the events (position, HP, downed, dead, gone); the last frame of
+ * every command is the exact state after it.
+ */
+export interface Frame {
+  /** position in `BattleRecord.frames` */
+  index: number;
+  /** index in `battle.commands`; -1 for the start frame */
+  commandIndex: number;
+  /** 0 for the first (or only) frame of the command, then 1, 2, ... for the following foes of an `endPhase` */
+  sub: number;
+  /** the command; only on the frame with `sub` 0 */
+  command?: Command;
+  /** round at the end of the frame */
+  turn: number;
+  /** the phase this frame happens in (`player`, `enemy`, or `other` for third parties) */
+  team: Team;
+  /** uid of the unit that acts (the commanding unit, or the foe of an `aiTurn`) */
+  actor?: string;
+  /** protocol lines, German: first the command or the actor, then what happened (indented with two spaces per level) */
+  text: string[];
+  /** why the player AI chose this command (`sub` 0 of player commands only; score parts are in `AiDecision.parts`) */
+  decision?: AiDecision;
+  /** the events of this frame (the command's events, cut at the foes' turns for an `endPhase`) */
+  events: GameEvent[];
+  /** all units that are or were on the map, after the frame */
+  units: FrameUnit[];
+  /** terrain changed by this frame: `[x, y, legend index]` */
+  tiles?: Array<[number, number, number]>;
+  /** objects whose state changed in this frame (doors, levers, chests, villages) */
+  objects?: Array<{ id: string; state: RecordObject['state'] }>;
+  /** side objectives whose state changed (`objective` events): `done` true = fulfilled, false = lost again */
+  objectives?: Array<{ id: string; done: boolean }>;
+}
+
+/** How a unit's battle went. All numbers are over the whole battle, from the events. */
+export interface UnitBattleSummary {
+  uid: string;
+  name: string;
+  team: Team;
+  classId: string;
+  /** damage by blows (hit strikes, counters included) */
+  damageDealt: number;
+  /** damage taken from blows, burning, fire, traps and items */
+  damageTaken: number;
+  /** damage taken per source: the attacker's uid, or `burn`, `fire`, `item`, `trap` */
+  takenFrom: Record<string, number>;
+  healingDone: number;
+  healingReceived: number;
+  /** foes felled by this unit's blows (last blow before the down or death) */
+  kills: number;
+  /** how often this unit went down (`downed`) or died without being downed */
+  downs: number;
+  /** round the unit came on the map (1 for the start) */
+  fromTurn: number;
+  /** round of its last turn on the map (the round it fell or left, else the last round of the battle) */
+  untilTurn: number;
+  /** `downed` / `died` / `fled` / `escaped` / `retreated` / `rescued` when the unit left the fight, else absent */
+  fate?: string;
+}
+
+/** A unit of the player's side that went down or died: who, when and by what. */
+export interface RecordLoss {
+  uid: string;
+  name: string;
+  /** `downed` (can still be saved or bleeds out) or `died` */
+  kind: 'downed' | 'died';
+  turn: number;
+  /** frame in which it happened */
+  frame: number;
+  /** attacker uid of the last damage, or absent for burn, fire and traps */
+  by?: string;
+  /** name of the attacker, German */
+  byName?: string;
+  /** `strike`, `burn`, `fire`, `item`, `trap`, or `bleed` (bled out) */
+  cause: string;
+  /** damage of the blow that did it */
+  damage?: number;
+  /** foes still on the map (not down, not gone) right after */
+  foesAlive: number;
+}
+
+export interface RecordSummary {
+  perUnit: UnitBattleSummary[];
+  /** player units that went down or died, in order */
+  losses: RecordLoss[];
+  /** foes alive at the end (on the map, not down) */
+  foesAliveAtEnd: number;
+  /** player units alive and standing at the end */
+  playersAliveAtEnd: number;
+  /** damage dealt / taken per team over the battle */
+  damage: { player: number; enemy: number };
+}
+
+/**
+ * The protocol of one battle: `pnpm balance record`. File `.sim/lab/records/<cellKey>-<seed>.json`.
+ *
+ * `battle` has the shape the replay tools take (`pnpm journey --replay`, `checkBattle` of tools/reportCheck.ts): `start` is the
+ * state after the opening phase began, `commands` the player commands in order (the enemy phase is the command `endPhase`).
+ * The record reproduces the bulk run of the same cell and seed: `row` is equal to the `RunRow` of the experiment.
+ */
+export interface BattleRecord {
+  format: 'hollow-crown-lab-record';
+  version: 1;
+  /** hash of the content YAMLs (before overrides) and of the engine code, as the cell cache keys have them */
+  contentHash: string;
+  engineHash: string;
+  /** the cell's cache key (file name prefix); equals `CellResult.key` when the cell comes from an experiment */
+  cellKey: string;
+  cell: CellSpec;
+  seed: number;
+  /** run index in the experiment (`seed - spec.seed`); 0 for a direct record */
+  run: number;
+  /** campaign node id and map id */
+  node: string;
+  mapId: string;
+  difficulty: Difficulty;
+  map: RecordMap;
+  units: RecordUnit[];
+  frames: Frame[];
+  outcome: RunRow['outcome'];
+  defeatReason?: string;
+  stopped?: RunRow['stopped'];
+  turns: number;
+  /** the run row this re-run produced (equal to the bulk row except `ms`) */
+  row: RunRow;
+  summary: RecordSummary;
+  battle: { start: BattleState; commands: Command[] };
 }
