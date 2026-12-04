@@ -7,13 +7,17 @@ export const LEVEL_TEXT = {
 };
 
 export const STRATEGY_TEXT = {
-  limitsTitle: 'Was der simulierte Spieler heute nicht kann',
-  limitsLead: 'Alle Quoten hier sind nur so gut wie die Spieler-KI. Sie spielt wie ein vorsichtiger Mensch mit diesen Einschränkungen (geprüft in src/core/ai/autoplay.ts):',
-  limits: [
-    'Keine Heilstäbe, Zauber und Klassenaktionen: Die KI greift mit Waffen an, nutzt die Ballista und trinkt Heiltränke. Stab, Zauber, Anfeuern, Sammeln, Befehlen, Zielen, Halten, Entschärfen, Stehlen und Tauschen setzt sie nie ein. Heiler können ihre Stärke dadurch nicht ausspielen.',
-    'Kein abgestimmtes Fokussieren: Jede Figur wählt für sich das beste Ziel (Schaden, Todeschance, Gegenschlag, Gelände). Das ergibt oft, aber nicht planvoll, gemeinsamen Beschuss.',
-    'Keine gezielten Nebenziele: Die KI jagt Truhen nur, wenn die Mission es verlangt (oder das Profil „Sammler“ es einstellt), und besucht Dörfer und Gespräche, weil sie ohnehin nützen. Alles andere (etwa schnell oder ohne Niedergestreckte siegen) gelingt nur nebenbei, die Quote ist eine Untergrenze.',
+  limitsTitle: 'Was der simulierte Spieler kann und was nicht',
+  limitsLead: 'Alle Quoten hier sind nur so gut wie die Spieler-KI. Seit 2026-12-04 hat sie schaltbare Fähigkeiten (Reglerliste unter „Eigene Strategie“, Spalte „Durchschnitt“ zeigt die Stellung des Referenzspielers). Aus: die Standard-KI und „Durchschnitt ohne neue Fähigkeiten“, die nur mit Waffen angreifen, die Ballista nutzen, Heiltränke trinken, Truhen und Dörfer besorgen, Fallen legen und Gefallene bergen.',
+  abilities: [
+    'Stäbe heilen (Regler „Stäbe heilen“): eine Figur mit Heilstab heilt Gefährten unter der eingestellten Schwelle, vor dem Angriff. Anfänger und Durchschnitt tun das.',
+    'Zauber, Zielen, Sammeln, Befehlen, Anfeuern (Regler „Feuerzauber“, „Zielen“, „Sammeln, Befehl, Anfeuern“): Elementaristen wirken Feuer, wenn mehr Gegner als Gefährten im Brandbereich stehen; Schützen zielen aus dem Stand; Hauptmann, Taktiker und Spielmann setzen ihre Unterstützung ein. Nur der Durchschnitt und der Optimierer.',
+    'Nachsetzen, Gegenstände, Heiltrank weitergeben: nach einem Angriff auf ein sichereres Feld ziehen, Bomben nur bei sicherem Kill werfen, Heilsalbe gegen Brand und Verlangsamung, einem verletzten Nachbarn per Tausch einen Trank geben.',
+    'Abgestimmtes Fokussieren (Regler „Gemeinsames Ziel“, 0 bis 1): pro Phase wird ein Plan gemacht, wer zuerst zieht und welches Ziel fällt; Durchschnitt 0,5, Optimierer 1.',
+    'Gefahr nach erwartetem Schaden („Gefahr bemessen nach“) statt nach Zahl der Gegner, und Geländewahl beim Ziehen („Geländewahl“, 0 bis 1).',
+    'Nebenziele („Nebenziele verfolgen“): Dörfer, Truhen, Rekrutierung, ohne Niedergestreckte, Zeitgrenze und Schutz-Aufträge werden gezielt angesteuert; ein verlorenes Nebenziel wird aufgegeben. „Töten mit“ ist eingebaut, aber ohne Karte nie geprüft.',
   ],
+  limitsMissing: 'Weiterhin nicht abgebildet: Die KI sieht durch den Nebel (einzige bekannte Ausnahme, ein Mensch sieht weniger). Sie wählt nicht, wer in die Mission zieht und womit er ausgerüstet ist, das macht die Heimat-Heuristik. Stehlen, Entschärfen, Tross-Wechsel und Waffenwechsel im Kampf, Wasser-, Wind- und Erdzauber sowie Verbrauchsgegenstände wie Hastrolle bleiben ungenutzt; „Halten“ ist passiv. In der Kampagnen-Simulation darf der Spieler eine Mission mehrfach versuchen (bis zu 4), das macht sie leichter als für einen Menschen. Die Zahlen aller Regler sind Schätzwerte (balance.yaml, „simulation.player“), noch nicht an echten Spielern geeicht.',
   limitsFoot: 'Anfänger, Vorsichtig und Aggressiv sind keine echten Spielerprofile, sondern Reglerstellungen derselben KI (siehe „Eigene Strategie“). Ein echter Spieler kann mehr als jede dieser Strategien.',
   emptyText: 'Der Lauf enthält diese Mission nicht für alle Spieler. Wähle eine andere Mission oder Armee, oder rechne mehr Spieler.',
   summary: (ref: string, refWin: number, others: Array<{ name: string; win: number }>, diff: string, where: string) => {

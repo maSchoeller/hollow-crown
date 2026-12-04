@@ -40,6 +40,8 @@ export interface CampaignCase {
   kind: 'campaign';
   id: string;
   profile: string;
+  /** explicit battle style values merged over the profile's (pins old behaviour once a profile is redefined) */
+  style?: Record<string, unknown>;
   seed: number;
   maxMissions: number;
 }
@@ -80,6 +82,9 @@ export const NEW_KNOBS_OFF: Record<string, unknown> = {
   dangerModel: 'count',
   terrain: 0,
   sideObjectives: false,
+  // the redefined profiles pin these two: undefined = the difficulty's flags, as in the old code
+  finishDowned: undefined,
+  dangerAware: undefined,
 };
 
 function buildCases(): GoldenCase[] {
@@ -95,7 +100,7 @@ function buildCases(): GoldenCase[] {
   battle('m1_4', 'aggressive', 'hard', 1);
   battle('m1_5', 'standard', 'hard', 2);
   for (const p of ['average', 'novice', 'optimizer']) for (const m of LEGACY_MAPS) battle(m, p, 'normal', 1, NEW_KNOBS_OFF);
-  for (const p of ['standard', 'novice']) out.push({ kind: 'campaign', id: `campaign/act1/${p}/s1`, profile: p, seed: 1, maxMissions: 4 });
+  for (const p of ['standard', 'novice']) out.push({ kind: 'campaign', id: `campaign/act1/${p}/s1`, profile: p, ...(p === 'novice' ? { style: NEW_KNOBS_OFF } : {}), seed: 1, maxMissions: 4 });
   // drop duplicates (a unit-subset case may already be in the main list)
   const seen = new Set<string>();
   return out.filter((c) => (seen.has(c.id) ? false : (seen.add(c.id), true)));
@@ -129,7 +134,7 @@ const sha = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).diges
 /** Plays one case and reduces it to hashes. `trace` proves that explaining a battle does not change it. */
 export function runCase(data: GameData, c: GoldenCase, trace?: Parameters<typeof autoplay>[4]): GoldenEntry {
   if (c.kind === 'campaign') {
-    const sim = simulateCampaign(data, { runs: 1, seed: c.seed, difficulty: 'normal', deathMode: 'standard', profile: c.profile, maxMissions: c.maxMissions });
+    const sim = simulateCampaign(data, { runs: 1, seed: c.seed, difficulty: 'normal', deathMode: 'standard', profile: c.profile, ...(c.style ? { battleStyle: c.style } : {}), maxMissions: c.maxMissions });
     const summary = {
       finished: sim.finished,
       endGold: sim.endGold,

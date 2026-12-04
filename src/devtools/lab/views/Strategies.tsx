@@ -97,7 +97,10 @@ function CustomPanel({ exp, meta, nodes, difficulty, list }: { exp: ExperimentRe
                       <output>{num(value as number, k.step < 1 ? 2 : 0)}</output>
                     </span>
                   )}
-                  <span class="muted small">Standard-KI: {knobDefaultText(k, num)}</span>
+                  <span class="muted small">
+                    Standard-KI: {knobDefaultText(k, num)}
+                    {ref.id !== 'standard' && ` · ${ref.label}: ${knobDefaultText({ ...k, default: ref.battle[k.key] ?? k.default }, num)}`}
+                  </span>
                 </label>
               </div>
             );
@@ -196,10 +199,11 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
         </summary>
         <p>{X.limitsLead}</p>
         <ul>
-          {X.limits.map((l) => (
+          {X.abilities.map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>
+        <p>{X.limitsMissing}</p>
         <p class="muted small">{X.limitsFoot}</p>
       </details>
 

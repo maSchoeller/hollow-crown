@@ -19,6 +19,7 @@ export type ContentMeta = Omit<LabMeta, 'hashes' | 'limits'>;
 const PROFILE_LABELS: Record<string, string> = {
   standard: 'Standard-KI',
   average: 'Durchschnittsspieler',
+  'average-plain': 'Durchschnitt ohne neue Fähigkeiten',
   novice: 'Anfänger',
   optimizer: 'Optimierer',
   cautious: 'Vorsichtig',

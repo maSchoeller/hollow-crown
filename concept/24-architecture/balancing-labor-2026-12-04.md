@@ -116,14 +116,62 @@ Gemessen mit `pnpm sim` (Karten-Sim, Standard-Profil, 40 Läufe, Normalmodus; Ka
 
 Aus den Stufenberichten und dem Fundament:
 
-- **Spielermodell zu einfach:** Die simulierte KI nutzt keine Heilstäbe/Zauber/Klassenaktionen, kein Fokusfeuer und verfolgt keine Nebenziele (Autoplay-Verhalten laut Testlabor M2). Das ist der nächste Schritt (siehe §6).
+- **Spielermodell:** Heilstäbe, Zauber, Klassenaktionen, Fokusfeuer, Gefahr nach Schaden, Gelände und Nebenziele sind als Regler da (§9). Was weiter fehlt, steht in §9.3.
 - Keine **Gegner-Entscheidungsspur** und keine **Trefferchance** in den Protokollzeilen.
 - **Power-Systeme nicht patchbar** per Override: offene Heimsuchungen, Gedenksteine, Chronikseiten, Relikt-Stufen.
 - `enemyAffixes` ist tote Daten (wirkt in der Sim nicht).
-- **Hard erbt Gegner-KI-Flags** (`aiDangerAware`, `aiFinishDowned`) auch für die Spieler-KI.
+- **Hard erbt Gegner-KI-Flags** (`aiDangerAware`, `aiFinishDowned`) auch für die Spieler-KI, sofern ein Profil sie nicht festlegt: `average` und `optimizer` legen sie fest (§9.2); `standard`, `cautious`, `aggressive`, `collector`, `novice` erben weiter.
 - **Kampagnen-Ansicht:** Der Vertrag hat kein Goldfeld in `CellResult`/`CellArmy`; die Ansicht weist per Fußnote darauf hin. Die Kampagnen-Stufe ist der Mittelwert der stärksten Einheiten, nicht je Einheit. Der Modus „alle Missionen gepoolt“ in Strategien hat kein Urteil, nur je Mission.
 - **Paarung bei A/B:** Hat eine Variante eine andere Armee als die Basis, paaren nur die ausdrücklich gesetzten Zellenlabels. Liegt auf einem Pfad ein Basis-Override und ein Stellschrauben-Override, gewinnt die Variante (ihre Zeilen stehen zuletzt).
 - **Nicht im Browser durchgespielt:** der Armee-Bereich mit Patch-Feld und die Regler `levelCurve`/`armySize` (nur die Armee-Transformation ist unit-getestet, kein ArmyPatch-Lauf), Play/Pause, Geschwindigkeit und die Leertaste im Protokoll-Betrachter, Klick auf Verlust-Marken, „Warum verloren?“ nur für Novice. `record`/`why`/`enemy` sind über die Dev-API nicht Ende-zu-Ende geprüft; der Dialog „Neuer Lauf“ wurde nicht aus dem Browser abgeschickt (POST nur mit `curl`).
 - **Bestandsdaten veraltet:** `early`, `revA/B/C`, `b2-smoke`, `mini` und frühe Stufen-Läufe haben einen anderen Inhalts-Hash und wurden nicht neu gerechnet; Übersicht-Läufe mit nur 12 Läufen je Zelle zeigen viele „unsicher“. Für m1_3 gibt es keinen Stufen-Lauf.
 - Keine Bildschirmfotos der Stufen im Ablageordner (nur Inline-Ansicht).
 - Last-Flake: `tests/unit/sim-tools.test.ts` (Worker-Determinismus, allein ~8 s) schlug einmal unter Volllast fehl, allein und beim Wiederholen grün.
+
+## 9. Der simulierte Spieler (KI-Realismus, 2026-12-04)
+
+Entwurf und Regler-Vertrag: Arbeitsnotiz zum Entwurf (Scratchpad der Sitzung); Code in `src/core/ai/autoplay.ts` (Verteiler `autoCommand`) und den Modulen `autoSupport.ts`, `autoTactics.ts`, `autoSide.ts`, gemeinsame Typen in `autoCtx.ts`. Alle Regler stehen aus = die bisherige KI (bitgleich, bewacht vom Golden-Test, `pnpm ai:golden`; der Teil `frozen` läuft in `pnpm test`).
+
+### 9.1 Regler (`SimBattleStyle`, Zahlen in `simulation.player` der `balance.yaml`)
+
+| Regler | Wirkung | Standard |
+|---|---|---|
+| `finishDowned`, `dangerAware` | Umgang mit Niedergestreckten und Zusatzabzug für bedrohte Felder, ohne Wahl gilt die Schwierigkeit | erben |
+| `staves`, `staffHealBelow` | Stab heilt Gefährten unter der Schwelle (%) | aus, 70 |
+| `spells` | Elementaristen wirken Feuer auf Gruppen | aus |
+| `aim` | Schützen zielen aus dem Stand | aus |
+| `support` | Sammeln, Befehl, Anfeuern | aus |
+| `hitAndRun` | Nachsetzen auf ein sichereres Feld | aus |
+| `items` | Bomben bei sicherem Kill, Heilsalbe | aus |
+| `allyHeal` | Heiltrank per Tausch an verletzten Nachbarn | aus |
+| `focusFire` | 0..1, Phasenplan (Reihenfolge, gemeinsames Ziel) | 0 |
+| `dangerModel` | `count` (Zahl der Gegner) oder `damage` (erwarteter Schaden, tödliche Summe für Lord) | count |
+| `terrain` | 0..1, Gelände und enge Stellen beim Ziehen | 0 |
+| `sideObjectives` | steuert Nebenziele je Art an, gibt verlorene auf | aus |
+
+Jede Entscheidung steht im Protokoll mit Grund (Spurarten `staff`, `cast`, `aim`, `rally`, `command`, `cheer`, `pursue`, `give`, `item`, `phase`, `side` und Marken für Fokus, Gelände, Schadensgefahr, Nebenziel).
+
+### 9.2 Profile
+
+`standard`, `cautious`, `aggressive`, `collector`: unverändert (Anker). `average-plain` („Durchschnitt ohne neue Fähigkeiten“): der alte Durchschnittsspieler, Vergleichsbasis. `average` (Referenz): Stäbe, Zauber, Zielen, Unterstützung, Nachsetzen, Gegenstände, Trank weitergeben, Nebenziele an; Fokus 0,5; Gelände 0,5; Gefahr nach Schaden; `finishDowned: fallback`, `dangerAware: false` fest, spielt also auf jeder Schwierigkeit gleich (Hards Zusatzvorsicht entfällt für ihn). `novice`: wie bisher plus Stäbe und Trank weitergeben. `optimizer`: alles an, Fokus 1, Gelände 1, Niedergestreckte bevorzugt. Alle neuen Zahlen sind `[ASSUMPTION] 2026-12-04, kalibrieren`. Die alte Wirkung bleibt über `{profile, style: {alle neuen Regler aus, finishDowned/dangerAware leer}}` reproduzierbar.
+
+### 9.3 Was weiter fehlt
+
+Sicht durch den Nebel (einzige Ausnahme zur Regel „gleiche Information“); Wahl der Einsatztruppe und der Ausrüstung (Heimat-Heuristik); Stehlen, Entschärfen, Tross, Waffenwechsel; Wasser-, Wind-, Erdzauber; `kill_with` ohne Karte ungeprüft; bis zu 4 Versuche je Mission in der Kampagnen-Sim (macht sie leichter als für Menschen). Ob Korridore, Goldkurve und `levelTolerance` neu geeicht werden, ist offen (der stärkere `average` verschiebt Siegquoten nach oben; nichts davon wurde hier geändert).
+
+### 9.4 Messung: was ist welche Fähigkeit wert (Preset `abilities`)
+
+`pnpm balance run abilities --runs 16`: normal, alle Spieler mit derselben Kampagnen-Armee (die des `average`), Seeds 1..16. **16 Läufe sind Rauschen** (ein Lauf = 6 Prozentpunkte); die Tabelle zeigt, dass die Fähigkeiten laufen, kein Urteil über ihren Wert. Für Urteile `--runs 40` oder mehr.
+
+| Mission | Spieler | Sieg % | Niedergestreckte je Lauf | Lord gefallen % |
+|---|---|---|---|---|
+| prologue | average-plain | 100 | 0,00 | 0 |
+| prologue | average | 94 | 0,13 | 6 |
+| m1_1 | average-plain | 88 | 0,25 | 13 |
+| m1_1 | average | 88 | 0,75 | 13 |
+| m1_2 | average-plain | 100 | 1,31 | 0 |
+| m1_2 | average | 88 | 1,06 | 13 |
+| m1_3 | average-plain | 100 | 0,63 | 0 |
+| m1_3 | average | 100 | 0,81 | 0 |
+
+Ablation m1_1 (Durchschnitt = 88 % / 0,75 / 13 %): ohne Unterstützung 75 / 0,75 / 25; ohne Schwerpunktfeuer 75 / 0,56 / 25; ohne Schadensgefahr 81 / 0,75 / 13; ohne Gelände 100 / 0,56 / 0; ohne Nebenziele 88 / 0,69 / 13. Befund: kein Unterschied außerhalb des Rauschens; der neue `average` gewinnt auf diesen Missionen nicht mehr als der alte, fällt aber häufiger (mehr Niedergestreckte auf m1_1, Fokusfeuer riskiert mehr). Vor jeder Wertabstimmung `focusBonus` und die Gefahrgewichte in `simulation.player` eichen.

@@ -1,0 +1,22 @@
+# What each ability of the simulated player is worth (AI realism work, 2026-12-04): "average-plain" (the old average, no new ability), "average"
+# (all abilities of the reference player) and "average" with one ability group switched off at a time. All players fight with the SAME army
+# (the campaign army of the average player), so a difference is the ability and not a different army. Read win rate, downs and lord-down
+# per player in the Strategien view; 16 runs is noise for small differences, use --runs 40 or more for a verdict.
+id: abilities
+title: Fähigkeiten des simulierten Spielers (Ablation, Normal)
+note: Gleiche Armee für alle (Kampagne des Durchschnittsspielers). „ohne X“ = Durchschnittsspieler mit dieser Fähigkeitsgruppe aus.
+seed: 1
+runs: 16
+matrix:
+  nodes: [prologue, m1_1, m1_2, m1_3]
+  difficulties: [normal]
+  players:
+    - average-plain
+    - average
+    - { label: ohne-unterstuetzung, profile: average, style: { staves: false, spells: false, aim: false, support: false, hitAndRun: false, items: false, allyHeal: false } }
+    - { label: ohne-schwerpunktfeuer, profile: average, style: { focusFire: 0 } }
+    - { label: ohne-schadensgefahr, profile: average, style: { dangerModel: count } }
+    - { label: ohne-gelaende, profile: average, style: { terrain: 0 } }
+    - { label: ohne-nebenziele, profile: average, style: { sideObjectives: false } }
+  armies:
+    - { kind: campaign, profile: average }
