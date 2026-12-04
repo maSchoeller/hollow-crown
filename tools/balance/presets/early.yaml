@@ -1,0 +1,13 @@
+# The first five missions on all difficulties, three players; every player brings the army a simulated player of the same profile really has
+# (campaign sim with home heuristic and retries), so this is the closest the lab gets to "what a player of that kind meets".
+id: early
+title: Early game (prologue to 1-4), three difficulties, three players
+note: Army = campaign of the same profile. Compare with the level-sweep preset to see which army level the missions ask for.
+seed: 1
+runs: 20
+matrix:
+  nodes: [prologue, m1_1, m1_2, m1_3, m1_4]
+  difficulties: [easy, normal, hard]
+  players: [standard, novice, cautious]
+  armies:
+    - { kind: campaign, profile: $player }

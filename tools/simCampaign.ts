@@ -90,6 +90,11 @@ export interface CampaignSimOptions {
   node?: string;
   /** `--profile`: the simulated player of `simulation.profiles` (battle and home); without it the run plays exactly as before */
   profile?: string;
+  /**
+   * Balancing lab: node ids whose company the caller wants (via `onMission`). A run ends, unfinished, right after `onMission` has been
+   * called for the last of them; without it nothing changes.
+   */
+  stopAfter?: string[];
 }
 
 /** Per story mission, summed over all runs that reached it. */
@@ -555,6 +560,7 @@ export function simulateCampaign(data: GameData, o: CampaignSimOptions): Campaig
       Object.assign(c.flags, flags);
     }
     let finished = true;
+    const pending = new Set(o.stopAfter);
     let day = 0;
     let played = 0;
     let entered = false;
@@ -595,6 +601,13 @@ export function simulateCampaign(data: GameData, o: CampaignSimOptions): Campaig
       m.hauntsBefore = (m.hauntsBefore ?? 0) + out.haunts.played - hauntsAtStart;
       m.goldBefore = (m.goldBefore ?? 0) + c.gold;
       o.onMission?.(id, c, run);
+      if (o.stopAfter) {
+        pending.delete(id);
+        if (!pending.size) {
+          finished = false;
+          break;
+        }
+      }
       let won: { campaign: CampaignState; result: BattleResult; deployed: Set<string> } | null = null;
       for (let attempt = 0; attempt < MAX_ATTEMPTS && !won; attempt++) {
         // a restart plays the mission again with fresh luck (the battle RNG derives from the campaign seed; the real restart

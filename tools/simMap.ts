@@ -16,12 +16,18 @@ import {
   promote,
   promotionTargets,
   sideObjectiveDone,
+  type AutoStopped,
+  type AutoTrace,
+  type BattleState,
   type CampaignState,
   type DeathMode,
   type Difficulty,
   type GameData,
+  type GameEvent,
   type SimBattleStyle,
 } from '../src/core';
+import { percentile, turnStats } from '../src/lab/balanceStats';
+import type { TurnStats } from '../src/lab/balanceTypes';
 import { applyNodeRewards, entryCampaign, simProfile } from './simCampaign';
 
 export interface MapSimOptions {
@@ -125,10 +131,8 @@ export function campaignChained(d: GameData, seed: number, nodeId: string, diffi
   return c;
 }
 
-export function simulateMapRun(data: GameData, o: MapSimOptions, run: number, seed: number): MapRun {
-  const battle = simProfile(data, o.profile)?.battle;
-  const c = o.chained ? campaignChained(data, seed, o.node, o.difficulty, o.chainDifficulty, o.deathMode, battle) : campaignAt(data, seed, o.node, o.difficulty, o.deathMode);
-  if (!c) return { run, seed, arrived: false };
+/** `--flag`, `--leave`, `--promote` on the company right before the battle (mutates `c`). */
+export function prepareRoster(data: GameData, c: CampaignState, o: Pick<MapSimOptions, 'flags' | 'leave' | 'promote'>): void {
   for (const f of o.flags) {
     const [name, value] = f.split('=');
     c.flags[name!] = value === undefined ? true : /^-?\d+$/.test(value) ? Number(value) : value;
@@ -140,9 +144,22 @@ export function simulateMapRun(data: GameData, o: MapSimOptions, run: number, se
       if (u.level < data.balance.levels.promoteFrom || paths.length === 0) continue;
       promote(data, u, paths[o.promote === 'b' ? paths.length - 1 : 0]!);
     }
+}
+
+/** What `playMapBattle` returns besides the run row: how autoplay stopped, the start state and the end state (for the lab's rows and records). */
+export interface MapBattle {
+  row: MapRun;
+  stopped: AutoStopped;
+  start: BattleState;
+  state: BattleState;
+  events: GameEvent[];
+}
+
+/** The battle of one run: the company `c` goes into `nodeId` (deploy order `deploy`), autoplay plays it with `battle`. Optional `trace` is handed to autoplay. */
+export function playMapBattle(data: GameData, c: CampaignState, nodeId: string, battle: Partial<SimBattleStyle> | undefined, deploy: string[], run: number, seed: number, trace?: AutoTrace): MapBattle {
   const t0 = performance.now();
-  const start = beginBattle(data, c, o.node, c.roster.map((u) => u.id)).state;
-  const { state, events } = autoplay(data, start, undefined, battle);
+  const start = beginBattle(data, c, nodeId, deploy).state;
+  const { state, events, stopped } = autoplay(data, start, undefined, battle, trace);
   const ms = performance.now() - t0;
   const map = data.maps[state.mapId]!;
   const lost: string[] = [];
@@ -152,7 +169,7 @@ export function simulateMapRun(data: GameData, o: MapSimOptions, run: number, se
       if (u && (u.downed || u.gone === 'dead')) lost.push(u.id);
     }
   const victory = state.outcome === 'victory';
-  return {
+  const row: MapRun = {
     run,
     seed,
     arrived: true,
@@ -168,27 +185,18 @@ export function simulateMapRun(data: GameData, o: MapSimOptions, run: number, se
     traps: events.filter((e) => e.t === 'trapTriggered').length,
     ms,
   };
+  return { row, stopped, start, state, events };
 }
 
-/** Nearest-rank percentile of sorted values (p 0.5 is the old median `sorted[floor(n/2)]`). */
-export function percentile(sorted: number[], p: number): number | null {
-  return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))]! : null;
+export function simulateMapRun(data: GameData, o: MapSimOptions, run: number, seed: number): MapRun {
+  const battle = simProfile(data, o.profile)?.battle;
+  const c = o.chained ? campaignChained(data, seed, o.node, o.difficulty, o.chainDifficulty, o.deathMode, battle) : campaignAt(data, seed, o.node, o.difficulty, o.deathMode);
+  if (!c) return { run, seed, arrived: false };
+  prepareRoster(data, c, o);
+  return playMapBattle(data, c, o.node, battle, c.roster.map((u) => u.id), run, seed).row;
 }
 
-export interface TurnStats {
-  p10: number | null;
-  p50: number | null;
-  p90: number | null;
-  /** rounds → number of won runs that took that many */
-  dist: Record<string, number>;
-}
-
-export function turnStats(turns: number[]): TurnStats {
-  const sorted = [...turns].sort((a, b) => a - b);
-  const dist: Record<string, number> = {};
-  for (const t of sorted) dist[t] = (dist[t] ?? 0) + 1;
-  return { p10: percentile(sorted, 0.1), p50: percentile(sorted, 0.5), p90: percentile(sorted, 0.9), dist };
-}
+export { percentile, turnStats, type TurnStats };
 
 export interface MapSummary {
   kind: 'map';

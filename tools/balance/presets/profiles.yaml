@@ -1,0 +1,11 @@
+# All six simulated players on the story missions of act 1 (normal), each with the army of its own campaign.
+id: profiles
+title: All player profiles on act 1 (normal)
+seed: 1
+runs: 20
+matrix:
+  nodes: [prologue, m1_1, m1_2, m1_3, m1_4, m1_5, m1_6, m1_7, m1_8]
+  difficulties: [normal]
+  players: [standard, cautious, aggressive, novice, optimizer, collector]
+  armies:
+    - { kind: campaign, profile: $player }
