@@ -294,6 +294,8 @@ export interface Balance {
       aiFinishDowned: 'never' | 'fallback' | 'prefer';
       enemyAffixes: boolean;
       aiDangerAware?: boolean;
+      /** D5 (2026-12-04): enemies spread their attacks, a target already struck in this phase scores lower (`ai.spreadPenalty`); off = focus fire */
+      aiSpreadTargets?: boolean;
       ambushReinforcements?: boolean;
     }
   >;
@@ -310,6 +312,10 @@ export interface Balance {
     selfHealBelowPercent: number;
     /** score bonus for the grudge target of a lieutenant (story 3.3) */
     grudgeTargetBonus: number;
+    /** D5: score malus per earlier attack on the same target in this enemy phase (only with `aiSpreadTargets`) */
+    spreadPenalty: number;
+    /** D5: no malus when the kill chance of the plan is at least this many percent (a sure kill stays) */
+    spreadSureKillPercent: number;
     /** Wirken of enemy elementalists (story 2.5) */
     castMinTargets: number;
     castWallDetour: number;
