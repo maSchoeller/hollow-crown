@@ -9,7 +9,7 @@ import { checkObjectives, mapOf, runTriggers } from '../battle/objectives';
 import { deathless, fleesAtZero, withdraw } from '../rules/effects';
 import { expectedDamage, forecast, type Forecast } from '../rules/combat';
 import { ballistaForecast, ballistaTargets } from '../rules/ballista';
-import { minStepCost, crewSpots, holdZone, levelAt, levelStep, moveCost, stepCost, destinations, pathTo, reachable, threatTiles, waitsToJoin, walkPath } from '../rules/movement';
+import { COST_SCALE, minStepCost, crewSpots, holdZone, levelAt, levelStep, moveCost, stepCost, destinations, pathTo, reachable, threatTiles, waitsToJoin, walkPath } from '../rules/movement';
 import { castSource, castTargets, fireArea } from '../rules/cast';
 import { computeStats } from '../rules/stats';
 import { recordKill } from '../rules/chronicle';
@@ -34,7 +34,7 @@ interface Plan {
 function distanceField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos[], avoid?: Set<string>): Map<string, number> {
   const out = new Map<string, number>();
   const mt = data.classes[u.classId]!.moveType;
-  // one bucket per half point of cost (index = 2 × cost) instead of a sorted list: the frontier of a 30×40 map is too long to sort for every tile
+  // one bucket per 1/COST_SCALE of cost (index = COST_SCALE × cost) instead of a sorted list: the frontier of a 30×40 map is too long to sort for every tile
   const buckets: Pos[][] = [];
   for (const g of goals) {
     if (!inBounds(s, g)) continue;
@@ -42,7 +42,7 @@ function distanceField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos
     (buckets[0] ??= []).push(g);
   }
   for (let b = 0; b < buckets.length; b++) {
-    const c = b / 2;
+    const c = b / COST_SCALE;
     for (const p of buckets[b] ?? []) {
       const key = posKey(p);
       if (out.get(key) !== c || (avoid && c > 0 && avoid.has(key))) continue;
@@ -55,7 +55,7 @@ function distanceField(data: GameData, s: BattleState, u: BattleUnit, goals: Pos
         const k = posKey(n);
         if ((out.get(k) ?? Infinity) <= total) continue;
         out.set(k, total);
-        (buckets[total * 2] ??= []).push(n);
+        (buckets[total * COST_SCALE] ??= []).push(n);
       }
     }
   }

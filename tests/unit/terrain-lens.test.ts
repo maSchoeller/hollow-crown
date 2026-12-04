@@ -132,7 +132,7 @@ describe('costLabel', () => {
 
 describe('costs from the path search', () => {
   it('the cost of the card is moveCost and equals the step in a reach search; the other move types come from the same table', () => {
-    const s = lane(['forest', 'road', 'plain']);
+    const s = lane(['forest', 'bridge', 'plain']);
     const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
     const reach = reachable(data, s, u);
     expect(unitTileCost(data, s, u, [1, 5])).toBe(moveCost(data, s, u, [1, 5]));
@@ -157,7 +157,7 @@ describe('costs from the path search', () => {
 
 describe('costMarks', () => {
   it('dots from cost 2, the half pill below 1, nothing for plain cost and closed fields', () => {
-    const s = lane(['forest', 'road', 'plain', 'mountain']);
+    const s = lane(['forest', 'bridge', 'plain', 'mountain']);
     const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
     const tiles: Pos[] = [[1, 5], [2, 5], [3, 5], [4, 5]];
     expect(costMarks(data, s, u, tiles)).toEqual([
@@ -176,7 +176,7 @@ describe('costMarks', () => {
 
 describe('restMovement ("noch n")', () => {
   it('is the budget minus the cost of the way, as the walk pays it, halves included', () => {
-    const s = lane(['plain', 'plain', 'road', 'road']);
+    const s = lane(['plain', 'plain', 'bridge', 'road']);
     const u = place(data, s, 'player', 'vanguard', [0, 5], 'iron_sword');
     const reach = reachable(data, s, u);
     const w = walkPath(data, s, u, [[0, 5], [1, 5], [2, 5], [3, 5]]);

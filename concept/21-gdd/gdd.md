@@ -164,13 +164,14 @@ Tippen zum Wählen mit Geistervorschau, Aktionsleiste unten; Bewegung bis zur Ak
 
 - Quadratisches Raster, 4 Richtungen, keine Diagonalen. Reichweiten werden in Feldschritten gezählt (Manhattan).
 - **Höhe (Entscheidung 2026-11-04):** 3 Stufen (Feld; Wehrgang, Dach, Terrasse; Turm, Felsnase). Stufenwechsel nur über Rampe (alle), Treppe (ohne Reiter), Leiter (nur zu Fuß). Die Leiter lehnt an der Wand zwischen zwei Feldern (Entscheidung 2026-11-08): Das Feld davor bleibt gewöhnlicher Boden für alle, nur das Klettern über diese Kante ist auf Fuß beschränkt und kostet 1 Bewegung extra. Fernkampf von oben +1 Reichweite; Nahkampf nur auf gleicher Stufe oder bei 1 Stufe Unterschied an Rampe und Treppe. Flieger wechseln die Stufe frei; die Nahkampfregel gilt für keinen Kampf, an dem ein Flieger beteiligt ist, als Angreifer, Ziel oder beim Konter.
-- **Straßen und Brücken (Produktinhaber 2026-11-21, Thema 7):** kosten für alle Bewegungsarten und beide Seiten ½, eine Figur mit Bewegung 4 kommt auf der Straße 8 Felder weit. Tor, Rampe und Treppe bleiben bei 1. Übrige Bewegung kann halb sein („noch 1½“); ein Feld mit Kosten 1 braucht dann eine ganze Bewegung. Gegner nutzen die Straßen genauso; Karten, die dadurch aus dem Siegkorridor fallen (Sim 2026-11-21: Prolog, 1-2, 2-1, 2-8), werden über Weckrunden und Startpositionen nachgezogen.
+- **Straßen und Brücken (Produktinhaber 2026-11-21, Thema 7; Straße geändert 2026-12-04):** Brücken und Stege kosten für alle Bewegungsarten und beide Seiten ½. Die Straße kostet seit 2026-12-04 **13/16 je Feld** (`content/core/terrain.yaml`, Eintrag `road`; 1 = kein Vorteil): Wer nur auf Straße zieht, kommt bei Bewegung 5 bis 8 genau ein Feld weiter als auf ebenem Boden, bei Bewegung 4 gleich weit, nie mehr als ein Feld; eine Straße, die man nur streift, bringt nichts. Sechzehntel rechnen im Pfadcode exakt. Tor, Rampe und Treppe bleiben bei 1. Übrige Bewegung kann halb sein („noch 1½“); ein Feld mit Kosten 1 braucht dann eine ganze Bewegung. Gegner nutzen die Straßen genauso; Karten, die dadurch aus dem Siegkorridor fallen (Sim 2026-11-21: Prolog, 1-2, 2-1, 2-8), werden über Weckrunden und Startpositionen nachgezogen.
 - Durch Verbündete darf man hindurchziehen, aber nicht auf ihnen stehen bleiben. Gegner blockieren, auch niedergestreckte.
 - Angriffe brauchen keine Sichtlinie. Im Nebel blockieren Mauern und geschlossene Türen die Sicht `[ASSUMPTION]`.
 
 | Gelände | Fuß | Gepanzert | Beritten | Flieger | Monster |
 |---|---|---|---|---|---|
-| Straße, Brücke | ½ | ½ | ½ | ½ | ½ |
+| Brücke | ½ | ½ | ½ | ½ | ½ |
+| Straße | 13/16 | 13/16 | 13/16 | 13/16 | 13/16 |
 | Ebene, Asche, Gras | 1 | 1 | 1 | 1 | 1 |
 | Wald, Sand | 2 | 3 | 3 | 1 | 2 |
 | Seichtes Wasser | 3 | – | 4 | 1 | 2 |

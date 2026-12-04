@@ -283,7 +283,7 @@ handbook:
       keywords: "plain, grass, road, bridge, field, open"
     road_half:
       title: "Roads and bridges"
-      text: "Roads and bridges cost only half a step: on a road every unit moves one tile for {road} movement, on a bridge for {bridge}. A road takes you further than open ground. A leftover half step stays and keeps counting."
+      text: "Roads are a little faster than open ground: a road tile costs {road} movement, a bridge tile {bridge}. Staying on the road for a long way takes you about one tile further. Leftover movement stays and keeps counting."
       where: "The terrain lens shows fast tiles as stripes; the tile card names the cost."
       keywords: "road, bridge, path, cost, half step, fast, movement"
     terrain_lens:

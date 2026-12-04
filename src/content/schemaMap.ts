@@ -5,8 +5,8 @@ import { FACINGS, HAUNT_VARIANTS } from '../core/mapDefs';
 import { area, itemRefSchema, pos, range, rank, team, weaponType } from './schemaBase';
 import { conditionSchema } from './schemaConditions';
 
-// halbe Punkte sind erlaubt (Straße, Brücke: 0.5, Story 16.1), kleinere Schritte nicht
-const nullableCost = z.number().multipleOf(0.5).nullable();
+// Kosten in Sechzehnteln (1/16 ist binär exakt, Summen und Vergleiche bleiben deterministisch): Brücke 0.5 (Story 16.1), Straße 0.8125 (Entscheidung 2026-12-04)
+const nullableCost = z.number().multipleOf(0.0625).nullable();
 export const terrainSchema = z.object({
   id: z.string(),
   def: z.number(),

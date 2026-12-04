@@ -283,7 +283,7 @@ handbook:
       keywords: "Ebene, Gras, Straße, Brücke, Feld, offen"
     road_half:
       title: "Straße und Brücken"
-      text: "Straßen und Brücken kosten nur einen halben Schritt: Auf der Straße zieht jede Figur für {road} Bewegung ein Feld weiter, auf der Brücke für {bridge}. So kommst du auf einem Weg weiter als im Gelände. Ein Rest von einem halben Schritt bleibt stehen und zählt weiter."
+      text: "Straßen sind etwas schneller als offenes Gelände: Ein Straßenfeld kostet {road} Bewegung, ein Brückenfeld {bridge}. Wer lange auf der Straße bleibt, kommt etwa ein Feld weiter. Ein Rest an Bewegung bleibt stehen und zählt weiter."
       where: "Die Gelände-Linse zeigt schnelle Felder als Streifen; die Feldkarte nennt die Kosten."
       keywords: "Straße, Brücke, Weg, Kosten, halber Schritt, schnell, Bewegung"
     terrain_lens:
