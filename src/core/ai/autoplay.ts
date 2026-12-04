@@ -18,7 +18,7 @@ import { enemyView } from './enemyView';
 import { trapTiles } from '../rules/traps';
 import type { SimBattleStyle } from '../balanceDefs';
 import { STANDARD_STYLE, type AutoStyle, type ResolvedStyle, type UnitCtx } from './autoCtx';
-import { pursueStep, supportAtEnd, supportBeforeAttack, supportPlans } from './autoSupport';
+import { planKind, pursueStep, supportAtEnd, supportBeforeAttack, supportPlans } from './autoSupport';
 import { adjustPlans, rosterFor, tileBonus, unitDanger, updatePhase } from './autoTactics';
 import { sideSteering } from './autoSide';
 import { hash32, nextFloat, nextInt, seedRng } from '../rng';
@@ -429,7 +429,8 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
     // a ballista shot counts like an attack and is taken when it scores better (story 11.6)
     // the player decides on downed foes and danger avoidance itself when the profile says so; the difficulty flags are the enemy's
     const over = style.finishDowned !== undefined || style.dangerAware !== undefined ? { finishDowned: style.finishDowned, dangerAware: style.dangerAware } : undefined;
-    const planList = [...attackPlans(data, s, u, dests, undefined, !!explain, over), ...ballistaPlans(data, s, u, dests, !!explain, over), ...supportPlans(ctx())]
+    // the support track's plans (aim, command) come first: on a tie of the score they win (aiming on the spot beats walking to the same result)
+    const planList = [...supportPlans(ctx()), ...attackPlans(data, s, u, dests, undefined, !!explain, over), ...ballistaPlans(data, s, u, dests, !!explain, over)]
       .filter((p) => placed(p.to))
       .filter((p) => (p.action.kind !== 'attack' && p.action.kind !== 'ballista') || !spare.has(posKey(s.units.find((o) => o.uid === (p.action as { target: string }).target)!.pos!)))
       .map((p) => {
@@ -455,10 +456,11 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
         const rejected: AiCandidate[] = plans.filter((p) => p !== chosen).slice(0, 3).map((p) => ({ to: p.to, action: p.action, score: p.score }));
         explain({
           unit: u.uid,
-          kind: 'attack',
+          kind: planKind(plan.action),
           target: (plan.action as { target?: string }).target,
           to: plan.to,
           score: plan.score,
+          ...(plan.note ? { note: plan.note } : {}),
           ...(plan.parts ? { parts: plan.parts } : {}),
           ...(rejected.length ? { rejected } : {}),
           ...(slipped ? { tags: ['mistake'] } : {}),

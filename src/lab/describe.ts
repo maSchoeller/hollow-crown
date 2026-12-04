@@ -124,11 +124,11 @@ export const SENTENCES = {
   decRejectedMistake: 'Bessere Pläne, die die Figur übergangen hat: {list}',
   decMistakeAttack: 'Fehlgriff: der Anfänger wählt einen schlechteren Plan als den besten',
   decMistakeMove: 'Fehlgriff: der Anfänger zieht auf ein beliebiges erreichbares Feld statt auf das beste',
-  // decisions of the support track (placeholders, the support track fills in the notes)
+  // decisions of the support track
   decStaff: 'Grund: heilt {t} mit dem Stab ({note})',
-  decCast: 'Grund: wirkt einen Zauber ({note})',
+  decCast: 'Grund: wirkt Feuer auf eine Gruppe ({note})',
   decAim: 'Grund: zielt auf {t} aus dem Stand ({note})',
-  decRally: 'Grund: sammelt die Gefährten ({note})',
+  decRally: 'Grund: sammelt die Gefährten, ein Kampf steht bevor ({note})',
   decCommand: 'Grund: gibt {t} einen weiteren Zug ({note})',
   decCheer: 'Grund: feuert {t} an ({note})',
   decPursue: 'Grund: setzt nach dem Angriff auf ein sichereres Feld nach ({note})',
@@ -244,6 +244,28 @@ export function sceneLabel(ctx: DescribeContext, id: string): string {
   return t ? `„${t.length > 70 ? `${t.slice(0, 67)}...` : t}“` : id;
 }
 
+/** Notes of the support track (`autoSupport.ts`) in German; `undefined` for any other note. */
+const STATUS_DE: Record<string, string> = { burning: 'brennend', slowed: 'verlangsamt' };
+const SUPPORT_NOTES: Array<[RegExp, (m: RegExpExecArray) => string]> = [
+  [/^hp (\d+)% < (\d+)%, heals (\d+)$/, (m) => `LP ${m[1]} % unter der Schwelle von ${m[2]} %, stellt ${m[3]} LP her`],
+  [/^fire net=(\d+) at (\d+),(\d+)$/, (m) => `auf (${m[2]},${m[3]}): ${m[1]} Gegner mehr als Gefährten im Brandbereich`],
+  [/^better hit$/, () => 'das Ziel wäre auch so erreichbar, Zielen erhöht die Trefferchance'],
+  [/^beyond range$/, () => 'das Ziel liegt jenseits der normalen Reichweite, Zielen reicht weiter'],
+  [/^allies (\d+)$/, (m) => `${m[1]} Gefährten in Reichweite, Schadens- und Trefferbonus bis zum Ende der Gegnerphase`],
+  [/^ally score (\d+)$/, (m) => `sein nächster Angriff hat den Wert ${m[1]}`],
+  [/^score (\d+)(?:, second (.+))?$/, (m) => `bester kommender Angriff hat den Wert ${m[1]}${m[2] ? `, als Zweiter ${m[2]}` : ''}`],
+  [/^danger (\d+) -> (\d+)$/, (m) => `Gefahr ${m[1]} auf ${m[2]}`],
+  [/^bomb kills hp (\d+)$/, (m) => `Brandbombe tötet sicher (Gegner hat ${m[1]} LP)`],
+  [/^cure (\w+)$/, (m) => `heilt den Zustand ${STATUS_DE[m[1]!] ?? m[1]}`],
+];
+function supportNote(note: string): string | undefined {
+  for (const [re, f] of SUPPORT_NOTES) {
+    const m = re.exec(note);
+    if (m) return f(m);
+  }
+  return undefined;
+}
+
 /** Known AI notes (`AiDecision.note`) in German; any other note stays as the AI wrote it. */
 export function germanNote(note: string): string {
   const why: Record<string, string> = { goal: 'dem Ziel', errands: 'den Besorgungen', locks: 'den Schlössern', ward: 'dem Schützling', 'downed ally': 'dem gefallenen Gefährten', treasure: 'dem Schatz', enemies: 'den Feinden' };
@@ -262,7 +284,7 @@ export function germanNote(note: string): string {
     const m = re.exec(note);
     if (m) return f(m);
   }
-  return note;
+  return supportNote(note) ?? note;
 }
 
 /** The name of a unit as the protocol writes it: its own name, generic units with their id (`Bandit h3`). */
@@ -611,6 +633,14 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
       break;
     case 'aim':
       out.push(fill('decAim', { t, note }));
+      if (d.parts) {
+        const parts = Object.entries(d.parts)
+          .filter(([, v]) => Math.abs(v) >= 0.05)
+          .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+          .map(([k, v]) => `${WORDS.part[k] ?? k} ${v >= 0 ? '+' : ''}${Math.round(v * 10) / 10}`)
+          .join(', ');
+        if (parts) out.push(fill('decAttackParts', { score, parts }));
+      }
       break;
     case 'rally':
       out.push(fill('decRally', { note }));
