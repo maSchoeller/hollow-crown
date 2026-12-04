@@ -314,7 +314,12 @@ entries:
   - id: death_modes
     category: death
     icon: fallen
-    see: [downed, bleed_out, saving]
+    see: [downed, bleed_out, saving, last_stand]
+  - id: last_stand
+    category: death
+    icon: fallen
+    anchor: lastStand
+    see: [death_modes, downed]
 
   # ------------------------------------------------------------------ Heimat
   - id: camp_castle

@@ -404,6 +404,11 @@ handbook:
       text: "A unit on the next tile rescues the downed; healers manage it from {far} tiles away with far rescue. Rescued units are out of the fight for the rest of the mission and carry a scar. A rescue earns {rescueExp} EXP."
       where: "“Rescue” appears in the green context band next to a downed unit."
       keywords: "rescue, save, far rescue, healer"
+    last_stand:
+      title: "Last stand"
+      text: "On Easy and Normal the avatar or Lucan survives the first lethal hit of a battle with a single hit point, whether it comes from an attack, a counter, a spell, a trap or the terrain. The fight in which this happens ends for him right there; the next lethal hit is defeat. On Hard, running out of hit points is defeat at once."
+      where: "The unit card shows “Last stand ready” or “Last stand used”; the combat preview says “holds on” when the hit is absorbed."
+      keywords: "last stand, lord, Rhen, Lucan, defeat, Easy, Normal"
     scars:
       title: "Scars"
       text: "A rescued unit keeps a scar with a lasting penalty, such as a lame leg. After {limit} scars the next fall to zero HP is fatal. The healer at home removes a scar for {cost} gold."

@@ -51,6 +51,7 @@ const SAMPLES: { [K in GameEvent['t']]: Extract<GameEvent, { t: K }> } = {
   trapTriggered: { t: 'trapTriggered', trap: 't1', unit: 'h3', damage: 5, at: [3, 3] },
   heal: { t: 'heal', unit: 'rhen', amount: 5, hpAfter: 11, by: 'rhen', cause: 'staff' },
   downed: { t: 'downed', unit: 'rhen' },
+  lastStand: { t: 'lastStand', unit: 'rhen' },
   bleed: { t: 'bleed', unit: 'rhen', turns: 1, max: 3 },
   died: { t: 'died', unit: 'h3' },
   fled: { t: 'fled', unit: 'h3', by: 'rhen' },

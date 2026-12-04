@@ -33,6 +33,7 @@ export const GLOSSARY = {
   armyLevel: 'Armee-Stufe: Durchschnitt der effektiven Stufe der 6 stärksten Figuren vor dem Kampf. Verglichen wird sie mit der erwarteten Stufe der Mission.',
   eplus: 'E+1: die erwartete Stufe der Mission plus 1. „E−1“ ist eine Stufe darunter. So lässt sich eine künstliche Armee unabhängig von der Mission angeben.',
   wilson: 'Unsicherheit: 95-%-Wilson-Intervall der Siegquote. Je weniger Läufe, desto breiter. Schneidet es eine Korridor-Grenze, ist das Urteil unsicher.',
+  lastStand: 'Letztes Aufbäumen: Anteil der Läufe, in denen ein Fürst (Rhen, Lucan) den ersten tödlichen Treffer mit 1 Lebenspunkt überstand (nur Leicht und Normal). Diese Läufe zählen nicht als Lord-Fall; wer die Zahlen mit dem Spielgefühl vergleicht, rechnet beide zusammen.',
   lordDown: 'Lord-Fall: Anteil der gewonnenen Läufe, in denen ein Lord (eine Figur der Niederlage-Bedingung) auf 0 Lebenspunkte fiel und erst später gerettet wurde. Knapp gewonnen.',
   reference: 'Durchschnittsspieler: die Referenz der Ampel. Standard-Kampf-KI, in der Heimat zwischen Anfänger und Standard (Heimsuchungen, Heiltränke, Aufwertungen zum Teil). Anfänger und Optimierer werden daneben gezeigt, färben die Ampel aber nicht.',
   power: 'Stärke: Lebenspunkte plus alle Werte (Stärke, Magie, Geschick, Tempo, Glück, Abwehr, Resistenz) der effektiven Figur: eine einfache, vergleichbare Zahl.',

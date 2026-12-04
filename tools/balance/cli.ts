@@ -98,6 +98,7 @@ function cellRow(c: CellResult): string[] {
     s.arrived ? s.downsAvg.toFixed(2) : '-',
     s.arrived ? (s.deathsAvg ?? 0).toFixed(2) : '-',
     s.arrived ? pct(s.lordDownRate) : '-',
+    s.arrived ? pct(s.lastStandRate ?? 0) : '-',
     s.turns.p50?.toString() ?? '-',
     `${c.army.levelAvg.toFixed(1)}/${c.army.expectedLevel}`,
     side || '-',
@@ -105,7 +106,7 @@ function cellRow(c: CellResult): string[] {
   ];
 }
 
-const HEAD = ['cell', 'arr/n', 'win % [95% CI]', 'downs', 'dead', 'lord%', 't p50', 'lvl/exp', 'side %', 'verdict'];
+const HEAD = ['cell', 'arr/n', 'win % [95% CI]', 'downs', 'dead', 'lord%', 'stand%', 't p50', 'lvl/exp', 'side %', 'verdict'];
 
 function printTable(cells: CellResult[]): void {
   const rows = [HEAD, ...cells.map(cellRow)];
@@ -178,7 +179,7 @@ function diff(args: string[]): void {
   if (!a || !b) throw new Error('usage: pnpm balance diff <idA> <idB>');
   const { rows, onlyA, onlyB } = diffExperiments(loadResult(a), loadResult(b));
   const f = (x: number) => pct(x);
-  const t: string[][] = [['cell', 'win % A→B', 'Δ', 'won/lost', 'downs A→B', 'lord% A→B', 't p50 A→B', 'verdict A→B']];
+  const t: string[][] = [['cell', 'win % A→B', 'Δ', 'won/lost', 'downs A→B', 'lord% A→B', 'stand% A→B', 't p50 A→B', 'verdict A→B']];
   for (const r of rows)
     t.push([
       r.label,
@@ -187,6 +188,7 @@ function diff(args: string[]): void {
       `+${r.gained}/-${r.lost} of ${r.paired}`,
       `${r.downsA.toFixed(2)}→${r.downsB.toFixed(2)}`,
       `${f(r.lordDownA)}→${f(r.lordDownB)}`,
+      `${f(r.lastStandA)}→${f(r.lastStandB)}`,
       `${r.turnsP50A ?? '-'}→${r.turnsP50B ?? '-'}`,
       r.statusA === r.statusB ? r.statusA : `${r.statusA}→${r.statusB}`,
     ]);
