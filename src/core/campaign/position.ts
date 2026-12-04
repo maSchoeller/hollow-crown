@@ -52,8 +52,15 @@ export function atBattleLevel(data: GameData, def: MapUnitDef, s: Pick<BattleSta
   if (s.mapId && data.maps[s.mapId]?.enemyLevelBonus === false) return placed;
   const byAct = data.balance.difficulty[s.settings.difficulty]?.enemyLevelBonus ?? [];
   const bonus = byAct.length ? byAct[Math.min(s.act ?? 1, byAct.length) - 1]! : 0;
-  if (!bonus || def.team !== 'enemy' || def.lieutenant || def.char || s.hauntId) return placed;
-  return { ...placed, level: (placed.level ?? 1) + bonus };
+  const tuned = s.mapId ? (data.maps[s.mapId]?.enemyTuning?.[s.settings.difficulty]?.levelOffset ?? 0) : 0;
+  if (!(bonus + tuned) || def.team !== 'enemy' || def.lieutenant || def.char || s.hauntId) return placed;
+  return { ...placed, level: Math.max(1, (placed.level ?? 1) + bonus + tuned) };
+}
+
+/** The stat percent of an enemy on the battle's map: the difficulty's `enemyStatPercent` plus the map's `enemyTuning.<difficulty>.statPercent`. */
+export function enemyStatPercentOf(data: GameData, s: Pick<BattleState, 'settings'> & { mapId?: string }): number {
+  const d = s.settings.difficulty;
+  return data.balance.difficulty[d].enemyStatPercent + (s.mapId ? (data.maps[s.mapId]?.enemyTuning?.[d]?.statPercent ?? 0) : 0);
 }
 
 /** A map unit at its level: a `levelOffset` stands on the battle's position level (never below 1); any other unit comes back unchanged. */
