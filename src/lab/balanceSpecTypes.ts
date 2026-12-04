@@ -123,6 +123,8 @@ export type ArmySource =
       difficulty?: Difficulty;
       /** `expected` skips the earlier acts (default for acts above 1), `chained` plays them */
       start?: 'chained' | 'expected';
+      /** a custom player's style fields over the profile's battle style; `$player` copies the player's `style` here, so the campaign that builds the army plays it too */
+      style?: Partial<SimBattleStyle>;
       label?: string;
     };
 

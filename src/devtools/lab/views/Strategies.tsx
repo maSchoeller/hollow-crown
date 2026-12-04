@@ -1,7 +1,8 @@
 /** "Strategien": simulated players side by side on the same seeds, the reference highlighted, paired against the reference; custom player panel. */
 import { useMemo, useState } from 'preact/hooks';
 import type { Difficulty, SimBattleStyle } from '../../../core';
-import type { ExperimentListEntry, LabMeta, RunRequest } from '../../../lab/balanceApi';
+import type { ExperimentListEntry, LabMeta, RunRequest, StyleValue } from '../../../lab/balanceApi';
+import { KnobChoice, knobDefaultText } from '../KnobChoice';
 import type { ExperimentInput, ExperimentResult, PlayerSpec } from '../../../lab/balanceTypes';
 import { IntervalBar } from '../charts/IntervalBar';
 import { downs, num, pct, pctRange, plural } from '../format';
@@ -78,14 +79,17 @@ function CustomPanel({ exp, meta, nodes, difficulty, list }: { exp: ExperimentRe
         <div class="knobs knobs-wide">
           {meta.styleKnobs.map((k) => {
             const own = style[k.key];
-            const value = (own ?? baseProfile.battle[k.key] ?? k.default) as number | boolean;
-            const setValue = (v: number | boolean) => setStyle({ ...style, [k.key]: v });
+            const value = (own ?? baseProfile.battle[k.key] ?? k.default ?? undefined) as StyleValue | undefined;
+            // undefined (a choice back to "wie die Schwierigkeit") leaves the field out of the style
+            const setValue = (v: StyleValue | undefined) => setStyle(Object.fromEntries(Object.entries({ ...style, [k.key]: v }).filter(([, y]) => y !== undefined)));
             return (
               <div key={k.key} class={`knobrow${own !== undefined ? ' knobrow-changed' : ''}`}>
                 <label>
                   <strong>{k.label}</strong>
                   <span class="muted small">{k.hint}</span>
-                  {k.type === 'boolean' ? (
+                  {k.type === 'choice' ? (
+                    <KnobChoice knob={k} value={value} onChange={setValue} />
+                  ) : k.type === 'boolean' ? (
                     <input type="checkbox" checked={value === true} onChange={(e) => setValue((e.target as HTMLInputElement).checked)} />
                   ) : (
                     <span class="knobrow-slider">
@@ -93,7 +97,7 @@ function CustomPanel({ exp, meta, nodes, difficulty, list }: { exp: ExperimentRe
                       <output>{num(value as number, k.step < 1 ? 2 : 0)}</output>
                     </span>
                   )}
-                  <span class="muted small">Standard-KI: {k.type === 'boolean' ? (k.default ? 'ja' : 'nein') : num(k.default as number, k.step < 1 ? 2 : 0)}</span>
+                  <span class="muted small">Standard-KI: {knobDefaultText(k, num)}</span>
                 </label>
               </div>
             );

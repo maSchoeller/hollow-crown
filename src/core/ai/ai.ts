@@ -19,7 +19,7 @@ import type { BattleState, BattleUnit } from '../state';
 import { enemyView } from './enemyView';
 import { active, areaTiles, dist, getUnit, inBounds, isAlly, isHostile, neighbors, onMap, posKey, samePos, terrainAt, tileIndex } from '../util';
 
-interface Plan {
+export interface Plan {
   to: Pos;
   action: Action;
   score: number;
@@ -143,9 +143,23 @@ export function bestApproach(data: GameData, s: BattleState, u: BattleUnit, goal
   return samePos(best, u.pos) ? null : best;
 }
 
+/**
+ * Values that replace the difficulty's AI flags for one caller: the simulated player decides for itself how it treats downed foes
+ * and whether it avoids threatened tiles (profile knobs `finishDowned`, `dangerAware`), the difficulty flags belong to the enemy AI.
+ * A missing field keeps the difficulty's value; no override at all is the old behaviour.
+ */
+export interface ScoreOverride {
+  finishDowned?: 'never' | 'fallback' | 'prefer';
+  dangerAware?: boolean;
+}
+
 /** What scoring a plan needs once per unit (`attackPlans`, `ballistaPlans`). */
-function scoreContext(data: GameData, s: BattleState, u: BattleUnit) {
-  const diff = data.balance.difficulty[s.settings.difficulty];
+function scoreContext(data: GameData, s: BattleState, u: BattleUnit, over?: ScoreOverride) {
+  const base = data.balance.difficulty[s.settings.difficulty];
+  const diff =
+    over && (over.finishDowned !== undefined || over.dangerAware !== undefined)
+      ? { ...base, ...(over.finishDowned !== undefined ? { aiFinishDowned: over.finishDowned } : {}), ...(over.dangerAware !== undefined ? { aiDangerAware: over.dangerAware } : {}) }
+      : base;
   const victory = activeVictory(mapOf(data, s), s);
   const objectiveUnit = victory.type === 'defend' || victory.type === 'escort' ? victory.unit : undefined;
   const danger = diff.aiDangerAware ? dangerMap(data, s, u) : undefined;
@@ -208,8 +222,8 @@ function planScore(data: GameData, s: BattleState, u: BattleUnit, ctx: ScoreCont
 
 const byScore = (a: Plan, b: Plan) => b.score - a.score || a.to[1] - b.to[1] || a.to[0] - b.to[0];
 
-export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], onlyTarget?: string, withParts?: boolean): Plan[] {
-  const ctx = scoreContext(data, s, u);
+export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], onlyTarget?: string, withParts?: boolean, over?: ScoreOverride): Plan[] {
+  const ctx = scoreContext(data, s, u, over);
   const plans: Plan[] = [];
   const prey = u.ai?.prefer ? new Set(preyUnits(s, u).map((o) => o.uid)) : undefined;
   for (const pos of origins) {
@@ -236,10 +250,10 @@ export function attackPlans(data: GameData, s: BattleState, u: BattleUnit, origi
  * Balliste (story 11.6): the shots the unit could fire from `origins` (tiles beside a ballista), scored like attacks, best first.
  * The enemy AI passes its `crewSpots` (hold walks to a ballista, the others shoot only from where they stand), the autoplay its walk.
  */
-export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], withParts?: boolean): Plan[] {
+export function ballistaPlans(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[], withParts?: boolean, over?: ScoreOverride): Plan[] {
   const plans: Plan[] = [];
   if (!origins.length || !s.objects.some((o) => o.type === 'ballista')) return plans;
-  const ctx = scoreContext(data, s, u);
+  const ctx = scoreContext(data, s, u, over);
   const done = new Set<string>();
   for (const pos of origins) {
     if (done.has(posKey(pos))) continue;

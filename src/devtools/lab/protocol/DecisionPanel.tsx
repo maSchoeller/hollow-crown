@@ -1,5 +1,5 @@
 /** Why the player AI chose a command: the reason in words, the score parts as a diverging bar chart, the rejected alternatives. */
-import { describeDecision, germanNote, unitLabel } from '../../../lab/describe';
+import { describeDecision, germanNote, isMistake, unitLabel } from '../../../lab/describe';
 import { recordContext } from '../../../lab/recordRead';
 import type { BattleRecord, Frame } from '../../../lab/balanceTypes';
 import { num } from '../format';
@@ -47,7 +47,7 @@ export function DecisionPanel({ rec, frame }: { rec: BattleRecord; frame: Frame 
   if (!d) return <p class="muted">{P.noDecision}</p>;
   const ctx = recordContext(rec);
   const lines = describeDecision(d, ctx);
-  const mistake = d.note === 'mistake';
+  const mistake = isMistake(d);
   return (
     <div class="pdecision">
       {lines.length > 0 && (
@@ -76,7 +76,7 @@ export function DecisionPanel({ rec, frame }: { rec: BattleRecord; frame: Frame 
       )}
       {d.kind === 'attack' && (
         <>
-          <h4>{P.rejected}</h4>
+          <h4>{mistake ? P.rejectedMistake : P.rejected}</h4>
           {d.rejected?.length ? (
             <ol class="prejected">
               {d.rejected.map((r, i) => {

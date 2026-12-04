@@ -6,7 +6,9 @@
  *
  * Every event type, command type and action kind has a case in an exhaustive switch: a new one fails the typecheck here.
  */
-import type { Action, AiDecision, BattleUnit, Command, DefeatDef, GameEvent, ObjectiveDef, Pos, SideObjectiveDef } from '../core';
+import { isMistake, type Action, type AiDecision, BattleUnit, Command, DefeatDef, GameEvent, ObjectiveDef, Pos, SideObjectiveDef } from '../core';
+
+export { isMistake };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The sentence table. `{name}` is replaced by the variable of that name.
@@ -119,6 +121,27 @@ export const SENTENCES = {
   decWait: 'Grund: hält die Stellung ({note})',
   decTrap: 'Grund: legt eine Falle ({note})',
   decEndPhase: 'Grund: niemand ist mehr am Zug',
+  decRejectedMistake: 'Bessere Pläne, die die Figur übergangen hat: {list}',
+  decMistakeAttack: 'Fehlgriff: der Anfänger wählt einen schlechteren Plan als den besten',
+  decMistakeMove: 'Fehlgriff: der Anfänger zieht auf ein beliebiges erreichbares Feld statt auf das beste',
+  // decisions of the support track (placeholders, the support track fills in the notes)
+  decStaff: 'Grund: heilt {t} mit dem Stab ({note})',
+  decCast: 'Grund: wirkt einen Zauber ({note})',
+  decAim: 'Grund: zielt auf {t} aus dem Stand ({note})',
+  decRally: 'Grund: sammelt die Gefährten ({note})',
+  decCommand: 'Grund: gibt {t} einen weiteren Zug ({note})',
+  decCheer: 'Grund: feuert {t} an ({note})',
+  decPursue: 'Grund: setzt nach dem Angriff auf ein sichereres Feld nach ({note})',
+  decGive: 'Grund: gibt {t} einen Heiltrank ({note})',
+  decItem: 'Grund: setzt einen Gegenstand ein ({note})',
+  // decisions and tags of the tactics track (placeholders)
+  decPhase: 'Gemeinsamer Plan der Phase: {note}',
+  tagFocus: 'Gemeinsames Ziel: die Gruppe konzentriert ihren Schaden auf {t}',
+  tagTerrain: 'Gelände: wählt unter gleich nahen Feldern das mit dem besseren Gelände',
+  tagDangerDamage: 'Gefahr: nach erwartetem Schaden bewertet statt nach der Zahl der Gegner',
+  // decisions and tags of the side-objective track (placeholders)
+  decSide: 'Nebenziel: {note}',
+  tagSide: 'Nebenziel „{id}“ bestimmt diesen Zug',
 
   // objectives (the map's goals)
   goalRout: 'Besiege alle Gegner',
@@ -521,6 +544,7 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
   const note = germanNote(raw);
   const score = d.score !== undefined ? Math.round(d.score * 10) / 10 : '?';
   const out: string[] = [];
+  const mistake = isMistake(d);
   switch (d.kind) {
     case 'goal':
       out.push(fill('decGoal', {}));
@@ -552,7 +576,7 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
       }
       if (d.rejected?.length)
         out.push(
-          fill('decRejected', {
+          fill(mistake ? 'decRejectedMistake' : 'decRejected', {
             list: d.rejected
               .map((r) => {
                 const a = r.action;
@@ -562,10 +586,12 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
               .join('; '),
           }),
         );
-      if (note) out.push(raw === 'mistake' ? 'Fehlgriff: der Anfänger wählt einen schlechteren Plan' : note);
+      if (mistake) out.push(fill('decMistakeAttack', {}));
+      else if (note) out.push(note);
       break;
     case 'approach':
       out.push(fill('decApproach', { note }));
+      if (mistake) out.push(fill('decMistakeMove', {}));
       break;
     case 'wait':
       out.push(fill('decWait', { note }));
@@ -576,8 +602,51 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
     case 'endPhase':
       out.push(fill('decEndPhase', {}));
       break;
+    // support track
+    case 'staff':
+      out.push(fill('decStaff', { t, note }));
+      break;
+    case 'cast':
+      out.push(fill('decCast', { note }));
+      break;
+    case 'aim':
+      out.push(fill('decAim', { t, note }));
+      break;
+    case 'rally':
+      out.push(fill('decRally', { note }));
+      break;
+    case 'command':
+      out.push(fill('decCommand', { t, note }));
+      break;
+    case 'cheer':
+      out.push(fill('decCheer', { t, note }));
+      break;
+    case 'pursue':
+      out.push(fill('decPursue', { note }));
+      break;
+    case 'give':
+      out.push(fill('decGive', { t, note }));
+      break;
+    case 'item':
+      out.push(fill('decItem', { note }));
+      break;
+    // tactics track
+    case 'phase':
+      out.push(fill('decPhase', { note }));
+      break;
+    // side-objective track
+    case 'side':
+      out.push(fill('decSide', { note }));
+      break;
     default:
       return exhaustive(d.kind);
+  }
+  // labels that ride on a decision (the tracks add theirs here); `mistake` is written by the kind above
+  for (const tag of d.tags ?? []) {
+    if (tag === 'focus') out.push(fill('tagFocus', { t }));
+    else if (tag === 'terrain') out.push(fill('tagTerrain', {}));
+    else if (tag === 'danger:damage') out.push(fill('tagDangerDamage', {}));
+    else if (tag.startsWith('side:')) out.push(fill('tagSide', { id: tag.slice(5) }));
   }
   return out;
 }

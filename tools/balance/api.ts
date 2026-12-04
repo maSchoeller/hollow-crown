@@ -60,11 +60,14 @@ export function isSameOrigin(origin: string | undefined, host: string | undefine
 /** The numbers of a custom player's style are clamped into the knob ranges. */
 function clampStyle(style: PlayerSpec['style'], meta: LabMeta): PlayerSpec['style'] {
   if (!style) return undefined;
-  const out: Record<string, number | boolean> = {};
+  const out: Record<string, number | boolean | string> = {};
   for (const [k, v] of Object.entries(style)) {
     const knob = meta.styleKnobs.find((x) => x.key === k);
     if (!knob) throw new ApiError(`unknown style field "${k}"`);
-    if (knob.type === 'boolean') {
+    if (knob.type === 'choice') {
+      if (!knob.options?.some((o) => o.value === v)) throw new ApiError(`style ${k} must be one of ${(knob.options ?? []).map((o) => String(o.value)).join(', ')}`);
+      out[k] = v as string | boolean;
+    } else if (knob.type === 'boolean') {
       if (typeof v !== 'boolean') throw new ApiError(`style ${k} must be true or false`);
       out[k] = v;
     } else {

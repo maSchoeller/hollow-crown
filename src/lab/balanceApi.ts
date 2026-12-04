@@ -38,13 +38,20 @@ export interface StyleKnob {
   key: keyof SimBattleStyle;
   label: string;
   hint: string;
-  type: 'number' | 'boolean';
+  type: 'number' | 'boolean' | 'choice';
   min: number;
   max: number;
   step: number;
-  /** the standard AI's value */
-  default: number | boolean;
+  /** `choice` only: the values the field may take (a string or, for a switch with a third state, a boolean) */
+  options?: Array<{ value: string | boolean; label: string }>;
+  /** `choice` only: the label of the unset state (the field is left out and the value comes from the difficulty); without it a choice is always set */
+  inherit?: string;
+  /** the standard AI's value; null = unset (inherits from the difficulty) */
+  default: number | boolean | string | null;
 }
+
+/** A value of a custom player's style field. */
+export type StyleValue = number | boolean | string;
 
 export interface MetaProfile {
   id: string;

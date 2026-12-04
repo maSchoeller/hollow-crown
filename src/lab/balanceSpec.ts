@@ -42,6 +42,32 @@ const patch = z.discriminatedUnion('op', [
   z.object({ op: z.literal('deploy'), strategy: z.enum(['roster', 'strongest', 'weakest']).optional(), units: z.array(z.string()).optional(), max: z.number().int().min(1).optional() }).strict(),
 ]);
 
+const style = z
+  .object({
+    healBelow: z.number(),
+    lowHp: z.number(),
+    dangerWeight: z.number(),
+    dangerShift: z.number(),
+    errandDanger: z.number(),
+    chests: z.boolean(),
+    mistakes: z.number(),
+    finishDowned: z.enum(['never', 'fallback', 'prefer']),
+    dangerAware: z.boolean(),
+    staves: z.boolean(),
+    staffHealBelow: z.number(),
+    spells: z.boolean(),
+    aim: z.boolean(),
+    support: z.boolean(),
+    hitAndRun: z.boolean(),
+    items: z.boolean(),
+    allyHeal: z.boolean(),
+    focusFire: z.number(),
+    dangerModel: z.enum(['count', 'damage']),
+    terrain: z.number(),
+    sideObjectives: z.boolean(),
+  })
+  .partial()
+  .strict();
 const army = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('chain'), chainDifficulty: difficulty.optional(), label: z.string().optional() }).strict(),
   z.object({ kind: z.literal('fresh'), label: z.string().optional() }).strict(),
@@ -55,21 +81,9 @@ const army = z.discriminatedUnion('kind', [
       label: z.string().optional(),
     })
     .strict(),
-  z.object({ kind: z.literal('campaign'), profile: z.string(), difficulty: difficulty.optional(), start: z.enum(['chained', 'expected']).optional(), label: z.string().optional() }).strict(),
+  z.object({ kind: z.literal('campaign'), profile: z.string(), difficulty: difficulty.optional(), start: z.enum(['chained', 'expected']).optional(), style: style.optional(), label: z.string().optional() }).strict(),
 ]);
 
-const style = z
-  .object({
-    healBelow: z.number(),
-    lowHp: z.number(),
-    dangerWeight: z.number(),
-    dangerShift: z.number(),
-    errandDanger: z.number(),
-    chests: z.boolean(),
-    mistakes: z.number(),
-  })
-  .partial()
-  .strict();
 const player = z.object({ label: z.string(), profile: z.string().optional(), style: style.optional() }).strict();
 const override = z.union([z.string(), z.object({ file: z.string(), path: z.string(), op: z.enum(['set', 'add', 'sub', 'mul', 'append', 'remove']), value: z.unknown().optional() }).strict()]);
 const flags = z.array(z.string());
@@ -164,7 +178,8 @@ export function expandMatrix(m: MatrixSpec): CellSpec[] {
       for (const p of m.players.map(asPlayer))
         for (const a of m.armies)
           for (const set of sets) {
-            const resolved: ArmySource = a.kind === 'campaign' && a.profile === '$player' ? { ...a, profile: p.profile ?? 'standard' } : a;
+            // the player's own style fields go with it: the campaign that builds the army plays that player too
+            const resolved: ArmySource = a.kind === 'campaign' && a.profile === '$player' ? { ...a, profile: p.profile ?? 'standard', ...(p.style && !a.style ? { style: p.style } : {}) } : a;
             cells.push({
               node,
               difficulty: diff,

@@ -1,12 +1,23 @@
 /**
  * Golden fixture of the simulated player (hard rule of the AI realism work, 2026-12-04): a fixed list of battles and campaign
- * snapshots whose command log and final state are pinned as hashes in `tests/fixtures/ai-golden/golden.json`. The profiles
- * standard, cautious, aggressive and collector are regression anchors: whatever is added to the simulated player must leave
- * them bit-identical. The fixture was written from the code BEFORE any change and is never regenerated to make a check pass.
- * Runner: `pnpm ai:golden` (tools/aiGolden.ts); the unit subset runs in tests/unit/ai-golden.test.ts.
+ * snapshots whose command log and final state are pinned as hashes. The profiles standard, cautious, aggressive and collector are
+ * regression anchors: whatever is added to the simulated player must leave them bit-identical. Both fixtures were written from the
+ * code BEFORE any change and are never regenerated to make a check pass.
+ * Two sets:
+ * - live (`golden.json`): plays the real act-1 maps and campaign snapshots. A TRANSITION CHECK run by hand (`pnpm ai:golden`) by the
+ *   gates of the AI work only, never by the unit suite: any change to act-1 maps, movement or balance values changes these hashes
+ *   without the AI having changed. After such a content change rewrite it (`--write --force-new-fixture`) only from a commit whose
+ *   AI code is proven unchanged (check that commit against the old fixture first, then write the new one).
+ * - frozen (`frozen.json`): plays frozen map copies (`tests/fixtures/maps/golden_*.yaml`) from scenario files
+ *   (`tests/fixtures/ai-golden/golden_*.yaml`); this is what `pnpm test` runs (`tests/unit/ai-golden.test.ts`).
+ * Runner: `pnpm ai:golden` (tools/aiGolden.ts).
  */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { parse } from 'yaml';
 import { autoplay, beginBattle, findNode, levelUp, nodeLevel, type Difficulty, type GameData } from '../../src/core';
+import { fixtureMapsFromDisk } from '../../src/lab/node';
+import { buildLab } from '../../src/lab/scenario';
 import { campaignAt } from '../../tools/simMap';
 import { simProfile, simulateCampaign } from '../../tools/simCampaign';
 
@@ -21,8 +32,8 @@ export interface BattleCase {
   /** explicit style values merged over the profile's battle part (pins old behaviour once a profile is redefined) */
   style?: Record<string, unknown>;
   seed: number;
-  /** member of the small subset the unit test plays */
-  unit?: boolean;
+  /** a frozen scenario file (tests/fixtures/ai-golden/*.yaml) on a frozen map copy instead of a live node of the campaign */
+  scenario?: string;
 }
 
 export interface CampaignCase {
@@ -71,24 +82,15 @@ export const NEW_KNOBS_OFF: Record<string, unknown> = {
   sideObjectives: false,
 };
 
-const UNIT_IDS = new Set([
-  'prologue/standard/normal/s1',
-  'm1_2/cautious/easy/s1',
-  'm1_4/aggressive/hard/s1',
-  'm1_7/collector/normal/s1',
-  'm1_3/novice+off/normal/s1',
-  'm1_5/standard/hard/s2',
-]);
-
 function buildCases(): GoldenCase[] {
   const out: GoldenCase[] = [];
   const battle = (node: string, profile: string, difficulty: Difficulty, seed: number, style?: Record<string, unknown>) => {
     const id = `${node}/${profile}${style ? '+off' : ''}/${difficulty}/s${seed}`;
-    out.push({ kind: 'battle', id, node, difficulty, profile, ...(style ? { style } : {}), seed, ...(UNIT_IDS.has(id) ? { unit: true } : {}) });
+    out.push({ kind: 'battle', id, node, difficulty, profile, ...(style ? { style } : {}), seed });
   };
   for (const p of ANCHORS) for (const m of MAPS) for (const seed of [1, 2]) battle(m, p, 'normal', seed);
   for (const d of ['easy', 'hard'] as const) for (const m of MAPS) battle(m, 'standard', d, 1);
-  // the unit subset also draws on these two combinations
+  // (kept although the unit suite moved to the frozen set: the fixture lists them)
   battle('m1_2', 'cautious', 'easy', 1);
   battle('m1_4', 'aggressive', 'hard', 1);
   battle('m1_5', 'standard', 'hard', 2);
@@ -100,7 +102,27 @@ function buildCases(): GoldenCase[] {
 }
 
 export const GOLDEN_CASES: GoldenCase[] = buildCases();
-export const UNIT_CASES: BattleCase[] = GOLDEN_CASES.filter((c): c is BattleCase => c.kind === 'battle' && !!c.unit);
+
+/** The frozen set (what the unit suite plays): frozen map copies and scenario files; anchors, difficulty coupling, the legacy novice with its knobs off. */
+export const FROZEN_CASES: BattleCase[] = (
+  [
+    ['golden_m1_1', 'cautious', 'easy', 1],
+    ['golden_m1_1', 'standard', 'hard', 1],
+    ['golden_m1_3', 'novice', 'normal', 1],
+    ['golden_m1_4', 'aggressive', 'hard', 1],
+    ['golden_m1_4', 'standard', 'easy', 1],
+    ['golden_m1_5', 'standard', 'hard', 2],
+    ['golden_m1_1', 'standard', 'normal', 2],
+    ['golden_m1_7', 'collector', 'normal', 1],
+  ] as const
+).map(([node, profile, difficulty, seed]) => {
+  const style = profile === 'novice' ? NEW_KNOBS_OFF : undefined;
+  return { kind: 'battle', id: `${node}/${profile}${style ? '+off' : ''}/${difficulty}/s${seed}`, node, difficulty, profile, ...(style ? { style } : {}), seed, scenario: `tests/fixtures/ai-golden/${node}.yaml` };
+});
+
+export type GoldenSet = 'live' | 'frozen';
+export const FIXTURE_FILES: Record<GoldenSet, string> = { live: 'tests/fixtures/ai-golden/golden.json', frozen: 'tests/fixtures/ai-golden/frozen.json' };
+export const CASES_OF: Record<GoldenSet, GoldenCase[]> = { live: GOLDEN_CASES, frozen: FROZEN_CASES };
 
 const sha = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex');
 
@@ -133,11 +155,17 @@ export function runCase(data: GameData, c: GoldenCase, trace?: Parameters<typeof
     };
     return { outcome: `${sim.missions.length} missions`, turn: 0, commands: summary.missions.reduce((a, m) => a + m.actions, 0), log: sha(summary), state: sha(summary.missions.map((m) => m.armyLevel)) };
   }
-  const node = findNode(data, c.node)!;
-  const camp = campaignAt(data, c.seed, c.node, c.difficulty, 'standard');
-  const level = nodeLevel(data, camp, node);
-  for (const u of camp.roster) while (u.level < level) levelUp(data, u, camp.rng);
-  const start = beginBattle(data, camp, c.node, camp.roster.map((u) => u.id)).state;
+  let start;
+  if (c.scenario) {
+    const raw = { ...(parse(readFileSync(c.scenario, 'utf8')) as object), seed: c.seed, difficulty: c.difficulty };
+    start = buildLab(data, raw, fixtureMapsFromDisk(), c.scenario).state;
+  } else {
+    const node = findNode(data, c.node)!;
+    const camp = campaignAt(data, c.seed, c.node, c.difficulty, 'standard');
+    const level = nodeLevel(data, camp, node);
+    for (const u of camp.roster) while (u.level < level) levelUp(data, u, camp.rng);
+    start = beginBattle(data, camp, c.node, camp.roster.map((u) => u.id)).state;
+  }
   const style = { ...simProfile(data, c.profile)!.battle, ...c.style };
   const { state, log } = autoplay(data, start, 2000, style, trace);
   const reduced = {

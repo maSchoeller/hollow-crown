@@ -212,6 +212,30 @@ simulation:
   #   Heiltrank; upgrades Chance je Lagerbesuch auf Waffen-Aufwertungen; promoteDelay Stufen nach der frühesten Beförderung; sparks
   # referenceProfile: der Maßstab des Balancing-Labors (Ampel der Übersicht) = der „Durchschnittsspieler“
   referenceProfile: average
+  # Spielerprofile, Kampf-Schalter (Realismus-Arbeit 2026-12-04, alle aus = die bisherige KI; Entwurf: ai-realism-design.md):
+  #   finishDowned / dangerAware: Niedergestreckte und Gefahrenabzug nach eigener Wahl statt der Schwierigkeit (weggelassen = Schwierigkeit)
+  #   staves / staffHealBelow: Stab heilt Verbündete unter so viel %; spells: Feuerzauber; aim: Zielen; support: Sammeln, Befehl, Anfeuern
+  #   hitAndRun: Nachsetzen auf ein sichereres Feld; items: Bomben werfen, Heilsalbe; allyHeal: Heiltrank per Tausch weitergeben
+  #   focusFire 0..1: gemeinsames Phasenziel und Reihenfolge; dangerModel count|damage: Gefahr als Anzahl oder nach Schaden;
+  #   terrain 0..1: Geländewahl beim Ziehen; sideObjectives: Nebenziele verfolgen
+  # player: gemeinsame Zahlen dieser Fähigkeiten, nur die Simulation, alles geschätzt.
+  # [ASSUMPTION] 2026-12-04, kalibrieren
+  player:
+    focusBonus: 30
+    focusFinishShare: 0.9
+    commandMinScore: 40
+    rallyMinAllies: 2
+    bombMinKill: 1
+    dangerFoeShare: 0.3
+    dangerFoeCap: 3
+    dangerFoeFloor: 0.1
+    lethalDanger: 4
+    terrainWeight: 1
+    chokeWeight: 1.5
+    sideDanger: 1
+    noDowns: { lowHp: 15, healBelow: 15, dangerShift: -1 }
+    turnLimit: { slack: 2, dangerShift: 2 }
+    killWith: { bonus: 60, hold: 100 }
   profiles:
     standard: {}
     # Durchschnittsspieler (Referenz des Balancing-Labors, Produktinhaber 2026-12-04): Standard-KI im Kampf, in der Heimat zwischen

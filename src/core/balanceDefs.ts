@@ -19,6 +19,71 @@ export interface SimBattleStyle {
   chests: boolean;
   /** share of decisions that take a worse option, drawn from an RNG of its own (0) */
   mistakes: number;
+  /** how the player treats downed foes; left out = the difficulty's `aiFinishDowned` (today's coupling), set = for the player only */
+  finishDowned?: 'never' | 'fallback' | 'prefer';
+  /** extra penalty on threatened tiles when choosing attacks; left out = the difficulty's `aiDangerAware`, set = for the player only */
+  dangerAware?: boolean;
+  /** a unit with a usable staff heals hurt allies (false) */
+  staves: boolean;
+  /** staves heal only allies below this share of max HP, in % (70) */
+  staffHealBelow: number;
+  /** elementalists cast fire (area) instead of attacking when it pays (false) */
+  spells: boolean;
+  /** marksmen use `aim` (false) */
+  aim: boolean;
+  /** rally, command and cheer (false) */
+  support: boolean;
+  /** `pursue` after an attack that opens it, to a tile with less danger (false) */
+  hitAndRun: boolean;
+  /** throws damage items that kill outright and drinks cure items (false) */
+  items: boolean;
+  /** hands a healing potion to an adjacent hurt ally with a `trade` (false) */
+  allyHeal: boolean;
+  /** weight of the shared phase plan (activation order and focus target bonus), 0..1 (0) */
+  focusFire: number;
+  /** tile danger as the number of threatening foes, or the sum of their damage weights ('count') */
+  dangerModel: 'count' | 'damage';
+  /** weight of the terrain and chokepoint tie-break when only moving, 0..1 (0) */
+  terrain: number;
+  /** steers towards the side objectives of the map (false) */
+  sideObjectives: boolean;
+}
+
+/**
+ * Global tuning of the simulated player's new abilities (`simulation.player`); sim-only values, not per profile.
+ * Every number is a guess [ASSUMPTION] 2026-12-04, kalibrieren. See research/ai-realism-design.md §1.
+ */
+export interface SimPlayerTuning {
+  /** plan score bonus for a hit on the phase's focus target at focusFire 1 */
+  focusBonus: number;
+  /** a foe counts as finishable when the units that reach it deal at least this share of its HP */
+  focusFinishShare: number;
+  /** `command`: the best follow-up plan of the refreshed ally must score at least this */
+  commandMinScore: number;
+  /** `rally`: unacted allies within the radius of the tile (the caster excluded) */
+  rallyMinAllies: number;
+  /** a damage item is thrown only when it deals at least this multiple of the target's HP */
+  bombMinKill: number;
+  /** damage model: a foe that deals this share of the unit's HP counts as 1 */
+  dangerFoeShare: number;
+  /** damage model: one foe never counts more than this */
+  dangerFoeCap: number;
+  /** damage model: nor less than this */
+  dangerFoeFloor: number;
+  /** damage model: a tile whose summed worst-case damage kills the unit counts at least this */
+  lethalDanger: number;
+  /** terrain tie-break: score points per terrain point */
+  terrainWeight: number;
+  /** terrain tie-break: points per blocked neighbour tile (0..4) */
+  chokeWeight: number;
+  /** extra threat a unit accepts for a village, chest or talk while that side objective runs */
+  sideDanger: number;
+  /** extra caution while `no_downs` is still intact */
+  noDowns: { lowHp: number; healBelow: number; dangerShift: number };
+  /** rush when the turn is within `slack` of a `turn_limit` */
+  turnLimit: { slack: number; dangerShift: number };
+  /** `kill_with`: bonus for a plan with the right weapon on the boss, hold-back for another weapon */
+  killWith: { bonus: number; hold: number };
 }
 
 /** Home behaviour of a simulated player (`simulation.profiles.*.home`); the defaults are today's home heuristic. */
@@ -214,6 +279,8 @@ export interface Balance {
     hire: { reserve: number };
     /** simulated player profiles (`pnpm sim --profile`): how a kind of player fights and uses the home; sim-only values */
     profiles: Record<string, SimProfile>;
+    /** global tuning of the simulated player's abilities (see `SimPlayerTuning`) */
+    player: SimPlayerTuning;
     /** the profile the balancing lab's traffic light measures (the average player); a key of `profiles` */
     referenceProfile: string;
   };

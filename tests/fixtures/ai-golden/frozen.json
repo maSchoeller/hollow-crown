@@ -1,0 +1,61 @@
+{
+ "version": 1,
+ "cases": {
+  "golden_m1_1/cautious/easy/s1": {
+   "outcome": "victory",
+   "turn": 8,
+   "commands": 37,
+   "log": "be1e39e98932f0479809c30e8c5bb79ac58db124b5404458717266ae30f32a1c",
+   "state": "e780fe47aa65f404d49aff9967bbc5839b50b1ac9780e512ec493c733fbc1858"
+  },
+  "golden_m1_1/standard/hard/s1": {
+   "outcome": "defeat",
+   "turn": 10,
+   "commands": 45,
+   "log": "efecd53b9be61efc174767eadff63ddbd73471149798062dc9e254da6f5e5a89",
+   "state": "3e15528a2a500bb7cb6ee4c5815cea7b8939b7919be287c94632ffebc4e7cbb6"
+  },
+  "golden_m1_3/novice+off/normal/s1": {
+   "outcome": "victory",
+   "turn": 12,
+   "commands": 81,
+   "log": "3f2e9fce09fe929b431175a209bcf0ce14bafc072aa8ea7502ba51aa288970e5",
+   "state": "e6d6ab8bc03fb494e5b77692f849885c197ddc62b1802dff7ff4c033cc4296d2"
+  },
+  "golden_m1_4/aggressive/hard/s1": {
+   "outcome": "victory",
+   "turn": 12,
+   "commands": 91,
+   "log": "7c04a46dc4d9734e3972617da688ecb0ab5af0a3edfcae383f71ac4ff14afb23",
+   "state": "f540f5b735c3eff445bba70c517a1297e4da930dc420eb94624eb1abad3925e8"
+  },
+  "golden_m1_4/standard/easy/s1": {
+   "outcome": "victory",
+   "turn": 5,
+   "commands": 42,
+   "log": "bc56f04e910d05dd03cf2ab18356ff4bfc88c0ca6fb6b3aba225e61ff6211718",
+   "state": "bc7661d45fd0263875701fbfde5cf9fb3cb77e3f2c247e02ab9a8904077a0dad"
+  },
+  "golden_m1_5/standard/hard/s2": {
+   "outcome": "defeat",
+   "turn": 3,
+   "commands": 26,
+   "log": "47b1a035311b9f4487447bb68caf2df5bb3b605f7c4321fe31eea33b80bdb908",
+   "state": "949cd34e057d867896c452f18066fc579e163c250bad9c66568221ffeaf3bd85"
+  },
+  "golden_m1_1/standard/normal/s2": {
+   "outcome": "victory",
+   "turn": 13,
+   "commands": 63,
+   "log": "1cd1b693c8a2fe37613a935f14dcc87aa0cf651a6df2395198c023f2f2df794e",
+   "state": "9a86c2fdb7b2fe9879e18918c879ba03585244e28c7a7144dade54643f80bae5"
+  },
+  "golden_m1_7/collector/normal/s1": {
+   "outcome": "victory",
+   "turn": 10,
+   "commands": 60,
+   "log": "d9bf5aeb7803c20b5e18e9adb5420a50086befc64d3e81fcbe2a0bbcf9b00069",
+   "state": "7db7a4d84fc09bf8b17478316538e747568e86a68aa4d769d9136d83c91d4d08"
+  }
+ }
+}
