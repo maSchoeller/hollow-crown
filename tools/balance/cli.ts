@@ -96,7 +96,7 @@ function cellRow(c: CellResult): string[] {
     `${s.arrived}/${s.n}`,
     s.arrived ? `${pct(s.winRate)} [${pct(s.winCI[0])}-${pct(s.winCI[1])}]` : '-',
     s.arrived ? s.downsAvg.toFixed(2) : '-',
-    s.arrived ? (s.deathsAvg ?? 0).toFixed(2) : '-',
+    s.arrived && s.deathsAvg !== undefined ? s.deathsAvg.toFixed(2) : '-',
     s.arrived ? pct(s.lordDownRate) : '-',
     s.turns.p50?.toString() ?? '-',
     `${c.army.levelAvg.toFixed(1)}/${c.army.expectedLevel}`,

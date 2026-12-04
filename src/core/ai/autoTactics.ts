@@ -190,12 +190,32 @@ export function focusTags(c: UnitCtx, plan: Plan): string[] {
 
 const staysPut = (data: GameData, s: BattleState, o: BattleUnit): boolean => !!o.ai && (o.ai.profile === 'hold' || o.ai.profile === 'guard' || asleep(data, s, o));
 
+/**
+ * Every tile `o` threatens next phase. A foe that stays put threatens only what it reaches from where it stands; a sleeping `trigger`
+ * foe wakes when a hostile stands within its radius and then acts at once, so it also threatens the tiles within its radius that it
+ * could attack from awake (or all its tiles when a player unit already stands in the radius).
+ */
+export function foeTiles(data: GameData, s: BattleState, o: BattleUnit): Set<string> {
+  const view = enemyView(data, s, o.uid);
+  const tiles = threatTiles(data, view, o, !!staysPut(data, s, o));
+  if (o.ai?.profile !== 'trigger' || !asleep(data, s, o) || !o.pos) return tiles;
+  const r = o.ai.radius ?? 3;
+  const woken = s.units.some((p) => p.team === 'player' && active(p) && p.pos && dist(p.pos, o.pos!) <= r);
+  const awake = new Set<string>();
+  for (const k of threatTiles(data, view, o, false)) {
+    const [x, y] = k.split(',').map(Number) as Pos;
+    if (woken || dist([x!, y!], o.pos) <= r) awake.add(k);
+  }
+  for (const k of tiles) awake.add(k);
+  return awake;
+}
+
 /** The foes that matter for `u` and every tile each reaches next phase (the loop of `dangerCounts` in autoplay.ts, kept in step with it). */
 function foeThreats(data: GameData, s: BattleState, near: Pos): Array<{ foe: BattleUnit; tiles: Set<string> }> {
   const out: Array<{ foe: BattleUnit; tiles: Set<string> }> = [];
   for (const o of s.units) {
     if (o.team !== 'enemy' || !active(o) || !o.pos || dist(near, o.pos) > DANGER_REACH) continue;
-    const tiles = threatTiles(data, enemyView(data, s, o.uid), o, !!staysPut(data, s, o));
+    const tiles = foeTiles(data, s, o);
     if (tiles.size) out.push({ foe: o, tiles });
   }
   return out;

@@ -171,6 +171,20 @@ describe('danger by damage', () => {
     expect(Math.max(...dangerOf(other, 'damage').values())).toBeLessThan(lethal);
   });
 
+  it('sleeping trigger foes count where they would wake: a hostile in their radius makes them as dangerous as awake foes', () => {
+    const awake = scenario('ai-tactics-danger', { lucan: 14 });
+    const asleepS = structuredClone(awake);
+    for (const o of awake.units.filter((x) => x.team === 'enemy')) o.ai = { profile: 'aggressive' };
+    for (const o of asleepS.units.filter((x) => x.team === 'enemy')) o.ai = { profile: 'trigger', radius: 99, then: 'aggressive' };
+    const a = dangerOf(awake, 'damage');
+    const b = dangerOf(asleepS, 'damage');
+    expect([...b.entries()].sort()).toEqual([...a.entries()].sort());
+    // out of every radius they stay put: no tile outside their static reach is threatened
+    const far = structuredClone(asleepS);
+    for (const o of far.units.filter((x) => x.team === 'enemy')) o.ai = { profile: 'trigger', radius: 0, then: 'aggressive' };
+    expect(dangerOf(far, 'damage').size).toBeLessThan(b.size);
+  });
+
   it('the lord does not end his move on a tile where the foes could kill him when a safer one exists', () => {
     const s = scenario('ai-tactics-danger', { lucan: 14 });
     const lethal = data.balance.simulation.player.lethalDanger;

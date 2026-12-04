@@ -12,8 +12,9 @@
  *   (`tests/fixtures/ai-golden/golden_*.yaml`); this is what `pnpm test` runs (`tests/unit/ai-golden.test.ts`).
  * Runner: `pnpm ai:golden` (tools/aiGolden.ts).
  * Re-pins: 2026-12-04, merge of main (PR 259) into the AI branch, whose AI code was proven identical at a1ae65ae (138 of 138 cases): road cost
- * 1/2 -> 13/16 (terrain.yaml) and the early-game rebalance changed live and frozen hashes. live: all re-pinned. frozen: the 13 cases with road tiles re-pinned
- * (only golden_m1_5 and golden_m1_7 are unchanged); the normal act-1 enemy level bonus is pinned in runCase for scenario cases, so those cases did not change for it.
+ * 1/2 -> 13/16 (terrain.yaml) and the early-game rebalance changed the live hashes (all re-pinned). The frozen set keeps its a1ae65ae hashes: runCase pins
+ * the road cost (1/2) and the normal act-1 enemy level bonus (+1) for scenario cases, so it does not depend on live content.
+ * The sleeper fix (autoTactics `foeTiles`, damage model only) changed no case of either set.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -172,7 +173,15 @@ export function runCase(data: GameData, c: GoldenCase, trace?: Parameters<typeof
   }
   let start;
   // the frozen set keeps the early-game balance it was pinned on: normal act 1 had +1 enemy level before PR 259 (2026-12-04) made it +0
-  if (c.scenario) data = { ...data, balance: { ...data.balance, difficulty: { ...data.balance.difficulty, normal: { ...data.balance.difficulty.normal!, enemyLevelBonus: [1, 3] } } } };
+  // likewise a road step costs 1/2 (13/16 since PR 259), so the frozen hashes do not depend on live terrain.yaml
+  if (c.scenario) {
+    const road = data.terrain.road!;
+    data = {
+      ...data,
+      balance: { ...data.balance, difficulty: { ...data.balance.difficulty, normal: { ...data.balance.difficulty.normal!, enemyLevelBonus: [1, 3] } } },
+      terrain: { ...data.terrain, road: { ...road, cost: Object.fromEntries(Object.keys(road.cost).map((k) => [k, 0.5])) as typeof road.cost } },
+    };
+  }
   if (c.scenario) {
     const raw = { ...(parse(readFileSync(c.scenario, 'utf8')) as object), seed: c.seed, difficulty: c.difficulty };
     start = buildLab(data, raw, fixtureMapsFromDisk(), c.scenario).state;
