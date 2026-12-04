@@ -77,7 +77,7 @@ describe('balance lab review fixes', () => {
     expect(sceneLabel(ctx, 's1')).toContain('Die Jäger');
     expect(sceneLabel(ctx, 's2')).toBe('s2');
     expect(defeatReasonLabel(ctx, 'avatar')).toBe('Rhen');
-    expect(germanNote('towards errands, maxDanger 1')).toBe('auf dem Weg zu den Besorgungen, höchste Gefahr 1');
+    expect(germanNote('towards errands, maxDanger 1')).toBe('auf dem Weg zu den Besorgungen, Gefahrengrenze 1');
     expect(germanNote('something new')).toBe('something new');
   });
 

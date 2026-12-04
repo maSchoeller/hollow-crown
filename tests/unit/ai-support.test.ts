@@ -224,6 +224,18 @@ describe('integration: support and danger', () => {
   });
 });
 
+describe('integration: support and sleepers', () => {
+  it('a unit that must survive does not walk to a command tile inside the wake radius of a sleeping foe; a free one does', () => {
+    const s = only(scenario('ai-support-rally'), 'avatar');
+    unit(s, 'lab_a').pos = [7, 15];
+    unit(s, 'lab_a').hp = 3;
+    unit(s, 'lab_a').ai = { profile: 'trigger', radius: 9 };
+    const base = ctxOf(s, unit(s, 'avatar'), { support: true });
+    expect(supportPlans({ ...base, vip: true }).filter((p) => p.action.kind === 'command')).toHaveLength(0);
+    expect(supportPlans(base).filter((p) => p.action.kind === 'command').length).toBeGreaterThan(0);
+  });
+});
+
 describe('allyHeal', () => {
   const brenna = (s: BattleState) => unit(s, 'brenna');
   const tobin = (s: BattleState) => unit(s, 'tobin');

@@ -19,7 +19,7 @@ import { trapTiles } from '../rules/traps';
 import type { SimBattleStyle } from '../balanceDefs';
 import { STANDARD_STYLE, type AutoStyle, type ResolvedStyle, type UnitCtx } from './autoCtx';
 import { planKind, pursueStep, supportAtEnd, supportBeforeAttack, supportPlans } from './autoSupport';
-import { adjustPlans, approachTags, focusTags, rosterFor, safestTile, tileBonus, unitDanger, updatePhase } from './autoTactics';
+import { adjustPlans, approachTags, focusTags, planThreat, rosterFor, safestTile, tileBonus, unitDanger, updatePhase } from './autoTactics';
 import { sideChestHunt, sideExplain, sidePlans, sideSteering, type SideLog } from './autoSide';
 import { hash32, nextFloat, nextInt, seedRng } from '../rng';
 import type { AiCandidate, AiExplain, AutoStopped, AutoTrace } from './trace';
@@ -436,8 +436,11 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
     const planList = [...supportPlans(ctx()), ...attackPlans(data, s, u, dests, undefined, !!explain, over), ...ballistaPlans(data, s, u, dests, !!explain, over)]
       .filter((p) => placed(p.to))
       .filter((p) => (p.action.kind !== 'attack' && p.action.kind !== 'ballista') || !spare.has(posKey(s.units.find((o) => o.uid === (p.action as { target: string }).target)!.pos!)))
-      .map((p) => {
-        const threat = (danger.get(posKey(p.to)) ?? 0) * (vip || hpPct < lowHp ? 12 : 4) * style.dangerWeight;
+      // damage model: the foe an attack kills does not count at its tile, and a unit that must survive takes no attack on a lethal tile
+      .map((p) => ({ p, pt: planThreat(ctx(), p) }))
+      .filter(({ pt }) => !pt?.lethal)
+      .map(({ p, pt }) => {
+        const threat = (pt ? pt.danger : danger.get(posKey(p.to)) ?? 0) * (vip || hpPct < lowHp ? 12 : 4) * style.dangerWeight;
         return { ...p, score: p.score - threat, ...(p.parts ? { parts: { ...p.parts, threat: -threat } } : {}) };
       });
     // tactics track: focus bonus and the like on the finished plans
@@ -679,13 +682,26 @@ export function autoplay(
   const explain: AiExplain | undefined = trace?.onStep ? (d) => void (decision = d) : undefined;
   trace?.onStart?.(start);
   let lastEvents: readonly GameEvent[] | undefined;
+  // tactics knobs: a player phase in which nobody moved or acted twice in a row means everybody waits for a danger that never leaves (a
+  // hold foe that bars the way); the units then accept one more point of danger per further idle phase, like a player who loses patience
+  const patience = style && (style.dangerModel === 'damage' || style.focusFire) ? data.balance.simulation.player.stall.rounds : 0;
+  const baseShift = style?.dangerShift ?? STANDARD_STYLE.dangerShift;
+  let idle = 0;
+  let moved = false;
   for (let i = 0; i < maxCommands && !s.outcome; i++) {
     // tactics track: the shared plan of the phase (only with focus fire on)
     if (style?.focusFire) {
       const plan = updatePhase(data, s, style, style.phase, lastEvents);
       if (plan) style.phase = plan;
     }
+    if (patience) style!.dangerShift = baseShift + Math.max(0, idle - patience + 1);
     const cmd = autoCommand(data, s, style, explain);
+    if (patience) {
+      if (cmd.type === 'endPhase') {
+        idle = moved ? 0 : idle + 1;
+        moved = false;
+      } else if (cmd.type !== 'act' || cmd.action.kind !== 'wait' || !samePos(s.units.find((o) => o.uid === cmd.unit)?.pos ?? cmd.to, cmd.to)) moved = true;
+    }
     const turn = s.turn;
     const phase = s.phase;
     const r = applyCommand(data, s, cmd);

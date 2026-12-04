@@ -22,7 +22,7 @@ import { activeSkillIds, skillRadius } from '../rules/skills';
 import { computeStats } from '../rules/stats';
 import type { BattleState, BattleUnit } from '../state';
 import { active, dist, getUnit, isHostile, neighbors, posKey, samePos } from '../util';
-import { attackPlans, classPlans, type ClassShot, type Plan, type ScoreOverride } from './ai';
+import { asleep, attackPlans, classPlans, type ClassShot, type Plan, type ScoreOverride } from './ai';
 import type { ResolvedStyle, UnitCtx } from './autoCtx';
 import type { AiDecisionKind, AiExplain } from './trace';
 
@@ -40,6 +40,14 @@ function dangerLimit(c: UnitCtx): number {
 }
 
 const threat = (c: UnitCtx, p: Pos): number => c.danger.get(posKey(p)) ?? 0;
+
+/**
+ * A sleeping foe is counted as staying put by the danger map, but it wakes when a unit of the player comes within its radius (the
+ * default is `ai.radius ?? 3`) and then strikes in the same phase. A unit that must not fall stays out of those radii.
+ */
+function wakesFoe(c: UnitCtx, p: Pos): boolean {
+  return c.s.units.some((o) => o.team === 'enemy' && active(o) && o.pos && asleep(c.data, c.s, o) && dist(o.pos, p) <= (o.ai?.radius ?? 3));
+}
 const tileLess = (a: Pos, b: Pos): number => a[1] - b[1] || a[0] - b[0];
 const pctOf = (data: GameData, o: BattleUnit): number => (o.hp * 100) / computeStats(data, o).maxHp;
 
@@ -306,6 +314,8 @@ function commandPlans(c: UnitCtx): readonly Plan[] {
     if (!acted.some((o) => dist(o.pos!, to) === 1)) continue;
     // integration: the ally's attack score is large, so the danger discount of the plan list cannot hold back a unit that must not fall
     if (threat(c, to) > limit) continue;
+    // a lord who walks up to command would wake the sleepers around the tile
+    if (c.vip && wakesFoe(c, to)) continue;
     const opt = availableActions(data, s, u, to).find((o) => o.kind === 'command');
     for (const target of opt?.targets ?? []) {
       if (!worth.has(target)) worth.set(target, bestPlan(c, getUnit(s, target)));

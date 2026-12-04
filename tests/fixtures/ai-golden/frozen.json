@@ -56,6 +56,55 @@
    "commands": 60,
    "log": "d9bf5aeb7803c20b5e18e9adb5420a50086befc64d3e81fcbe2a0bbcf9b00069",
    "state": "7db7a4d84fc09bf8b17478316538e747568e86a68aa4d769d9136d83c91d4d08"
+  },
+  "golden_prologue/standard/normal/s1": {
+   "outcome": "victory",
+   "turn": 12,
+   "commands": 52,
+   "log": "aa8c5811b1eae74390c3652e3e1a1a7f98f847acba394e45f4d47c16464b30fe",
+   "state": "f33e86202e763eab4a8555194092978ada0f0517e4f138f05743a952db4fe37c"
+  },
+  "golden_prologue/average-plain/normal/s1": {
+   "outcome": "victory",
+   "turn": 12,
+   "commands": 52,
+   "log": "aa8c5811b1eae74390c3652e3e1a1a7f98f847acba394e45f4d47c16464b30fe",
+   "state": "f33e86202e763eab4a8555194092978ada0f0517e4f138f05743a952db4fe37c"
+  },
+  "golden_prologue/aggressive/hard/s2": {
+   "outcome": "victory",
+   "turn": 11,
+   "commands": 50,
+   "log": "b7b49dce33571bb529e85b56a2a3405a5f94a91ea48ce53cc1f010186a0ca414",
+   "state": "2aab39d52d270cdab1316d0b06c46fdd42bcbbcd7c3db8ce2b859031b66e9396"
+  },
+  "golden_m2_5/standard/normal/s1": {
+   "outcome": "victory",
+   "turn": 12,
+   "commands": 129,
+   "log": "86224145da1314ed8f602f92f96e62a26d9b29c98b74f9b6ccd5f8e57afbb9f6",
+   "state": "7adfa569a35a2c1fee577ad6d4f0fdff534b528e2e5591a114005aeac73fb631"
+  },
+  "golden_m2_5/cautious/hard/s1": {
+   "outcome": "victory",
+   "turn": 16,
+   "commands": 174,
+   "log": "9a36df501f848959a4561bd39e0aacfbdb58682475c64dc6eba5a0351641c233",
+   "state": "1be08ac408d0aa4e99075448f3c7f8411866bd66e3e1bb8bf7e70e185a16f97e"
+  },
+  "golden_m1_2/standard/normal/s1": {
+   "outcome": "defeat",
+   "turn": 5,
+   "commands": 28,
+   "log": "a566f6a33c8f5eec8c3e81319a5306dcbbf215eb6084cfd3ce62b073e09e14d6",
+   "state": "9b7e57ca361e18b70382932436886ddcdb3b5bb9b0fa3878be81806debd9f44c"
+  },
+  "golden_m1_2/cautious/hard/s2": {
+   "outcome": "defeat",
+   "turn": 6,
+   "commands": 39,
+   "log": "9b5b2b95a63d7c3279ef6c1238b0e8668f9263212b7953e1e51e4ab39a6d3603",
+   "state": "1ad1ea90cd547229b88b724777550fe6aa9d92b07d94222beedc065fbefa4f54"
   }
  }
 }

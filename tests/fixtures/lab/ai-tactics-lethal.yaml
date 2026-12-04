@@ -1,0 +1,13 @@
+# Simulated player, tactics track: an attack on a lethal tile (tests/unit/ai-tactics.test.ts).
+# Frozen map copy of 1-1, open grass. The hurt lord stands next to one brigand; a second one is far off.
+question: Greift ein Schützling an, wenn der Schlag den Gegner erledigt, der ihn sonst töten könnte, aber nicht, wenn ein Rest ihn töten kann?
+map: golden_m1_1
+company: [lucan]
+level: 3
+remove: [enemy:*]
+units:
+  lucan: { at: [8, 17], items: [iron_sword] }
+  avatar: { at: [9, 19] }
+add:
+  - { id: lab_a, team: enemy, class: brigand, level: 9, at: [8, 16], items: [{ def: iron_axe }] }
+  - { id: lab_b, team: enemy, class: brigand, level: 9, at: [8, 5], items: [{ def: iron_axe }] }

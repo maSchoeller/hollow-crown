@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
-import { applyCommand, type AiDecision, type BattleState, type Command, type GameData } from '../../src/core';
+import { applyCommand, beginBattle, levelUp, nodeLevel, findNode, type AiDecision, type BattleState, type Command, type GameData } from '../../src/core';
 import { STANDARD_STYLE, type AutoStyle } from '../../src/core/ai/autoCtx';
-import { autoCommand } from '../../src/core/ai/autoplay';
+import { autoCommand, autoplay } from '../../src/core/ai/autoplay';
+import { campaignAt } from '../../tools/simMap';
+import { simProfile } from '../../tools/simCampaign';
 import { planPhase, rosterFor, tileBonus, unitDanger, updatePhase } from '../../src/core/ai/autoTactics';
 import { describeDecision, type DescribeContext } from '../../src/lab/describe';
 import { labState } from '../fixtures/lab';
@@ -191,6 +193,21 @@ describe('danger by damage', () => {
     expect(text).toContain('erwartetem Schaden');
   });
 
+  it('every move of the damage model says how dangerous the tile it ends on really is', () => {
+    const decisions: AiDecision[] = [];
+    const s = scenario('ai-tactics-terrain');
+    for (let i = 0; i < 4; i++) {
+      const cmd = autoCommand(data, s, { dangerModel: 'damage' }, (d) => void decisions.push(d));
+      if (cmd.type === 'endPhase') break;
+    }
+    const moves = decisions.filter((d) => d.kind === 'approach');
+    expect(moves.length).toBeGreaterThan(0);
+    for (const d of moves) {
+      expect(d.tags!.some((t) => /^danger:\d/.test(t))).toBe(true);
+      expect(describeDecision(d, ctx).join(' ')).toContain('Gefahrengrenze');
+    }
+  });
+
   it('count mode is unchanged: the same command with and without the knob spelled out', () => {
     const s = scenario('ai-tactics-danger', { lucan: 14 });
     expect(autoCommand(data, s, { dangerModel: 'count' })).toEqual(autoCommand(data, s));
@@ -238,5 +255,54 @@ describe('terrain tie-break', () => {
     expect(fort).toBeLessThanOrEqual(9);
     expect(bonusOf(s, 0)).toBeUndefined();
     expect(bonusOf(s, 0.5)!(at)).toBeCloseTo(forest / 2);
+  });
+});
+
+describe('attack on a lethal tile', () => {
+  const lord = (s: BattleState) => unit(s, 'lucan');
+  const lordCmd = (s: BattleState, style: AutoStyle) => {
+    unit(s, 'avatar').acted = true; // the lord decides alone
+    for (let i = 0; i < 4; i++) {
+      const cmd = autoCommand(data, s, style);
+      if (cmd.type === 'act' && cmd.unit === lord(s).uid) return cmd;
+      s = applyCommand(data, s, cmd).state;
+    }
+    return undefined;
+  };
+  const attacks = (c: ReturnType<typeof lordCmd>, id: string) => c?.type === 'act' && c.action.kind === 'attack' && c.action.target === id;
+
+  it('the blow that finishes the foe next to him is taken: that foe no longer counts at the attack tile', () => {
+    const s = scenario('ai-tactics-lethal', { lucan: 9, lab_a: 1, lab_b: 60 });
+    const cmd = lordCmd(s, { dangerModel: 'damage' });
+    expect(attacks(cmd, 'lab_a')).toBe(true);
+  });
+
+  it('a lord who is not finishing the only foe that could kill him takes no attack on a lethal tile', () => {
+    const s = scenario('ai-tactics-lethal', { lucan: 4, lab_a: 60, lab_b: 60 });
+    const cmd = lordCmd(s, { dangerModel: 'damage' });
+    expect(attacks(cmd, 'lab_a')).toBe(false);
+  });
+});
+
+describe('phase cache', () => {
+  it('the plan cached for a state depends on the style flags: two styles on one state do not share it', () => {
+    const s = scenario('ai-tactics-focus', { lab_a: 20, lab_b: 40 });
+    const first = (style: AutoStyle) => autoCommand(data, s, { ...style, focusFire: 1 });
+    const a = first({ finishDowned: 'prefer', dangerAware: true });
+    const b = first({ finishDowned: 'never', dangerAware: false });
+    const fresh = autoCommand(data, structuredClone(s), { focusFire: 1, finishDowned: 'never', dangerAware: false });
+    expect(b).toEqual(fresh); // the second call does not get the plan of the first
+    expect(a.type).toBe('act');
+  });
+});
+
+describe('stalled phases', () => {
+  it('the optimizer on prologue (easy, seed 1) no longer waits out the turn limit behind a foe that holds its post', { timeout: 30000 }, () => {
+    const camp = campaignAt(data, 1, 'prologue', 'easy', 'standard');
+    const level = nodeLevel(data, camp, findNode(data, 'prologue')!);
+    for (const u of camp.roster) while (u.level < level) levelUp(data, u, camp.rng);
+    const start = beginBattle(data, camp, 'prologue', camp.roster.map((u) => u.id)).state;
+    const r = autoplay(data, start, 2000, simProfile(data, 'optimizer')!.battle);
+    expect(r.stopped).toBe('outcome');
   });
 });

@@ -157,7 +157,7 @@ Jede Entscheidung steht im Protokoll mit Grund (Spurarten `staff`, `cast`, `aim`
 
 ### 9.3 Was weiter fehlt
 
-Sicht durch den Nebel (einzige Ausnahme zur Regel „gleiche Information“); Wahl der Einsatztruppe und der Ausrüstung (Heimat-Heuristik); Stehlen, Entschärfen, Tross, Waffenwechsel; Wasser-, Wind-, Erdzauber; `kill_with` ohne Karte ungeprüft; bis zu 4 Versuche je Mission in der Kampagnen-Sim (macht sie leichter als für Menschen). Ob Korridore, Goldkurve und `levelTolerance` neu geeicht werden, ist offen (der stärkere `average` verschiebt Siegquoten nach oben; nichts davon wurde hier geändert).
+Sicht durch den Nebel (einzige Ausnahme zur Regel „gleiche Information“); Wahl der Einsatztruppe und der Ausrüstung (Heimat-Heuristik); Stehlen, Entschärfen, Tross (die Waffe für einen Angriff wählt sie selbst aus dem Getragenen); Wasser-, Wind-, Erdzauber; `kill_with` ohne Karte ungeprüft; bis zu 4 Versuche je Mission in der Kampagnen-Sim (macht sie leichter als für Menschen). Ob Korridore, Goldkurve und `levelTolerance` neu geeicht werden, ist offen (der stärkere `average` verschiebt Siegquoten nach oben; nichts davon wurde hier geändert).
 
 ### 9.4 Messung: was ist welche Fähigkeit wert (Preset `abilities`)
 

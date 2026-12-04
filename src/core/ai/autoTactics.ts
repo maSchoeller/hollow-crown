@@ -108,16 +108,17 @@ export function planPhase(data: GameData, s: BattleState, style: Pick<AutoStyle,
   return { order: [...solo, ...grouped], focus, turn: s.turn, groups, solo };
 }
 
-const phaseCache = new WeakMap<BattleState, AutoPhase>();
+/** One plan per state and per setting of the two flags the plan depends on (`finishDowned`, `dangerAware`). */
+const phaseCache = new WeakMap<BattleState, Map<string, AutoPhase>>();
 
-/** The plan in force for this state: the one `autoplay` handed over for the turn, else one made (once per state) here. */
+/** The plan in force for this state: the one `autoplay` handed over for the turn, else one made (once per state and style) here. */
 function phaseOf(data: GameData, s: BattleState, style: ResolvedStyle): AutoPhase {
   if (style.phase && style.phase.turn === s.turn) return style.phase;
-  let p = phaseCache.get(s);
-  if (!p) {
-    p = planPhase(data, s, style);
-    phaseCache.set(s, p);
-  }
+  let perStyle = phaseCache.get(s);
+  if (!perStyle) phaseCache.set(s, (perStyle = new Map()));
+  const key = `${style.finishDowned}|${style.dangerAware}`;
+  let p = perStyle.get(key);
+  if (!p) perStyle.set(key, (p = planPhase(data, s, style)));
   return p;
 }
 
@@ -202,7 +203,7 @@ function foeThreats(data: GameData, s: BattleState, near: Pos): Array<{ foe: Bat
 
 interface DamageDanger {
   /** foe uid, its weight for this unit and the tiles it reaches */
-  foes: Array<{ uid: string; w: number; tiles: Set<string> }>;
+  foes: Array<{ uid: string; w: number; worst: number; tiles: Set<string> }>;
   /** tiles where the foes together could kill the unit */
   lethal: Set<string>;
 }
@@ -234,7 +235,7 @@ function damageDanger(data: GameData, s: BattleState, u: BattleUnit): Map<string
   for (const { foe: o, tiles } of foeThreats(data, s, u.pos!)) {
     const dmg = foeDamage(data, s, o, u);
     const w = dmg.expected > 0 ? Math.min(P.dangerFoeCap, Math.max(P.dangerFoeFloor, dmg.expected / (Math.max(1, u.hp) * P.dangerFoeShare))) : P.dangerFoeFloor;
-    foes.push({ uid: o.uid, w, tiles });
+    foes.push({ uid: o.uid, w, worst: dmg.worst, tiles });
     for (const k of tiles) {
       map.set(k, (map.get(k) ?? 0) + w);
       worst.set(k, (worst.get(k) ?? 0) + dmg.worst);
@@ -258,6 +259,37 @@ function damageDanger(data: GameData, s: BattleState, u: BattleUnit): Map<string
  */
 export function unitDanger(data: GameData, s: BattleState, u: BattleUnit, style: ResolvedStyle, all: Map<string, number>): Map<string, number> {
   return style.dangerModel === 'damage' ? damageDanger(data, s, u) : all;
+}
+
+/**
+ * Hook G, called for each attack plan: the danger of the plan's tile with the attacked foe taken into account. The map of
+ * `unitDanger` counts the foe that is about to be attacked; when the attack kills it (chance >= `lethalKillChance`) it cannot strike
+ * back, so it drops out (otherwise a finishing blow next to a nearly dead foe looks lethal and the lord walks away from it).
+ * Otherwise it counts by its chance to survive. `lethal` = a unit that must survive stands where the remaining foes could kill it.
+ * `undefined` = the count model or no attack: the map value stands.
+ */
+export function planThreat(c: UnitCtx, plan: Plan): { danger: number; lethal: boolean } | undefined {
+  if (c.style.dangerModel !== 'damage' || plan.action.kind !== 'attack') return undefined;
+  const info = infos.get(c.danger);
+  if (!info) return undefined;
+  const { data, s, u } = c;
+  const target = plan.action.target;
+  const key = posKey(plan.to);
+  const mine = info.foes.find((f) => f.uid === target);
+  if (!mine || !mine.tiles.has(key)) return { danger: c.danger.get(key) ?? 0, lethal: c.vip && info.lethal.has(key) }; // the target does not reach the tile: the map is right
+  const P = data.balance.simulation.player;
+  const kill = expectedDamage(forecast(data, s, u.uid, target, plan.action.weapon, plan.to)).killChance;
+  const dead = kill >= P.lethalKillChance;
+  let danger = 0;
+  let worst = 0;
+  for (const f of info.foes) {
+    if (!f.tiles.has(key)) continue;
+    const share = f.uid === target ? (dead ? 0 : 1 - kill) : 1;
+    danger += f.w * share;
+    worst += f.uid === target && dead ? 0 : f.worst;
+  }
+  const lethal = c.vip && worst >= u.hp;
+  return { danger: lethal ? Math.max(danger, P.lethalDanger) : danger, lethal };
 }
 
 /**
@@ -321,12 +353,12 @@ export function approachTags(
   const key = posKey(to);
   if (c.style.dangerModel === 'damage') {
     const info = infos.get(c.danger);
-    const asCount = alt(allDanger, bonus);
-    if (!samePos(asCount, to)) {
-      tags.push('danger:damage');
-      const here = c.danger.get(key) ?? 0;
-      tags.push(`danger:${Math.round(here * 10) / 10}`);
-      if (info?.lethal.has(key)) tags.push('lethal');
+    // the tile's danger and whether it is lethal are always shown: the limit alone does not tell where the unit really stands
+    const differs = !samePos(alt(allDanger, bonus), to);
+    if (differs) tags.push('danger:damage');
+    tags.push(`danger:${Math.round((c.danger.get(key) ?? 0) * 10) / 10}`);
+    if (info?.lethal.has(key)) tags.push('lethal');
+    if (differs) {
       const top = info?.foes.filter((f) => f.tiles.has(key)).sort((a, b) => b.w - a.w || (a.uid < b.uid ? -1 : 1))[0];
       if (top) tags.push(`danger-top:${top.uid}`);
     }

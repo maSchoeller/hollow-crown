@@ -285,7 +285,7 @@ function supportNote(note: string): string | undefined {
 export function germanNote(note: string): string {
   const why: Record<string, string> = { goal: 'dem Ziel', errands: 'den Besorgungen', locks: 'den Schlössern', ward: 'dem Schützling', 'downed ally': 'dem gefallenen Gefährten', treasure: 'dem Schatz', enemies: 'den Feinden' };
   const rules: Array<[RegExp, (m: RegExpExecArray) => string]> = [
-    [/^towards (.+?), maxDanger (\w+)((?:, siege)?)(?:, trap at (\d+),(\d+))?$/, (m) => `auf dem Weg zu ${why[m[1]!] ?? m[1]}, höchste Gefahr ${m[2] === 'inf' ? 'unbegrenzt' : m[2]}${m[3] ? ', Belagerung' : ''}${m[4] ? `, Falle auf (${m[4]},${m[5]})` : ''}`],
+    [/^towards (.+?), maxDanger (\w+)((?:, siege)?)(?:, trap at (\d+),(\d+))?$/, (m) => `auf dem Weg zu ${why[m[1]!] ?? m[1]}, Gefahrengrenze ${m[2] === 'inf' ? 'unbegrenzt' : m[2]}${m[3] ? ', Belagerung' : ''}${m[4] ? `, Falle auf (${m[4]},${m[5]})` : ''}`],
     [/^hp (\d+)% < (\d+)%$/, (m) => `LP ${m[1]} % unter der Schwelle von ${m[2]} %`],
     [/^gate (.+)$/, (m) => `Tor ${m[1]}`],
     [/^opens door (.+)$/, (m) => `öffnet die Tür ${m[1]}`],

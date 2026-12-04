@@ -230,11 +230,14 @@ simulation:
     dangerFoeCap: 3
     dangerFoeFloor: 0.1
     lethalDanger: 4
+    lethalKillChance: 0.5
     terrainWeight: 1
     chokeWeight: 1.5
     sideDanger: 1
     noDowns: { lowHp: 15, healBelow: 15, dangerShift: -1 }
     turnLimit: { slack: 2, dangerShift: 2 }
+    # a player phase in which nobody moved or acted: after this many in a row everyone accepts one more point of danger per further idle phase (tactics knobs only)
+    stall: { rounds: 2 }
     killWith: { bonus: 60, hold: 100, holdChance: 0.3 }
     wardCalm: 5            # Nebenziele: Besorgungen neben einem Schutzbefohlenen nur, wenn alle Gegner weiter weg sind (Felder)
     wardCover: { radius: 4, units: 2 }   # ... und mindestens so viele andere Einheiten im Umkreis bleiben

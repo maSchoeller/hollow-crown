@@ -1,0 +1,5 @@
+# Frozen start of the golden battle on the frozen map copy tests/fixtures/maps/golden_m1_2.yaml (defend; seed and difficulty are set per case in tests/fixtures/aiGolden.ts).
+# Mira is not in the company: the map's village recruits her, so a company that holds her already makes the visit an invalid command.
+map: golden_m1_2
+company: [lucan, brenna, tobin, fenn]
+level: 3

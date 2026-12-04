@@ -119,6 +119,13 @@ export const FROZEN_CASES: BattleCase[] = (
     ['golden_m1_5', 'standard', 'hard', 2],
     ['golden_m1_1', 'standard', 'normal', 2],
     ['golden_m1_7', 'collector', 'normal', 1],
+    ['golden_prologue', 'standard', 'normal', 1],
+    ['golden_prologue', 'average-plain', 'normal', 1],
+    ['golden_prologue', 'aggressive', 'hard', 2],
+    ['golden_m2_5', 'standard', 'normal', 1],
+    ['golden_m2_5', 'cautious', 'hard', 1],
+    ['golden_m1_2', 'standard', 'normal', 1],
+    ['golden_m1_2', 'cautious', 'hard', 2],
   ] as const
 ).map(([node, profile, difficulty, seed]) => {
   const style = profile === 'novice' ? NEW_KNOBS_OFF : undefined;

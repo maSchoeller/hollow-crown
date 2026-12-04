@@ -72,6 +72,8 @@ export interface SimPlayerTuning {
   dangerFoeFloor: number;
   /** damage model: a tile whose summed worst-case damage kills the unit counts at least this */
   lethalDanger: number;
+  /** damage model, attack plans: a foe the attack kills with at least this chance no longer counts at the attack tile */
+  lethalKillChance: number;
   /** terrain tie-break: score points per terrain point */
   terrainWeight: number;
   /** terrain tie-break: points per blocked neighbour tile (0..4) */
@@ -82,6 +84,8 @@ export interface SimPlayerTuning {
   noDowns: { lowHp: number; healBelow: number; dangerShift: number };
   /** rush when the turn is within `slack` of a `turn_limit` */
   turnLimit: { slack: number; dangerShift: number };
+  /** tactics knobs: idle player phases in a row before the units accept more danger (one point per further phase) */
+  stall: { rounds: number };
   /** `kill_with`: bonus for a plan with the right weapon on the boss, hold-back for another weapon */
   killWith: { bonus: number; hold: number; holdChance: number };
   /** errands beside a defended ward need every foe farther than this from the ward (tiles) */
