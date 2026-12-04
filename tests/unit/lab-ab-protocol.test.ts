@@ -41,7 +41,7 @@ describe('lab A/B knobs: override lines', () => {
     const loaded = loadContentWithOverrides(out.lines);
     expect(loaded.data.balance.difficulty.easy.aiDangerAware).toBe(true);
     expect(loaded.data.balance.experience.killBase).toBe(40);
-    expect(loaded.data.balance.levelCurve[0]).toBe(90);
+    expect(loaded.data.balance.levelCurve[0]).toBe(Math.round(loadContentWithOverrides([]).data.balance.levelCurve[0]! * 0.9)); // 90 % of the first step (70 XP since D4)
   });
 
   it('edits enemy units of a mission: level steps and difficulty tags, both applied by the engine', () => {

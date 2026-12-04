@@ -1,0 +1,17 @@
+# Zusammenspiel D1 (letztes Aufbäumen) und D5 (Angriffe verteilen): drei Räuber, Rhen mit wenig TP, Lucan gesund daneben.
+#   pnpm lab gegner-fuerst --enemy
+question: Ignorieren die Gegner Rhen nicht ewig, und fallen sie nicht alle über ihn her?
+map: m1_1_steckbriefe
+seed: 5
+turn: 2
+difficulty: normal
+company: [lucan]
+remove: [enemy:*]
+units:
+  avatar: { at: [8, 17], hp: 5 }
+  lucan: { at: [10, 18] }
+add:
+  - { id: lab_r1, team: enemy, class: brigand, level: 5, at: [8, 16], items: [{ def: iron_axe }] }
+  - { id: lab_r2, team: enemy, class: brigand, level: 5, at: [7, 17], items: [{ def: iron_axe }] }
+  - { id: lab_r3, team: enemy, class: brigand, level: 5, at: [9, 17], items: [{ def: iron_axe }] }
+  - { id: lab_mate, team: player, class: vanguard, level: 5, at: [10, 16], items: [{ def: iron_lance }] }
