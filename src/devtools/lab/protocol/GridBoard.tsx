@@ -1,5 +1,6 @@
 /** The 2D grid of the protocol viewer: terrain, objects, goal tiles, unit tokens (shape per team), last move and attack lines. SVG, no 3D. */
 import type { BattleRecord, Frame } from '../../../lab/balanceTypes';
+import { OBJECT_STATES } from '../text';
 import { frameArrows, goalTiles, unitByUid, unitState } from './model';
 import { OBJECT_GLYPH, TEAM_LOOK, terrainLook } from './terrainStyle';
 
@@ -93,7 +94,7 @@ export function GridBoard({ rec, frame, tiles, objects, hover, onHover }: BoardP
             <text x={M + o.at[0] * CS + CS - 8} y={M + o.at[1] * CS + 11.5} class="pobj" text-anchor="middle">
               {g?.glyph ?? '?'}
             </text>
-            <title>{`${g?.word ?? o.type} (${o.at[0]},${o.at[1]}): ${st}`}</title>
+            <title>{`${g?.word ?? o.type} (${o.at[0]},${o.at[1]}): ${OBJECT_STATES[st] ?? st}`}</title>
           </g>
         );
       })}

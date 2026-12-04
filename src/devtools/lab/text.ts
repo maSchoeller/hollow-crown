@@ -41,14 +41,23 @@ export const GLOSSARY = {
 } as const;
 
 /** The status words, in one place; colours and icons are in status.ts. */
-export const STATUS_WORDS = { ok: 'im Ziel', tooHard: 'zu schwer', tooEasy: 'zu leicht', unsure: 'unsicher', noData: 'keine Daten' } as const;
+export const STATUS_WORDS = { ok: 'im Ziel', tooHard: 'zu schwer', tooEasy: 'zu leicht', unsure: 'unsicher', fewArrived: 'zu wenige angekommen', noData: 'keine Daten' } as const;
 
 export const STATUS_HELP = {
   ok: 'Siegquote und Niedergestreckte liegen im Korridor.',
   tooHard: 'Die Siegquote liegt unter dem Korridor oder es fallen zu viele Figuren.',
   tooEasy: 'Die Siegquote liegt über dem Korridor oder es fällt kaum jemand.',
   unsure: 'Im Korridor, aber das Unsicherheitsintervall der Siegquote schneidet eine Grenze: mehr Läufe nötig.',
+  fewArrived: 'Zu wenige Läufe haben die Mission erreicht (die Armee scheiterte vorher). Die Quote zählt nur die Überlebenden und sagt wenig über die Mission: keine Ampel.',
   noData: 'Kein Lauf hat die Mission erreicht.',
+} as const;
+
+/** The criterion that decided a too hard / too easy verdict, in short words (appended to the status word). */
+export const REASON_WORDS = {
+  'win:low': 'niedrige Siegquote',
+  'downs:high': 'viele Niedergestreckte',
+  'win:high': 'hohe Siegquote',
+  'downs:low': 'kaum Niedergestreckte',
 } as const;
 
 /** Finding flags of a cell verdict in words. */
@@ -69,8 +78,36 @@ export const FLAG_TEXT: Record<string, string> = {
 
 export const OUTCOME_WORDS = { victory: 'Sieg', defeat: 'Niederlage', timeout: 'Zeitgrenze', notArrived: 'nicht angekommen' } as const;
 
-export const DEFEAT_REASON: Record<string, string> = {
-  timeout: 'Zeitgrenze erreicht',
-  lord_down: 'Lord gefallen',
-  all_down: 'Alle Figuren gefallen',
+/** The engine's `defeatReason`: a unit id (a must-survive unit fell), `turns` / `timeout` or `company`. Shared by the cell drawer and the why view. */
+const KNOWN_UNIT_NAMES: Record<string, string> = { avatar: 'Rhen' };
+export function defeatReasonText(reason: string, unitName?: (id: string) => string | undefined): string {
+  if (reason === 'turns' || reason === 'timeout') return 'Rundengrenze erreicht';
+  if (reason === 'company') return 'ganze Truppe gefallen';
+  if (reason === 'defeat') return 'Niederlage';
+  const id = reason.replace(/^unit_dies:/, '');
+  return `${unitName?.(id) ?? KNOWN_UNIT_NAMES[id] ?? id} gefallen (muss überleben)`;
+}
+
+export const SIDE_NAMES: Record<string, string> = {
+  s_villages: 'Dörfer besucht',
+  villages: 'Dörfer besucht',
+  s_fast: 'schnell fertig',
+  fast: 'schnell fertig',
+  s_clean: 'ohne Niedergestreckte',
+  s_nodowns: 'ohne Niedergestreckte',
+  s_chests: 'Truhen geöffnet',
 };
+
+/** German word for a side-objective id (falls back to the id without the `s_` prefix). */
+export const sideName = (id: string): string => SIDE_NAMES[id] ?? id.replace(/^s_/, '');
+
+/** German name of an army label (`armyLabel` in src/lab/balanceSpec.ts): `campaign`, `campaign:<profile>`, `chain`, `fresh`; `E+1` / `L5` stay. */
+export function armyName(id: string): string {
+  if (id === 'campaign') return 'Kampagnen-Armee';
+  if (id.startsWith('campaign:')) return `Kampagnen-Armee (${id.slice(9)})`;
+  if (id.startsWith('chain')) return `Kettenarmee${id.slice(5)}`;
+  if (id === 'fresh') return 'frische Truppe';
+  return id;
+}
+
+export const OBJECT_STATES: Record<string, string> = { closed: 'geschlossen', open: 'offen', opened: 'geöffnet', visited: 'besucht', unvisited: 'nicht besucht', intact: 'unversehrt', burning: 'brennt', destroyed: 'zerstört' };

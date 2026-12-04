@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { API_BASE, isFinished, type ContentView, type EnemyResponse, type ExperimentListEntry, type JobInfo, type LabMeta, type RunRequest, type WhyResponse } from '../../lab/balanceApi';
 import type { BattleRecord, ExperimentResult } from '../../lab/balanceTypes';
+import { normalizeExperiment } from './normalize';
 
 async function call<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
   let res: Response;
@@ -90,7 +91,7 @@ const experimentResources = new Map<string, Resource<ExperimentResult>>();
 /** One resource per experiment id (kept, so switching back is instant); `refreshExperiments` reloads them. */
 export function experimentResource(id: string): Resource<ExperimentResult> {
   let r = experimentResources.get(id);
-  if (!r) experimentResources.set(id, (r = new Resource(() => api.experiment(id))));
+  if (!r) experimentResources.set(id, (r = new Resource(() => api.experiment(id).then(normalizeExperiment))));
   return r;
 }
 

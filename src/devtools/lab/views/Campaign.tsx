@@ -8,7 +8,7 @@ import { corridorWin, downs, num, pct } from '../format';
 import { playerLabel, referencePlayer, axesOf } from '../pivot';
 import { RunStarter } from '../RunStarter';
 import { navigate, withQuery, type Route } from '../router';
-import { GLOSSARY, T } from '../text';
+import { armyName, GLOSSARY, T } from '../text';
 import { Term } from '../Tip';
 import { CAMPAIGN_TEXT as X } from './chartViewsText';
 import { campaignArmies, campaignNodes, campaignPlayers, outsideSentences, type CampaignPlayer } from './campaignData';
@@ -85,11 +85,12 @@ export function Campaign({ route, exp, meta }: { route: Route; exp: ExperimentRe
 
   const win = build(
     (s) => ({ y: s.cell.stats.winRate, lo: s.cell.stats.winCI[0], hi: s.cell.stats.winCI[1], text: `${pct(s.cell.stats.winRate)} (${pct(s.cell.stats.winCI[0])}–${pct(s.cell.stats.winCI[1])})` }),
-    (s) => [`${s.cell.stats.arrived} Läufe`],
+    (s) => [`${s.cell.stats.arrived} von ${s.cell.stats.n} Läufen angekommen`, s.phrase],
   );
   const dn = build((s) => ({ y: s.cell.stats.downsAvg, text: downs(s.cell.stats.downsAvg) }), () => []);
   const lord = build((s) => ({ y: s.cell.stats.lordDownSurvivedRate, text: `${pct(s.cell.stats.lordDownSurvivedRate)} der gewonnenen Läufe` }), () => []);
-  const corridor = meta.corridors[difficulty];
+  // the corridor the verdicts were judged against (stored in the cells), not today's content
+  const corridor = all[0]?.steps[0]?.cell.verdict.corridor ?? meta.corridors[difficulty];
   const downMax = Math.max(1, Math.ceil(Math.max(...dn.flatMap((s) => s.points.map((p) => p.y)), corridor.downsMax ?? 0) + 0.5));
 
   const notes = shown.map((p) => ({ p, ...outsideSentences(p, meta.levelTolerance) }));
@@ -114,7 +115,7 @@ export function Campaign({ route, exp, meta }: { route: Route; exp: ExperimentRe
             <select value={army} onChange={(e) => set({ army: (e.target as HTMLSelectElement).value })}>
               {armies.map((a) => (
                 <option key={a} value={a}>
-                  {a}
+                  {armyName(a)}
                 </option>
               ))}
             </select>
@@ -178,6 +179,7 @@ export function Campaign({ route, exp, meta }: { route: Route; exp: ExperimentRe
 
       <section class="curve-block">
         <h3>Je Mission, untereinander ausgerichtet</h3>
+        <p class="muted small">{X.survivorNote}</p>
         <div class="multiples">
           <div>
             <h4>

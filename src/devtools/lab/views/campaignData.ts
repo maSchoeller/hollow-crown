@@ -17,6 +17,8 @@ export interface CampaignStep {
   /** outside ± levelTolerance */
   levelOff: boolean;
   status: StatusKey;
+  /** status word with doubt and reason */
+  phrase: string;
 }
 
 export interface CampaignPlayer {
@@ -45,23 +47,34 @@ export function campaignPlayers(exp: ExperimentResult, meta: LabMeta, difficulty
       const cell = exp.cells.find((c) => c.axes.node === node.id && c.axes.difficulty === difficulty && c.axes.player === player && c.axes.army === army && (c.axes.overrides ?? '') === overrides);
       if (!cell || !cell.stats.arrived) continue;
       const gap = cell.army.levelAvg - cell.army.expectedLevel;
-      steps.push({ node, cell, level: cell.army.levelAvg, expected: cell.army.expectedLevel, gap, levelOff: Math.abs(gap) > meta.levelTolerance, status: cellStatus(cell).key });
+      steps.push({ node, cell, level: cell.army.levelAvg, expected: cell.army.expectedLevel, gap, levelOff: Math.abs(gap) > meta.levelTolerance, status: cellStatus(cell).key, phrase: cellStatus(cell).phrase });
     }
     if (steps.length) out.push({ player, steps });
   }
   return out;
 }
 
+/** Flags whose meaning the status phrase already carries, or that belong to the level line instead. */
+const SKIP_FLAGS = new Set(['win:low', 'win:high', 'downs:low', 'downs:high', 'win:uncertain', 'arrival:low']);
+
 /** The words about one player: missions where the army is off the expected level, and missions outside the win/downs corridor. */
 export function outsideSentences(p: CampaignPlayer, tolerance: number): { level: string[]; verdict: string[] } {
   const level = p.steps
     .filter((s) => s.levelOff)
-    .map((s) => `${s.node.name}: Armee ${num(s.level)} statt ${s.expected} (${s.gap > 0 ? '+' : '−'}${num(Math.abs(s.gap))}, ${s.gap > 0 ? 'zu stark' : 'zu schwach'}; erlaubt ±${num(tolerance)})`);
-  const verdict = p.steps
-    .filter((s) => s.status === 'tooHard' || s.status === 'tooEasy')
     .map((s) => {
-      const why = s.cell.verdict.flags.filter((f) => !f.startsWith('level:') && f !== 'win:uncertain' && FLAG_TEXT[f]).map((f) => FLAG_TEXT[f]!.charAt(0).toLowerCase() + FLAG_TEXT[f]!.slice(1));
-      return `${s.node.name}: ${s.status === 'tooHard' ? 'zu schwer' : 'zu leicht'}, Siegquote ${pct(s.cell.stats.winRate)}${why.length ? ` – ${why.join('; ')}` : ''}`;
+      // a deviation within 0.05 of the tolerance would read "+1,0 ... erlaubt ±1,0": show two decimals then
+      const near = Math.round(Math.abs(s.gap) * 10) / 10 <= tolerance;
+      const d = near ? 2 : 1;
+      return `${s.node.name}: Armee ${num(s.level, d)} statt ${s.expected} (${s.gap > 0 ? '+' : '−'}${num(Math.abs(s.gap), d)}, ${s.gap > 0 ? 'zu stark' : 'zu schwach'}; erlaubt ±${num(tolerance)})`;
+    });
+  const verdict = p.steps
+    .filter((s) => s.status === 'tooHard' || s.status === 'tooEasy' || s.status === 'fewArrived')
+    .map((s) => {
+      const st = s.cell.stats;
+      if (s.status === 'fewArrived') return `${s.node.name}: nur ${st.arrived} von ${st.n} Läufen angekommen, die Siegquote ${pct(st.winRate)} zählt nur diese Überlebenden und sagt wenig über die Mission`;
+      const why = s.cell.verdict.flags.filter((f) => !f.startsWith('level:') && !SKIP_FLAGS.has(f) && FLAG_TEXT[f]).map((f) => FLAG_TEXT[f]!);
+      const arrived = st.arrived < st.n ? `, ${st.arrived} von ${st.n} Läufen angekommen` : '';
+      return `${s.node.name}: ${s.phrase}, Siegquote ${pct(st.winRate)}${arrived}${why.length ? ` – ${why.join('; ')}` : ''}`;
     });
   return { level, verdict };
 }

@@ -9,6 +9,8 @@ export interface PairRow {
   b: CellResult;
   statusA: StatusKey;
   statusB: StatusKey;
+  uncertainA: boolean;
+  uncertainB: boolean;
   /** the verdict word changed (e.g. zu schwer → im Ziel) */
   verdictChanged: boolean;
   /** the two win-rate intervals do not overlap: a clear effect, not noise */
@@ -31,9 +33,11 @@ export function pairCells(a: ExperimentResult, b: ExperimentResult): Pairing {
     // diffExperiments pairs by label, or by spec key; the label of the A side is looked up by the label first
     const ca = byLabelA.get(diff.label) ?? a.cells.find((c) => c.specKey === cb?.specKey);
     if (!ca || !cb) continue;
-    const sa = cellStatus(ca).key;
-    const sb = cellStatus(cb).key;
-    rows.push({ diff, a: ca, b: cb, statusA: sa, statusB: sb, verdictChanged: sa !== sb, clear: ca.stats.winCI[1] < cb.stats.winCI[0] || cb.stats.winCI[1] < ca.stats.winCI[0] });
+    const csa = cellStatus(ca);
+    const csb = cellStatus(cb);
+    const sa = csa.key;
+    const sb = csb.key;
+    rows.push({ diff, a: ca, b: cb, statusA: sa, statusB: sb, uncertainA: csa.uncertain, uncertainB: csb.uncertain, verdictChanged: sa !== sb, clear: ca.stats.winCI[1] < cb.stats.winCI[0] || cb.stats.winCI[1] < ca.stats.winCI[0] });
   }
   rows.sort((x, y) => Math.abs(y.diff.winDelta) - Math.abs(x.diff.winDelta) || y.diff.gained + y.diff.lost - (x.diff.gained + x.diff.lost));
   return { rows, onlyA: d.onlyA, onlyB: d.onlyB };

@@ -2,7 +2,7 @@
 # (campaign sim with home heuristic and retries), so this is the closest the lab gets to "what a player of that kind meets".
 id: early
 title: Early game (prologue to 1-4), three difficulties, three players
-note: Army = campaign of the same profile. Compare with the level-sweep preset to see which army level the missions ask for.
+note: Armee = Kampagnen-Armee desselben Spielertyps. Mit der Stufen-Kurve vergleichen, um zu sehen, welche Armee-Stufe die Missionen verlangen.
 seed: 1
 runs: 20
 matrix:

@@ -42,6 +42,11 @@ export function isLocalHost(host: string | undefined): boolean {
   return name === 'localhost' || name === '127.0.0.1' || name === '[::1]';
 }
 
+/** The peer of the socket must be this machine too: a LAN client (`pnpm dev --host`) can send any `Host` header it likes. */
+export function isLoopbackAddress(addr: string | undefined): boolean {
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
 /** A browser request that names an origin must come from the page of this server. */
 export function isSameOrigin(origin: string | undefined, host: string | undefined): boolean {
   if (!origin) return true;
@@ -237,6 +242,8 @@ export interface QueueOptions {
   now?: () => Date;
   /** finished jobs kept for GET jobs */
   keep?: number;
+  /** id prefix (default `j`): two queues in one server need different ones, or their ids collide */
+  prefix?: string;
 }
 
 /**
@@ -254,7 +261,7 @@ export class JobQueue {
   }
 
   enqueue(kind: JobKind, title: string, args: string[]): JobInfo {
-    const id = `j${++this.counter}`;
+    const id = `${this.opts.prefix ?? 'j'}${++this.counter}`;
     const entry: Entry = { info: { id, kind, title, state: 'queued', createdAt: this.stamp() }, launch: { args }, stderr: [], stdout: [], listeners: new Set(), waiters: [] };
     this.jobs.set(id, entry);
     this.pump();

@@ -9,11 +9,11 @@ import { RunStarter } from '../RunStarter';
 import { navigate, withQuery, type Route } from '../router';
 import { playerLabel, referencePlayer, axesOf } from '../pivot';
 import { cellStatus } from '../status';
-import { FLAG_TEXT, GLOSSARY, T } from '../text';
+import { armyName, FLAG_TEXT, GLOSSARY, sideName, T } from '../text';
 import { Term } from '../Tip';
 import { StatusBadge } from '../Legend';
 import { STRATEGY_TEXT as X } from './chartViewsText';
-import { playerRows, strategyChoices, pairText } from './strategiesData';
+import { pairedVerdict, pairText, playerRows, strategyChoices } from './strategiesData';
 import './curves.css';
 
 const ALL = '*';
@@ -24,8 +24,8 @@ function SideRates({ side }: { side: Record<string, number> }) {
   return (
     <ul class="siderates">
       {e.map(([id, v]) => (
-        <li key={id} title={`Nebenziel ${id}: in ${pct(v)} der angekommenen Läufe erfüllt (zählt nur bei Sieg)`}>
-          {id} <strong>{pct(v)}</strong>
+        <li key={id} title={`Nebenziel „${sideName(id)}“ (${id}): in ${pct(v)} der angekommenen Läufe erfüllt (zählt nur bei Sieg)`}>
+          {sideName(id)} <strong>{pct(v)}</strong>
         </li>
       ))}
     </ul>
@@ -127,8 +127,9 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
   const nodes = missionPick === ALL ? choices.nodes : [missionPick];
   const rows = useMemo(() => playerRows(exp, { nodes, difficulty, army, overrides: ov }, choices.players, reference), [exp, nodes.join(), difficulty, army, ov]);
   const set = (patch: Record<string, string>) => navigate(withQuery(route, patch));
-  const corridor = meta.corridors[difficulty];
   const refRow = rows.find((r) => r.player === reference);
+  // the band is the corridor the verdicts were judged against (stored in the cells), not today's content
+  const corridor = rows[0]?.cells[0]?.verdict.corridor ?? meta.corridors[difficulty];
   const missionName = (id: string) => meta.nodes.find((n) => n.id === id)?.name ?? id;
   const sideIds = [...new Set(rows.flatMap((r) => Object.keys(r.stats.side)))];
 
@@ -162,7 +163,7 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
             <select value={army} onChange={(e) => set({ army: (e.target as HTMLSelectElement).value })}>
               {choices.armies.map((a) => (
                 <option key={a} value={a}>
-                  {a}
+                  {armyName(a)}
                 </option>
               ))}
             </select>
@@ -258,16 +259,17 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
                             </Term>
                           </>
                         )}
-                        <div class="muted small">{plural(s.arrived, 'Lauf', 'Läufe')}{s.arrived < s.n ? `, ${s.n - s.arrived} nicht angekommen` : ''}</div>
+                        <div class="muted small">{s.arrived < s.n ? `${s.arrived} von ${s.n} Läufen angekommen` : plural(s.arrived, 'Lauf', 'Läufe')}</div>
+                        {s.arrived < s.n && <div class="small neg">{pct(1 - s.arrivalRate)} kamen nie an: Quote nur der Überlebenden</div>}
                       </th>
                       <td class="col-bar">
                         <div class="winbar">
                           <strong class="winbar-num">{s.arrived ? pct(s.winRate) : '–'}</strong>
-                          <IntervalBar rate={s.winRate} ci={s.winCI} {...(corridor.winMin !== undefined ? { winMin: corridor.winMin } : {})} {...(corridor.winMax !== undefined ? { winMax: corridor.winMax } : {})} width={230} />
+                          {s.arrived > 0 && <IntervalBar rate={s.winRate} ci={s.winCI} {...(corridor.winMin !== undefined ? { winMin: corridor.winMin } : {})} {...(corridor.winMax !== undefined ? { winMax: corridor.winMax } : {})} width={230} />}
                         </div>
                         <span class="muted small">{s.arrived ? `95-%-Intervall ${pctRange(s.winCI[0], s.winCI[1])}` : ''}</span>
                       </td>
-                      <td>{st ? <span title={r.cells[0]!.verdict.flags.map((f) => FLAG_TEXT[f]).filter(Boolean).join(' · ') || st.help}><StatusBadge status={st.key} small /></span> : <span class="muted small" title="Das Urteil gilt je Mission; bei „alle Missionen zusammen“ gibt es keins.">je Mission</span>}</td>
+                      <td>{st ? <span title={r.cells[0]!.verdict.flags.map((f) => FLAG_TEXT[f]).filter(Boolean).join(' · ') || st.help}><StatusBadge status={st.key} uncertain={st.uncertain} small /></span> : <span class="muted small" title="Das Urteil gilt je Mission; bei „alle Missionen zusammen“ gibt es keins.">je Mission</span>}</td>
                       <td>{s.arrived ? downs(s.downsAvg) : '–'}</td>
                       <td>{s.arrived ? pct(s.lordDownRate) : '–'}</td>
                       <td>{s.turns.p50 !== null ? `${s.turns.p50} Runden` : '–'}</td>
@@ -280,7 +282,10 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
                           <span class="muted">–</span>
                         ) : r.paired ? (
                           <span title={`${r.paired.gained} Läufe gewann dieser Spieler, die die Referenz verlor; ${r.paired.lost} Läufe verlor er, die die Referenz gewann; ${r.paired.paired} Läufe kamen bei beiden an.`}>
-                            <strong class={r.paired.gained > r.paired.lost ? 'pos' : r.paired.gained < r.paired.lost ? 'neg' : ''}>{r.paired.gained > r.paired.lost ? '▲ besser' : r.paired.gained < r.paired.lost ? '▼ schlechter' : '= gleich'}</strong>
+                            {(() => {
+                              const v = pairedVerdict(r.paired);
+                              return <strong class={v === 'better' ? 'pos' : v === 'worse' ? 'neg' : ''}>{v === 'better' ? '▲ besser' : v === 'worse' ? '▼ schlechter' : '≈ kein klarer Unterschied'}</strong>;
+                            })()}
                             <div class="small">{pairText(r.paired)}</div>
                           </span>
                         ) : (
@@ -294,6 +299,7 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
             </table>
           </div>
           <p class="muted small footnote">{X.footnote}</p>
+          {rows.some((r) => r.stats.arrived < r.stats.n) && <p class="muted small footnote">{X.survivorNote}</p>}
         </>
       )}
       <CustomPanel exp={exp} meta={meta} nodes={nodes} difficulty={difficulty} list={list} />

@@ -4,7 +4,7 @@ import type { Difficulty } from '../../../core';
 import type { ExperimentListEntry, LabMeta } from '../../../lab/balanceApi';
 import { LineChart, type LineSeries, type MarkerShape } from '../charts/LineChart';
 import { experimentResource, useResource } from '../data';
-import { corridorWin, downs, pct, pctRange } from '../format';
+import { corridorWin, dateTime, downs, pct, pctRange } from '../format';
 import { Legend, StatusBadge } from '../Legend';
 import { RunStarter } from '../RunStarter';
 import { navigate, withQuery, type Route } from '../router';
@@ -13,7 +13,7 @@ import { GLOSSARY, T } from '../text';
 import { Term } from '../Tip';
 import { CellDetail } from './CellDetail';
 import { LEVEL_TEXT as X } from './chartViewsText';
-import { clampNote, levelSentence, offsetLabel, sweepSeries, type SweepSeries } from './levelCurveData';
+import { clampNote, levelRowLabel, levelRows, levelRowSub, levelSentence, levelText, sweepSeries, type SweepSeries } from './levelCurveData';
 import './overview.css';
 import './curves.css';
 
@@ -60,7 +60,7 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
           ))}
         </div>
       </div>
-      <span class="toolbar-note muted">{entry ? `${entry.runs} Läufe je Punkt · Seeds ab ${exp.data?.spec.seed ?? 1}` : ''}</span>
+      <span class="toolbar-note muted">{entry ? `Daten: ${entry.id} · ${entry.runs} Läufe je Punkt · Seeds ab ${exp.data?.spec.seed ?? 1} · gerechnet ${dateTime(entry.finishedAt)}` : ''}</span>
     </div>
   );
 
@@ -111,7 +111,8 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
   const data = exp.data;
   const expected = all[0]!.points[0]!.expected;
   const base = plain(difficulty);
-  const levels = [...new Set(all.flatMap((s) => s.points.map((p) => p.level)))].sort((a, b) => a - b);
+  const rows = levelRows(all);
+  const anyClamped = rows.some((r) => r.clamped);
   const stale = entry.contentHash !== undefined && (entry.contentHash !== meta.hashes.content || entry.engineHash !== meta.hashes.engine);
 
   const line = (s: SweepSeries, label: string, color: string, marker: MarkerShape, dash: string | undefined, minor: boolean): LineSeries => ({
@@ -125,10 +126,11 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
       .filter((p) => p.cell.stats.arrived > 0)
       .map((p) => ({
         x: p.level,
+        ...(p.clamped ? { hollow: true } : {}),
         y: p.cell.stats.winRate,
         lo: p.cell.stats.winCI[0],
         hi: p.cell.stats.winCI[1],
-        detail: [`${downs(p.cell.stats.downsAvg)} niedergestreckt`, `${cellStatus(p.cell).word} · ${p.cell.stats.arrived} Läufe`, ...(clampNote(p.cell) ? [`⚑ ${clampNote(p.cell)}`] : [])],
+        detail: [`${downs(p.cell.stats.downsAvg)} niedergestreckt`, `${p.phrase} · ${p.cell.stats.arrived} Läufe`, ...(clampNote(p.cell) ? [`⚑ ${clampNote(p.cell)}`] : [])],
       })),
   });
   const series: LineSeries[] = [];
@@ -140,7 +142,8 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
     const s = all.find((x) => x.difficulty === difficulty && x.variant === v);
     if (s) series.push(line(s, `${T.difficulty[difficulty]}, ${v}`, DIFF_COLOR[difficulty], DIFF_MARK[difficulty], VARIANT_DASH[i % VARIANT_DASH.length], true));
   });
-  const corridor = meta.corridors[difficulty];
+  // the band is the corridor the verdicts were judged against (stored in the cells), not today's content
+  const corridor = (plain(difficulty)?.points[0] ?? all.find((s) => s.difficulty === difficulty)?.points[0])?.cell.verdict.corridor ?? meta.corridors[difficulty];
   const band = corridor.winMin !== undefined || corridor.winMax !== undefined ? { lo: corridor.winMin ?? 0, hi: corridor.winMax ?? 1, label: `Korridor ${T.difficulty[difficulty]}: ${corridorWin(corridor)}` } : undefined;
   const selected = data.cells.find((c) => c.key === q.cell);
   const shownSeries = all.filter((s) => s.variant === '' || (s.difficulty === difficulty && shownVariants.includes(s.variant)));
@@ -179,8 +182,8 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
         <LineChart
           title={`Siegquote über der Armee-Stufe, ${info?.name ?? node}`}
           series={series}
-          xTicks={levels.map((l) => ({ x: l, label: `Stufe ${l}`, sub: offsetLabel(l - expected) }))}
-          xMark={{ x: expected, label: `erwartet: Stufe ${expected}` }}
+          xTicks={rows.map((r) => ({ x: r.level, label: levelRowLabel(r), sub: levelRowSub(r) }))}
+          xMark={{ x: expected, label: `erwartet: Stufe ${levelText(expected)}` }}
           {...(band ? { band } : {})}
           xLabel="Armee-Stufe (künstliche Armee; E = erwartete Stufe der Mission)"
           yLabel="Siegquote (% der Läufe)"
@@ -191,7 +194,7 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
           }}
         />
         <p class="muted small footnote">
-          Punkt: Siegquote. Strich: 95-%-<Term text={GLOSSARY.wilson}>Intervall</Term>. Grünes Band: <Term text={GLOSSARY.corridor}>Korridor</Term> der gewählten Schwierigkeit. Die Linien einer Stufe sind leicht seitlich versetzt, damit sich die Striche nicht verdecken. <Term text={GLOSSARY.eplus}>E+1</Term> heißt: erwartete Stufe plus 1.
+          Punkt: Siegquote. Strich: 95-%-<Term text={GLOSSARY.wilson}>Intervall</Term>. Grünes Band: <Term text={GLOSSARY.corridor}>Korridor</Term> der gewählten Schwierigkeit. Die Linien einer Stufe sind leicht seitlich versetzt, damit sich die Striche nicht verdecken. Hohler Punkt mit ⚑: die Armee ließ sich nicht auf der gewünschten Stufe bauen und steht auf ihrer tatsächlichen Stufe (gleiche Armeen sind ein Punkt). <Term text={GLOSSARY.eplus}>E+1</Term> heißt: erwartete Stufe plus 1.
         </p>
 
         <h3 class="curve-tabletitle">Alle Werte</h3>
@@ -208,13 +211,13 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
             </tr>
           </thead>
           <tbody>
-            {levels.map((l) => (
-              <tr key={l} class={l === expected ? 'row-expected' : ''}>
+            {rows.map((r) => (
+              <tr key={r.level} class={r.level === expected && !r.clamped ? 'row-expected' : ''}>
                 <th scope="row">
-                  Stufe {l} <span class="muted">({offsetLabel(l - expected)}{l === expected ? ', erwartet' : ''})</span>
+                  {levelRowLabel(r)} <span class="muted">({levelRowSub(r)}{r.level === expected && !r.clamped ? ', erwartet' : ''})</span>
                 </th>
                 {shownSeries.map((s) => {
-                  const p = s.points.find((x) => x.level === l);
+                  const p = s.points.find((x) => x.level === r.level);
                   if (!p) return <td key={`${s.difficulty}|${s.variant}`} class="muted">–</td>;
                   const st = p.cell.stats;
                   return (
@@ -223,7 +226,8 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
                         <strong>{st.arrived ? pct(st.winRate) : '–'}</strong>
                         <span class="muted small"> {st.arrived ? pctRange(st.winCI[0], st.winCI[1]) : ''}</span>
                         <span class="small"> · {downs(st.downsAvg)}</span>
-                        <StatusBadge status={p.status} small />
+                        <StatusBadge status={p.status} uncertain={cellStatus(p.cell).uncertain} small />
+                        {cellStatus(p.cell).reason && <span class="small muted"> ({cellStatus(p.cell).reason})</span>}
                         {clampNote(p.cell) && (
                           <span class="small clampnote" title={clampNote(p.cell)}>
                             ⚑ {clampNote(p.cell)}
@@ -238,6 +242,11 @@ export function LevelCurve({ route, list, meta }: { route: Route; list: Experime
           </tbody>
         </table>
         <Legend />
+        {anyClamped && (
+          <p class="curve-stale" role="note">
+            ⚑ Mindestens eine Armee ließ sich nicht auf der gewünschten Stufe bauen (eine Figur der Truppe hat schon mehr Stufen, oder die Stufengrenze des Akts greift). Sie steht auf ihrer tatsächlichen Stufe und zählt im Satz oben nicht als Messpunkt.
+          </p>
+        )}
         <p class="muted small footnote">
           Je Zelle: Siegquote, 95-%-Intervall, <Term text={GLOSSARY.downs}>Niedergestreckte</Term> je Lauf und das Urteil. Ein Klick öffnet die Einzelheiten der Zelle.
         </p>

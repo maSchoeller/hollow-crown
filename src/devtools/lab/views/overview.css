@@ -25,6 +25,9 @@ a.tile:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }
 .tile.st-tooHard { background: var(--st-tooHard-bg); border-left-color: var(--st-tooHard-fg); }
 .tile.st-tooEasy { background: var(--st-tooEasy-bg); border-left-color: var(--st-tooEasy-fg); }
 .tile.st-unsure { background: var(--st-unsure-bg); border-left-color: var(--st-unsure-fg); border-left-style: dashed; }
+.tile.st-fewArrived { background: var(--st-fewArrived-bg); border-left-color: var(--st-fewArrived-fg); border-left-style: dotted; }
+.tile-doubt { border-left-style: dashed; }
+.tile-reason { font-size: 11px; color: var(--muted); }
 .tile.st-noData { background: var(--st-noData-bg); border-left-color: var(--st-noData-fg); }
 .tile-selected { outline: 3px solid var(--accent); outline-offset: 1px; }
 .tile .badge { background: rgba(255, 255, 255, 0.7); }
@@ -37,6 +40,7 @@ a.tile:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }
 .mrow-ref.st-tooHard { background: var(--st-tooHard-bg); border-left-color: var(--st-tooHard-fg); }
 .mrow-ref.st-tooEasy { background: var(--st-tooEasy-bg); border-left-color: var(--st-tooEasy-fg); }
 .mrow-ref.st-unsure { background: var(--st-unsure-bg); border-left-color: var(--st-unsure-fg); border-left-style: dashed; }
+.mrow-ref.st-fewArrived { background: var(--st-fewArrived-bg); border-left-color: var(--st-fewArrived-fg); border-left-style: dotted; }
 .mrow-ref.st-noData { background: var(--st-noData-bg); border-left-color: var(--st-noData-fg); }
 .mrow-win { font-variant-numeric: tabular-nums; text-align: right; }
 .mrow-st { font-size: 11px; color: var(--muted); }

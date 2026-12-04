@@ -14,17 +14,30 @@ import { GLOSSARY } from '../text';
 
 const cache = new Map<string, WhyResponse>();
 
+/** `reason` is the name of the fallen must-survive unit, or `turns` / `company` as the engine reports them. */
+const reasonPhrase = (r: string): string => (r === 'turns' || r === 'timeout' ? 'die Rundengrenze erreicht wurde' : r === 'company' ? 'die ganze Truppe fiel' : `${r} (muss überleben) fiel`);
+
 /** The headline in words, computed from the aggregate. */
 export function whySentence(a: WhyAggregate, lost: number, arrived: number): string {
   const who = a.whoFell[0];
   const round = [...a.byRound].sort((x, y) => y.n - x.n)[0];
-  const foe = a.byFoeClass.find((c) => c.key !== '–');
+  const foes = a.byFoeClass.filter((c) => c.key !== '–');
+  const foe = foes[0];
   const cause = a.byCause[0];
   const parts = [`${lost} von ${arrived} Läufen gingen verloren (${arrived ? pct(lost / arrived) : '–'}).`];
+  // the loss comes from a must-survive unit that fell (the lord): say so first
+  const reasons = [...new Set(a.runs.map((r) => r.reason).filter((r) => r && r !== 'defeat'))];
+  if (reasons.length) parts.unshift(`Verloren, weil ${reasons.map(reasonPhrase).join(' bzw. ')}.`);
   if (a.losses) {
     if (who) parts.push(`Am häufigsten fällt ${who.key} (${who.n} von ${a.losses} Ausfällen).`);
     if (round) parts.push(`Die meisten Ausfälle kommen in Runde ${round.key}.`);
-    if (foe) parts.push(`Meist ist ein Gegner der Klasse „${foe.key}“ schuld (${foe.n} von ${a.losses}).`);
+    if (foe) {
+      const top = foes.filter((c) => c.n === foe.n);
+      // "meist" only for a clear lead: more than half of the losses, else the tied classes are listed
+      if (foe.n * 2 > a.losses) parts.push(`Meist ist ein Gegner der Klasse „${foe.key}“ schuld (${foe.n} von ${a.losses}).`);
+      else if (top.length > 1) parts.push(`Gleich oft schuld: ${top.map((c) => `„${c.key}“`).join(' und ')} (je ${foe.n} von ${a.losses}).`);
+      else parts.push(`Am häufigsten ist ein Gegner der Klasse „${foe.key}“ schuld (${foe.n} von ${a.losses}).`);
+    }
     if (cause && cause.key !== 'strike') parts.push(`Häufigste Ursache: ${CAUSE[cause.key] ?? cause.key}.`);
     parts.push(`Als eine Figur fiel, standen im Schnitt noch ${num(a.foesAtLossAvg, 1)} Gegner.`);
   }
@@ -82,7 +95,7 @@ export function Why({ exp, cell }: { exp: ExperimentResult; cell: CellResult }) 
     );
   const roundDist = Object.fromEntries(a.byRound.map((r) => [r.key, r.n]));
   const mostRound = [...a.byRound].sort((x, y) => y.n - x.n)[0];
-  const link = (seed: number, f?: number) => href('protokolle', [exp.spec.id, cell.key, String(seed)], f !== undefined ? { f: String(f) } : {});
+  const link = (seed: number, f?: number) => href('protokolle', [exp.spec.id, cell.key, String(seed)], f !== undefined ? { f: String(f + 1) } : {});
   return (
     <div class="why">
       <header class="why-head">

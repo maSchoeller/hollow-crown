@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import type { Plugin } from 'vite';
 import { API_BASE, type ContentView, type EnemyResponse, type ExperimentListEntry, type JobInfo, type LabMeta, type WhyResponse } from '../../src/lab/balanceApi';
 import type { BattleRecord, ExperimentResult } from '../../src/lab/balanceTypes';
-import { ApiError, idOf, intOf, isId, isLocalHost, isSameOrigin, JobQueue, planRun, runArgs, type Launch } from './api';
+import { ApiError, idOf, intOf, isId, isLocalHost, isLoopbackAddress, isSameOrigin, JobQueue, planRun, runArgs, type Launch } from './api';
 import { readBalanceView, readMapView } from './ui/contentView';
 import { contentHash, engineHash, recorderHash, resetHashMemo } from './store';
 
@@ -83,8 +83,8 @@ export function labPlugin(): Plugin {
         child.on('close', (code) => l.onExit(code));
         return { kill: () => void child.kill() };
       };
-      const runs = new JobQueue({ limit: 1, start });
-      const quick = new JobQueue({ limit: 1, start, keep: 10 });
+      const runs = new JobQueue({ limit: 1, start, prefix: 'r' });
+      const quick = new JobQueue({ limit: 1, start, keep: 10, prefix: 'q' });
       server.httpServer?.once('close', () => {
         runs.shutdown();
         quick.shutdown();
@@ -252,7 +252,7 @@ export function labPlugin(): Plugin {
 
       server.middlewares.use(API_BASE, (req, res) => {
         const host = req.headers.host;
-        if (!isLocalHost(host) || !isSameOrigin(req.headers.origin, host)) return send(res, 403, { error: 'the lab API answers on the local dev server only' });
+        if (!isLoopbackAddress(req.socket.remoteAddress) || !isLocalHost(host) || !isSameOrigin(req.headers.origin, host)) return send(res, 403, { error: 'the lab API answers on the local dev server only' });
         const url = new URL(req.url ?? '/', 'http://localhost');
         handle(req, res, url.pathname, url.searchParams).catch((e: unknown) => {
           if (res.headersSent) return void res.end();

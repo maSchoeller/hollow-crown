@@ -3,7 +3,7 @@
 # Every player brings the army a simulated player of the same profile really has (campaign sim with home heuristic).
 id: overview
 title: Übersicht Akt 1 (Durchschnittsspieler, Anfänger, Optimierer)
-note: Army = campaign of the same player. Reference = average.
+note: Armee = Kampagnen-Armee desselben Spielers. Referenz = Durchschnittsspieler.
 seed: 1
 runs: 20
 matrix:

@@ -2,14 +2,17 @@
 import { statusInfo, STATUS_ORDER, type StatusKey } from './status';
 import { Tip } from './Tip';
 
-export function StatusBadge({ status, small }: { status: StatusKey; small?: boolean }) {
+/** `uncertain` (too hard / too easy while the interval crosses a corridor bound): word with "?" and a dashed border. */
+export function StatusBadge({ status, small, uncertain }: { status: StatusKey; small?: boolean; uncertain?: boolean }) {
   const s = statusInfo(status);
+  const doubt = !!uncertain && (status === 'tooHard' || status === 'tooEasy');
   return (
-    <span class={`badge st-${s.key}${small ? ' badge-small' : ''}`}>
+    <span class={`badge st-${s.key}${small ? ' badge-small' : ''}${doubt ? ' badge-doubt' : ''}`} title={doubt ? 'Unsicher: das Intervall der Siegquote schneidet eine Korridor-Grenze.' : undefined}>
       <span class="badge-icon" aria-hidden="true">
         {s.icon}
       </span>
       {s.word}
+      {doubt ? <span aria-label="unsicher"> ?</span> : null}
     </span>
   );
 }

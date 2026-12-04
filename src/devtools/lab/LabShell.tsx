@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ExperimentListEntry } from '../../lab/balanceApi';
 import { metaResource, experimentsResource, experimentResource, useResource } from './data';
+import { ErrorBoundary } from './ErrorBoundary';
 import { dateTime } from './format';
 import { JobBar } from './JobBar';
 import { NewRunDialog } from './NewRunDialog';
+import { isOldFormatMessage } from './normalize';
 import { isStale } from './pivot';
 import { buildHash, href, navigate, TAB_IDS, useRoute, type Route, type TabId } from './router';
 import { requestNewRun } from './requestRun';
@@ -26,14 +28,22 @@ function chooseExperiment(route: Route, list: ExperimentListEntry[]): string | u
   return [stored, 'overview', list[0]?.id].find((id) => id && list.some((e) => e.id === id)) ?? undefined;
 }
 
-function ErrorBox({ message, onRetry }: { message: string; onRetry: () => void }) {
+function ErrorBox({ message, onRetry, rerun }: { message: string; onRetry: () => void; rerun?: string }) {
+  const old = isOldFormatMessage(message);
   return (
     <div class="state state-error" role="alert">
-      <h2>Das hat nicht geklappt</h2>
+      <h2>{old ? 'Altes Datenformat' : 'Das hat nicht geklappt'}</h2>
       <p>{message}</p>
-      <button type="button" class="btn" onClick={onRetry}>
-        {T.retry}
-      </button>
+      {old && rerun && (
+        <button type="button" class="btn btn-primary" onClick={() => requestNewRun(rerun)}>
+          Neu rechnen
+        </button>
+      )}{' '}
+      {!old && (
+        <button type="button" class="btn" onClick={onRetry}>
+          {T.retry}
+        </button>
+      )}
     </div>
   );
 }
@@ -97,7 +107,7 @@ export function LabShell() {
         </div>
       );
     if (route.tab === 'protokolle') return <Protocols route={route} expId={entry.id} meta={meta.data} />;
-    if (exp.status === 'error' && !exp.data) return <ErrorBox message={exp.error ?? ''} onRetry={exp.reload} />;
+    if (exp.status === 'error' && !exp.data) return <ErrorBox message={exp.error ?? ''} onRetry={exp.reload} rerun={entry.id} />;
     if (!exp.data) return <Busy text={`${T.loading} ${entry.id}`} />;
     switch (route.tab) {
       case 'uebersicht':
@@ -149,7 +159,7 @@ export function LabShell() {
           </a>
         ))}
       </nav>
-      {stale && entry && (
+      {stale && entry && route.tab !== 'stufen-kurve' && route.tab !== 'stellschrauben' && (
         <div class="banner banner-warn" role="status">
           <span>
             <strong>⚠ {T.stale}.</strong> {T.staleLong}
@@ -159,7 +169,9 @@ export function LabShell() {
           </button>
         </div>
       )}
-      <main class="lab-main">{body()}</main>
+      <main class="lab-main">
+        <ErrorBoundary key={`${route.tab}|${route.args.join('/')}`}>{body()}</ErrorBoundary>
+      </main>
       {dialog && meta.data && <NewRunDialog meta={meta.data} {...(dialog.preset ? { preset: dialog.preset } : {})} onClose={() => setDialog(undefined)} />}
     </div>
   );

@@ -68,3 +68,26 @@ export function strategyChoices(exp: ExperimentResult): { players: string[]; dif
 
 /** `Seeds 1–12` with how many runs the pairing can use at most. */
 export const pairText = (p: { gained: number; lost: number; paired: number }): string => `+${p.gained} / −${p.lost} von ${p.paired}`;
+
+/** Two-sided exact sign test: the p-value of `gained` against `lost` flipped runs under "both equally likely" (1 for no flips). */
+export function signTestP(gained: number, lost: number): number {
+  const n = gained + lost;
+  if (n === 0) return 1;
+  const k = Math.min(gained, lost);
+  // P(X <= k) for X ~ Binomial(n, 1/2), via a running term (n up to a few hundred runs)
+  let term = Math.pow(0.5, n);
+  let cdf = 0;
+  for (let i = 0; i <= k; i++) {
+    cdf += term;
+    term = (term * (n - i)) / (i + 1);
+  }
+  return Math.min(1, 2 * cdf);
+}
+
+export type PairedVerdict = 'better' | 'worse' | 'same';
+
+/** "Gegenüber Referenz": better / worse only when the flips differ significantly (sign test, p < 0.05), else `same` (no clear difference). */
+export function pairedVerdict(p: { gained: number; lost: number }): PairedVerdict {
+  if (p.gained === p.lost || signTestP(p.gained, p.lost) >= 0.05) return 'same';
+  return p.gained > p.lost ? 'better' : 'worse';
+}

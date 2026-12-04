@@ -4,6 +4,7 @@ import type { Difficulty, SimBattleStyle } from '../../core';
 import type { LabMeta, RunRequest } from '../../lab/balanceApi';
 import type { ArmySource, ExperimentInput, PlayerSpec } from '../../lab/balanceTypes';
 import { api, pollSoon } from './data';
+import { plural } from './format';
 import { GLOSSARY, T } from './text';
 import { Term } from './Tip';
 
@@ -81,7 +82,7 @@ export function NewRunDialog({ meta, preset: initialPreset, onClose }: { meta: L
     } else {
       const input: ExperimentInput = {
         id: id,
-        title: `Eigener Lauf: ${nodes.length} Missionen, ${diffs.length} Schwierigkeiten`,
+        title: `Eigener Lauf: ${plural(nodes.length, 'Mission', 'Missionen')}, ${plural(diffs.length, 'Schwierigkeit', 'Schwierigkeiten')}`,
         seed,
         runs,
         matrix: { nodes, difficulties: diffs, players: playerSpecs(), armies },

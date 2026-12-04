@@ -36,16 +36,18 @@ function Tile({ cell, route, selected }: { cell: CellResult | undefined; route: 
   if (!cell) return <div class="tile tile-empty">nicht gelaufen</div>;
   const st = cellStatus(cell);
   const s = cell.stats;
-  const text = `${T.difficulty[cell.axes.difficulty]}: ${st.word}, Siegquote ${s.arrived ? pct(s.winRate) : 'keine Daten'}`;
+  const text = `${T.difficulty[cell.axes.difficulty]}: ${st.phrase}, Siegquote ${s.arrived ? pct(s.winRate) : 'keine Daten'}`;
+  const doubt = st.uncertain && (st.key === 'tooHard' || st.key === 'tooEasy');
   return (
-    <a class={`tile st-${st.key}${selected ? ' tile-selected' : ''}`} href={withQuery(route, { cell: cell.key })} aria-label={text} aria-current={selected ? 'true' : undefined}>
+    <a class={`tile st-${st.key}${doubt ? ' tile-doubt' : ''}${selected ? ' tile-selected' : ''}`} href={withQuery(route, { cell: cell.key })} aria-label={text} aria-current={selected ? 'true' : undefined}>
       <div class="tile-top">
         <span class="tile-win">{s.arrived ? pct(s.winRate) : '–'}</span>
-        <StatusBadge status={st.key} small />
+        <StatusBadge status={st.key} uncertain={st.uncertain} small />
       </div>
-      <IntervalBar rate={s.winRate} ci={s.winCI} {...(cell.verdict.corridor.winMin !== undefined ? { winMin: cell.verdict.corridor.winMin } : {})} {...(cell.verdict.corridor.winMax !== undefined ? { winMax: cell.verdict.corridor.winMax } : {})} />
+      {st.reason && <div class="tile-reason">wegen: {st.reason}</div>}
+      {s.arrived > 0 && <IntervalBar rate={s.winRate} ci={s.winCI} {...(cell.verdict.corridor.winMin !== undefined ? { winMin: cell.verdict.corridor.winMin } : {})} {...(cell.verdict.corridor.winMax !== undefined ? { winMax: cell.verdict.corridor.winMax } : {})} />}
       <div class="tile-meta">
-        <span>{s.arrived ? `${pctRange(s.winCI[0], s.winCI[1])} · ${plural(s.arrived, 'Lauf', 'Läufe')}` : `0 von ${s.n} Läufen angekommen`}</span>
+        <span>{s.arrived ? `${pctRange(s.winCI[0], s.winCI[1])} · ${s.arrived} von ${s.n} angekommen` : `0 von ${s.n} Läufen angekommen`}</span>
         <span>{s.arrived ? `${downs(s.downsAvg)} niedergestreckt` : ''}</span>
       </div>
       <div class="tile-flags">
@@ -65,14 +67,15 @@ function MultiTile({ cells, players, reference, route, selected, meta }: { cells
         const st = cellStatus(c);
         const isRef = p === reference;
         return (
-          <a key={p} class={`mrow${isRef ? ` mrow-ref st-${st.key}` : ''}${selected === c.key ? ' tile-selected' : ''}`} href={withQuery(route, { cell: c.key })} aria-label={`${playerLabel(meta, p)}: ${st.word}, ${c.stats.arrived ? pct(c.stats.winRate) : 'keine Daten'}`}>
+          <a key={p} class={`mrow${isRef ? ` mrow-ref st-${st.key}` : ''}${selected === c.key ? ' tile-selected' : ''}`} href={withQuery(route, { cell: c.key })} aria-label={`${playerLabel(meta, p)}: ${st.phrase}, ${c.stats.arrived ? pct(c.stats.winRate) : 'keine Daten'}`}>
             <span class="mrow-name">{playerLabel(meta, p)}{isRef ? ' (Referenz)' : ''}</span>
             <span class="mrow-win">{c.stats.arrived ? pct(c.stats.winRate) : '–'}</span>
             <span class="mrow-bar">
-              <IntervalBar rate={c.stats.winRate} ci={c.stats.winCI} {...(c.verdict.corridor.winMin !== undefined ? { winMin: c.verdict.corridor.winMin } : {})} {...(c.verdict.corridor.winMax !== undefined ? { winMax: c.verdict.corridor.winMax } : {})} width={120} />
+              {c.stats.arrived > 0 && <IntervalBar rate={c.stats.winRate} ci={c.stats.winCI} {...(c.verdict.corridor.winMin !== undefined ? { winMin: c.verdict.corridor.winMin } : {})} {...(c.verdict.corridor.winMax !== undefined ? { winMax: c.verdict.corridor.winMax } : {})} width={120} />}
             </span>
             <span class="mrow-st" title={st.word}>
               <span aria-hidden="true">{st.icon}</span> {st.word}
+              {st.uncertain && (st.key === 'tooHard' || st.key === 'tooEasy') ? ' ?' : ''}
             </span>
           </a>
         );
@@ -172,7 +175,7 @@ export function Overview({ route, exp, meta }: { route: Route; exp: ExperimentRe
               <strong>{T.difficulty[d]}</strong>
               <span class="heat-counts">
                 {STATUS_ORDER.filter((k) => n.get(k)).map((k) => (
-                  <span key={k} class={`count st-${k}`} title={`${n.get(k)} Missionen: ${k}`}>
+                  <span key={k} class={`count st-${k}`} title={`${n.get(k)} Missionen: ${statusInfo(k).word}`}>
                     {n.get(k)}× {statusInfo(k).word}
                   </span>
                 ))}

@@ -15,6 +15,8 @@
   --st-tooEasy-bg: #dfeaf8;
   --st-unsure-fg: #735400;
   --st-unsure-bg: #faefc8;
+  --st-fewArrived-fg: #5b3f8c;
+  --st-fewArrived-bg: #ece4f7;
   --st-noData-fg: #525c64;
   --st-noData-bg: #ebebe8;
   --band: #cde8d3;
@@ -74,6 +76,8 @@ select, input[type='text'], input[type='number'], textarea { font: inherit; padd
 .badge.st-tooHard, .count.st-tooHard { color: var(--st-tooHard-fg); background: var(--st-tooHard-bg); }
 .badge.st-tooEasy, .count.st-tooEasy { color: var(--st-tooEasy-fg); background: var(--st-tooEasy-bg); }
 .badge.st-unsure, .count.st-unsure { color: var(--st-unsure-fg); background: var(--st-unsure-bg); border: 1px dashed var(--st-unsure-fg); }
+.badge.st-fewArrived, .count.st-fewArrived { color: var(--st-fewArrived-fg); background: var(--st-fewArrived-bg); border: 1px dotted var(--st-fewArrived-fg); }
+.badge-doubt { border: 1px dashed currentColor; }
 .badge.st-noData, .count.st-noData { color: var(--st-noData-fg); background: var(--st-noData-bg); }
 .legend { display: flex; gap: 10px; list-style: none; margin: 8px 0 12px; padding: 0; }
 
@@ -86,6 +90,7 @@ select, input[type='text'], input[type='number'], textarea { font: inherit; padd
 
 /* job bar, banners, states */
 .jobbar { display: flex; align-items: center; gap: 12px; padding: 8px 20px; background: var(--accent-bg); border-bottom: 1px solid var(--line); }
+.jobbar-done { background: var(--st-ok-bg); }
 .jobbar-failed { background: var(--st-tooHard-bg); }
 .jobbar-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jobbar progress { width: 220px; height: 10px; }

@@ -6,15 +6,15 @@ import { overrideToString } from '../../../lab/balanceOverrides';
 import { armyLabel } from '../../../lab/balanceSpec';
 import type { CellResult, ExperimentResult } from '../../../lab/balanceTypes';
 import { PairBar } from '../charts/PairBar';
-import { experimentResource, useResource } from '../data';
-import { num, pct } from '../format';
+import { contentResource, experimentResource, useResource } from '../data';
+import { num, pct, pctRange } from '../format';
 import { StatusBadge } from '../Legend';
 import { axesOf, findCell, missionRows, playerLabel, referencePlayer } from '../pivot';
 import { href } from '../router';
 import { cellStatus } from '../status';
-import { GLOSSARY, T } from '../text';
+import { armyName, GLOSSARY, T } from '../text';
 import { Term } from '../Tip';
-import { handEdit } from './abKnobs';
+import { handEditWithOld } from './abCurrent';
 import { pairCells, pairSummary, type PairRow } from './abDiff';
 import './ab.css';
 
@@ -33,7 +33,7 @@ export function variantChanges(rows: PairRow[]): { lines: string[]; army: string
     }
     const la = armyLabel(r.a.spec.army, r.a.spec.player.profile);
     const lb = armyLabel(r.b.spec.army, r.b.spec.player.profile);
-    if (JSON.stringify(r.a.spec.army) !== JSON.stringify(r.b.spec.army)) army.add(`${la} → ${lb}`);
+    if (JSON.stringify(r.a.spec.army) !== JSON.stringify(r.b.spec.army)) army.add(`${armyName(la)} → ${armyName(lb)}`);
   }
   return { lines: [...lines], army: [...army] };
 }
@@ -62,13 +62,13 @@ function MiniTile({ cell, other }: { cell: CellResult | undefined; other?: CellR
   const s = cell.stats;
   const d = other ? s.winRate - other.stats.winRate : undefined;
   return (
-    <div class={`tile abtile st-${st.key}`} title={`${st.word}; Siegquote ${pct(s.winRate)} bei ${s.arrived} Läufen`}>
+    <div class={`tile abtile st-${st.key}`} title={`${st.phrase}; Siegquote ${pct(s.winRate)} bei ${s.arrived} von ${s.n} Läufen angekommen`}>
       <div class="tile-top">
         <span class="tile-win">{s.arrived ? pct(s.winRate) : '–'}</span>
-        <StatusBadge status={st.key} small />
+        <StatusBadge status={st.key} uncertain={st.uncertain} small />
       </div>
       <div class="tile-meta">
-        <span>±{Math.round(((s.winCI[1] - s.winCI[0]) / 2) * 100)} %</span>
+        <span>{s.arrived ? pctRange(s.winCI[0], s.winCI[1]) : `0 von ${s.n} angekommen`}</span>
         {d !== undefined && (
           <span class={`delta ${d > 0.004 ? 'delta-up' : d < -0.004 ? 'delta-down' : ''}`}>
             {arrow(d)} {signedPct(d)}
@@ -128,7 +128,7 @@ function Heat({ a, b, meta }: { a: ExperimentResult; b: ExperimentResult; meta: 
             <select value={army} onChange={(e) => setArmy((e.target as HTMLSelectElement).value)}>
               {axes.armies.map((p) => (
                 <option key={p} value={p}>
-                  {p}
+                  {armyName(p)}
                 </option>
               ))}
             </select>
@@ -152,6 +152,7 @@ function Heat({ a, b, meta }: { a: ExperimentResult; b: ExperimentResult; meta: 
 export function ABResult({ variantId, baseId, meta }: { variantId: string; baseId: string; meta: LabMeta }) {
   const va = useResource(experimentResource(variantId));
   const ba = useResource(experimentResource(baseId));
+  const content = useResource(contentResource);
   const pairing = useMemo(() => (va.data && ba.data ? pairCells(ba.data, va.data) : undefined), [va.data, ba.data]);
   if ((va.status === 'error' && !va.data) || (ba.status === 'error' && !ba.data))
     return (
@@ -223,9 +224,9 @@ export function ABResult({ variantId, baseId, meta }: { variantId: string; baseI
             <div class="copybox-col">
               <div class="copybox-head">
                 <strong>Von Hand in die Dateien eintragen</strong>
-                <Copy text={ch.lines.map(handEdit).join('\n')} label="Kopieren" />
+                <Copy text={ch.lines.map((l) => handEditWithOld(l, content.data?.balance)).join('\n')} label="Kopieren" />
               </div>
-              <pre class="code">{ch.lines.map(handEdit).join('\n')}</pre>
+              <pre class="code">{ch.lines.map((l) => handEditWithOld(l, content.data?.balance)).join('\n')}</pre>
             </div>
           </div>
         )}
@@ -259,7 +260,7 @@ export function ABResult({ variantId, baseId, meta }: { variantId: string; baseI
               return (
                 <tr key={d.label} class={r.clear ? 'ab-clear' : ''}>
                   <td>
-                    <strong>{r.b.axes.node}</strong> <span class="muted">{T.difficulty[r.b.axes.difficulty]} · {playerLabel(meta, r.b.axes.player)} · {r.a.axes.army}</span>
+                    <strong>{r.b.axes.node}</strong> <span class="muted">{T.difficulty[r.b.axes.difficulty]} · {playerLabel(meta, r.b.axes.player)} · {armyName(r.a.axes.army)}</span>
                   </td>
                   <td class="abcol-bar">
                     <PairBar a={{ rate: d.winA, ci: r.a.stats.winCI }} b={{ rate: d.winB, ci: r.b.stats.winCI }} {...(r.b.verdict.corridor.winMin !== undefined ? { winMin: r.b.verdict.corridor.winMin } : {})} {...(r.b.verdict.corridor.winMax !== undefined ? { winMax: r.b.verdict.corridor.winMax } : {})} />
@@ -284,7 +285,7 @@ export function ABResult({ variantId, baseId, meta }: { variantId: string; baseI
                     {num(d.downsA)} → {num(d.downsB)}
                   </td>
                   <td>
-                    <StatusBadge status={r.statusA} small /> → <StatusBadge status={r.statusB} small />
+                    <StatusBadge status={r.statusA} uncertain={r.uncertainA} small /> → <StatusBadge status={r.statusB} uncertain={r.uncertainB} small />
                     {r.verdictChanged && <span class="flag"> ⚑ Urteil geändert</span>}
                   </td>
                 </tr>

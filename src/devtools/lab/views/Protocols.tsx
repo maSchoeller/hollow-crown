@@ -10,7 +10,7 @@ import { Viewer } from '../protocol/Viewer';
 import { OUT, P } from '../protocol/text';
 import { href, navigate, withQuery, type Route } from '../router';
 import { cellStatus } from '../status';
-import { T } from '../text';
+import { armyName, T } from '../text';
 import './protocols.css';
 import { Why } from './Why';
 
@@ -45,7 +45,8 @@ function useRecord(exp: ExperimentResult | undefined, cellKey: string | undefine
 
 function CellPicker({ exp, meta, cellKey, route }: { exp: ExperimentResult; meta: LabMeta; cellKey: string | undefined; route: Route }) {
   const [q, setQ] = useState('');
-  const cells = useMemo(() => exp.cells.filter((c) => c.stats.arrived > 0 && c.label.toLowerCase().includes(q.toLowerCase())), [exp, q]);
+  const cellText = (c: ExperimentResult['cells'][number]) => `${c.axes.node} · ${T.difficulty[c.axes.difficulty]} · ${playerLabel(meta, c.axes.player)} · ${armyName(c.axes.army)}${c.axes.overrides ? ` · ${c.axes.overrides}` : ''}`;
+  const cells = useMemo(() => exp.cells.filter((c) => c.stats.arrived > 0 && `${c.label} ${cellText(c)}`.toLowerCase().includes(q.toLowerCase())), [exp, q]);
   return (
     <div class="ppick">
       <label class="field">
@@ -59,7 +60,7 @@ function CellPicker({ exp, meta, cellKey, route }: { exp: ExperimentResult; meta
           return (
             <li key={c.key}>
               <a class={`pcell${on ? ' pcell-on' : ''}`} href={href('protokolle', [exp.spec.id, c.key], route.query.lost ? { lost: route.query.lost } : {})} aria-current={on ? 'true' : undefined}>
-                <span class="pcell-label">{c.label}</span>
+                <span class="pcell-label" title={c.label}>{cellText(c)}</span>
                 <span class="pcell-meta">
                   {pct(c.stats.winRate)} · <StatusBadge status={st.key} small />
                 </span>
@@ -145,10 +146,11 @@ export function Protocols({ route, expId, meta }: { route: Route; expId: string;
     );
   if (!exp) return <div class="state" aria-busy="true"><p>{T.loading}</p></div>;
 
-  const initialFrame = Number(route.query.f ?? 0) || 0;
+  // `f` in the URL is the frame as the label counts it (1-based): ?f=94 is "Bild 94 von …"
+  const initialFrame = Math.max(0, (Number(route.query.f ?? 1) || 1) - 1);
   const writeFrame = (i: number) => {
     // the frame is part of the URL, but stepping does not fill the history
-    const h = withQuery(parseNow(), { f: i ? String(i) : '' });
+    const h = withQuery(parseNow(), { f: i ? String(i + 1) : '' });
     if (location.hash !== h) history.replaceState(null, '', h);
   };
 

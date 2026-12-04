@@ -19,6 +19,8 @@ export interface LinePoint {
   detail: string[];
   /** read-out value text; default: win rate with its interval */
   text?: string;
+  /** not a measurement at the asked position (e.g. a clamped army): hollow marker with a ⚑ */
+  hollow?: boolean;
 }
 
 export interface LineSeries {
@@ -71,8 +73,8 @@ export interface LineChartProps {
 const W = 880;
 const M = { l: 58, r: 168, t: 18, b: 64 };
 
-function Marker({ shape, cx, cy, color, size = 4.5 }: { shape: MarkerShape; cx: number; cy: number; color: string; size?: number }) {
-  const common = { fill: color, stroke: 'var(--panel)', 'stroke-width': 1.5 };
+function Marker({ shape, cx, cy, color, size = 4.5, hollow }: { shape: MarkerShape; cx: number; cy: number; color: string; size?: number; hollow?: boolean }) {
+  const common = hollow ? { fill: 'var(--panel)', stroke: color, 'stroke-width': 2 } : { fill: color, stroke: 'var(--panel)', 'stroke-width': 1.5 };
   if (shape === 'square') return <rect x={cx - size} y={cy - size} width={size * 2} height={size * 2} {...common} />;
   if (shape === 'triangle') return <polygon points={`${cx},${cy - size - 1} ${cx + size + 1},${cy + size} ${cx - size - 1},${cy + size}`} {...common} />;
   return <circle cx={cx} cy={cy} r={size} {...common} />;
@@ -238,7 +240,12 @@ export function LineChart({ series, xTicks, xMark, band, bandLine, yMin = 0, yMa
                       <line x1={px(p.x) + offset(si) - 3} x2={px(p.x) + offset(si) + 3} y1={py(p.hi)} y2={py(p.hi)} stroke={s.color} stroke-width="1.5" opacity="0.75" />
                     </>
                   )}
-                  <Marker shape={s.marker} cx={px(p.x) + offset(si)} cy={py(p.y)} color={s.color} size={activeX === p.x ? 5.5 : 4.5} />
+                  <Marker shape={s.marker} cx={px(p.x) + offset(si)} cy={py(p.y)} color={s.color} size={activeX === p.x ? 5.5 : 4.5} {...(p.hollow ? { hollow: true } : {})} />
+                  {p.hollow && (
+                    <text x={px(p.x) + offset(si) + 8} y={py(p.y) - 8} class="linechart-axis" aria-hidden="true">
+                      ⚑
+                    </text>
+                  )}
                 </g>
               ))}
             </g>

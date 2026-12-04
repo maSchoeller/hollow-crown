@@ -10,7 +10,7 @@ import { playerLabel } from '../pivot';
 import { href } from '../router';
 import { cellStatus } from '../status';
 import { StatusBadge } from '../Legend';
-import { DEFEAT_REASON, FLAG_TEXT, GLOSSARY, OUTCOME_WORDS, T } from '../text';
+import { armyName, defeatReasonText, FLAG_TEXT, GLOSSARY, OUTCOME_WORDS, sideName, T } from '../text';
 import { Term } from '../Tip';
 
 export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult; cell: CellResult; meta: LabMeta | undefined; onClose: () => void }) {
@@ -36,7 +36,7 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
           <h2>{node?.name ?? cell.axes.node}</h2>
           <p class="muted">
             {cell.axes.node}
-            {node?.kind === 'side' ? ' · Nebenmission' : ''} · {T.difficulty[cell.axes.difficulty]} · {playerLabel(meta, cell.axes.player)} · Armee {cell.axes.army}
+            {node?.kind === 'side' ? ' · Nebenmission' : ''} · {T.difficulty[cell.axes.difficulty]} · {playerLabel(meta, cell.axes.player)} · {armyName(cell.axes.army)}
             {cell.axes.overrides ? ` · ${cell.axes.overrides}` : ''}
           </p>
         </div>
@@ -47,8 +47,12 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
 
       <section class="drawer-sec">
         <div class="verdict">
-          <StatusBadge status={st.key} />
-          <span class="muted">{st.help}</span>
+          <StatusBadge status={st.key} uncertain={st.uncertain} />
+          <span class="muted">
+            {st.reason ? `Entschieden durch: ${st.reason}. ` : ''}
+            {st.help}
+            {st.uncertain && (st.key === 'tooHard' || st.key === 'tooEasy') ? ' Das Intervall der Siegquote schneidet eine Korridor-Grenze: das Urteil ist unsicher.' : ''}
+          </span>
         </div>
         <div class="bigstat">
           <span class="bigstat-num">{s.arrived ? pct(s.winRate) : '–'}</span>
@@ -58,7 +62,7 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
         </div>
         {s.arrived > 0 && <IntervalBar rate={s.winRate} ci={s.winCI} {...(v.corridor.winMin !== undefined ? { winMin: v.corridor.winMin } : {})} {...(v.corridor.winMax !== undefined ? { winMax: v.corridor.winMax } : {})} />}
         <p class="muted small">
-          <Term text={GLOSSARY.wilson}>Intervall</Term> {s.arrived ? `${pctRange(s.winCI[0], s.winCI[1])} (±${Math.round(((s.winCI[1] - s.winCI[0]) / 2) * 100)} %)` : '–'} · Hellgrün = <Term text={GLOSSARY.corridor}>Korridor</Term> {corridorWin(v.corridor)}
+          <Term text={GLOSSARY.wilson}>Intervall</Term> {s.arrived ? `${pctRange(s.winCI[0], s.winCI[1])} (${num((s.winRate - s.winCI[0]) * 100, 0).replace(/^/, '−')} / +${num((s.winCI[1] - s.winRate) * 100, 0)} Pkt.)` : '–'} · Hellgrün = <Term text={GLOSSARY.corridor}>Korridor</Term> {corridorWin(v.corridor)}
         </p>
         <dl class="facts">
           <dt>
@@ -92,7 +96,7 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
           <ul class="flaglist">
             {flags.map((f) => (
               <li key={f}>
-                <code>{f}</code> {FLAG_TEXT[f]}
+                <span title={f}>{FLAG_TEXT[f]}</span>
               </li>
             ))}
           </ul>
@@ -108,12 +112,12 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
 
       <section class="drawer-sec">
         <h3>Warum nicht gewonnen? ({lost} Läufe)</h3>
-        <ShareBars rows={Object.entries(s.defeatReasons).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ label: DEFEAT_REASON[k] ?? k, share: s.arrived ? n / s.arrived : 0, value: `${n} Läufe`, title: k }))} />
+        <ShareBars rows={Object.entries(s.defeatReasons).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ label: defeatReasonText(k), share: s.arrived ? n / s.arrived : 0, value: `${n} Läufe`, title: k }))} />
       </section>
 
       <section class="drawer-sec">
         <h3>Nebenziele</h3>
-        <ShareBars rows={Object.entries(s.side).map(([k, r]) => ({ label: k.replace(/^s_/, ''), share: r, value: pct(r), title: k }))} />
+        <ShareBars rows={Object.entries(s.side).map(([k, r]) => ({ label: sideName(k), share: r, value: pct(r), title: k }))} />
         <p class="muted small">Anteil der angekommenen Läufe, die das Nebenziel erfüllt haben.</p>
       </section>
 
@@ -191,7 +195,7 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
       </section>
 
       <footer class="drawer-foot">
-        <a class="btn" href={href('stufen-kurve', [expId], { node: cell.axes.node })}>
+        <a class="btn" href={href('stufen-kurve', [], { node: cell.axes.node, diff: cell.axes.difficulty })}>
           Stufen-Kurve für diese Mission
         </a>
         <a class="btn" href={href('protokolle', [expId, cell.key], { why: '1' })}>

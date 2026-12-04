@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { spreadLabels } from '../../src/devtools/lab/charts/LineChart';
 import { campaignPlayers, outsideSentences } from '../../src/devtools/lab/views/campaignData';
-import { clampNote, levelSentence, offsetLabel, sweepSeries, variantOf } from '../../src/devtools/lab/views/levelCurveData';
-import { playerRows } from '../../src/devtools/lab/views/strategiesData';
+import { clampNote, levelRows, levelRowLabel, levelSentence, offsetLabel, sweepSeries, variantOf } from '../../src/devtools/lab/views/levelCurveData';
+import { pairedVerdict, playerRows, signTestP } from '../../src/devtools/lab/views/strategiesData';
 import { summarizeRuns } from '../../src/lab/balanceStats';
 import type { CellResult, ExperimentResult, RunRow } from '../../src/lab/balanceTypes';
 import type { LabMeta } from '../../src/lab/balanceApi';
@@ -47,7 +47,7 @@ describe('level curve', () => {
     const text = levelSentence(sweepSeries(e, 'm1_1')[0], 'normal', 2);
     expect(text).toContain('ab Armee-Stufe 3 im Ziel');
     expect(text).toContain('erwartet: 2');
-    expect(text).toContain('Ab Stufe 4 ist es zu leicht');
+    expect(text).toContain('Ab Stufe 4: zu leicht');
     expect(text).toContain('Bei der erwarteten Stufe: zu schwer');
   });
 
@@ -62,6 +62,52 @@ describe('level curve', () => {
     expect(variantOf(c)).toBe('Waffe +2, befördert (a)');
     expect(clampNote(c)).toContain('nach unten');
     expect(offsetLabel(-2)).toBe('E−2');
+  });
+});
+
+describe('level curve with clamped armies', () => {
+  const syn = (off: number, level: number, wins: boolean[], status: CellResult['verdict']['status'], flags: string[] = []) =>
+    cell({ army: { kind: 'synthetic', level: { expectedOffset: off } }, armyLabel: offsetLabel(off), wins, status, flags, expected: 2, level });
+  const e = exp([
+    syn(-2, 1.5, [false, true, false, false], 'tooHard', ['level:belowUnit']),
+    syn(-1, 1.5, [false, true, false, false], 'tooHard', ['level:belowUnit']),
+    syn(0, 2.25, [true, true, true, true], 'ok'),
+    syn(1, 3, [true, true, true, true], 'tooEasy', ['downs:low']),
+  ]);
+
+  it('puts clamped armies at their real level and merges identical ones', () => {
+    const s = sweepSeries(e, 'm1_1')[0]!;
+    expect(s.points.map((p) => p.level)).toEqual([1.5, 2, 3]);
+    expect(s.points[0]!.clamped).toBe(true);
+    expect(s.points[0]!.offsets).toEqual([-2, -1]);
+    const rows = levelRows([s]);
+    expect(levelRowLabel(rows[0]!)).toBe('Stufe 1,5 (begrenzt)');
+    expect(Math.min(...rows.map((r) => r.level))).toBeGreaterThanOrEqual(1);
+  });
+
+  it('never counts a clamped point as the first level in the corridor', () => {
+    const ok = exp([syn(-1, 1.5, [true, true, true, true], 'ok', ['level:belowUnit']), syn(0, 2, [false, false, false, true], 'tooHard'), syn(1, 3, [true, true, true, true], 'ok')]);
+    const text = levelSentence(sweepSeries(ok, 'm1_1')[0], 'normal', 2);
+    expect(text).toContain('ab Armee-Stufe 3 im Ziel');
+    expect(text).toContain('tatsächlich Stufe 1,5');
+  });
+
+  it('names the deciding criterion and the doubt', () => {
+    const text = levelSentence(sweepSeries(e, 'm1_1')[0], 'normal', 2);
+    expect(text).toContain('kaum Niedergestreckte');
+    const doubt = exp([syn(0, 2, [true, false, true, true], 'tooHard', ['win:low', 'win:uncertain'])]);
+    expect(levelSentence(sweepSeries(doubt, 'm1_1')[0], 'normal', 2)).toContain('vermutlich zu schwer (niedrige Siegquote)');
+  });
+});
+
+describe('paired verdict', () => {
+  it('needs a significant difference, not a single flipped run', () => {
+    expect(pairedVerdict({ gained: 1, lost: 0 })).toBe('same');
+    expect(pairedVerdict({ gained: 1, lost: 2 })).toBe('same');
+    expect(pairedVerdict({ gained: 9, lost: 1 })).toBe('better');
+    expect(pairedVerdict({ gained: 0, lost: 8 })).toBe('worse');
+    expect(signTestP(0, 0)).toBe(1);
+    expect(signTestP(5, 5)).toBe(1);
   });
 });
 
@@ -110,7 +156,7 @@ describe('campaign', () => {
     expect(p!.steps[1]!.levelOff).toBe(true);
     const words = outsideSentences(p!, 1);
     expect(words.level[0]).toContain('zu stark');
-    expect(words.verdict[0]).toContain('zu viele Niedergestreckte');
+    expect(words.verdict[0]).toContain('zu schwer (viele Niedergestreckte)');
   });
 });
 
