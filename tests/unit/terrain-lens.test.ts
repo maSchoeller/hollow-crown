@@ -151,7 +151,7 @@ describe('costs from the path search', () => {
     const reach = reachable(data, s, u);
     expect(unitTileCost(data, s, u, [1, 5])).toBe(moveCost(data, s, u, [1, 5]));
     expect(reach.get(posKey([1, 5]))!.cost).toBe(unitTileCost(data, s, u, [1, 5]));
-    expect(unitTileCost(data, s, u, [2, 5])).toBe(0.5);
+    expect(unitTileCost(data, s, u, [2, 5])).toBe(0.8125);
     expect(unitTileCost(data, s, u, [0, 0])).toBeNull();
     const own = data.classes.skirmisher!.moveType;
     expect(otherMoveCosts(data, s, [1, 5], own).map((o) => o.moveType)).not.toContain(own);
@@ -170,20 +170,19 @@ describe('costs from the path search', () => {
 });
 
 describe('costMarks', () => {
-  it('dots from cost 2, the half pill below 1, nothing for plain cost and closed fields', () => {
+  it('dots from cost 2, nothing for a bridge (13/16 like the road), plain cost and closed fields', () => {
     const s = lane(['forest', 'bridge', 'plain', 'mountain']);
     const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
     const tiles: Pos[] = [[1, 5], [2, 5], [3, 5], [4, 5]];
     expect(costMarks(data, s, u, tiles)).toEqual([
       { at: [1, 5], pips: 2, label: null },
-      { at: [2, 5], pips: 0, label: '½' },
     ]);
   });
 
-  it('a road tile gets no pill: its 13/16 is shown by the lens stripes, not by a number', () => {
-    const s = lane(['road']);
+  it('a road, bridge or boardwalk tile gets no pill: its 13/16 is shown by the lens stripes, not by a number', () => {
+    const s = lane(['road', 'bridge', 'boardwalk', 'footbridge', 'rope_bridge']);
     const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
-    expect(costMarks(data, s, u, [[1, 5]])).toEqual([]);
+    expect(costMarks(data, s, u, [[1, 5], [2, 5], [3, 5], [4, 5], [5, 5]])).toEqual([]);
   });
 
   it('a heavier class shows the dots of its own cost', () => {
@@ -195,13 +194,13 @@ describe('costMarks', () => {
 });
 
 describe('restMovement ("noch n")', () => {
-  it('is the budget minus the cost of the way, as the walk pays it, halves included', () => {
+  it('is the budget minus the cost of the way, as the walk pays it, sixteenths included', () => {
     const s = lane(['plain', 'plain', 'bridge', 'road']);
     const u = place(data, s, 'player', 'vanguard', [0, 5], 'iron_sword');
     const reach = reachable(data, s, u);
     const w = walkPath(data, s, u, [[0, 5], [1, 5], [2, 5], [3, 5]]);
     expect(restMovement(data, s, u, reach, [3, 5])).toBe(moveBudget(data, s, u) - w!.cost);
-    expect(restMovement(data, s, u, reach, [3, 5])).toBe(1.5);
+    expect(restMovement(data, s, u, reach, [3, 5])).toBe(4 - 2 - 0.8125);
   });
 
   it('is null for a field outside the reach', () => {

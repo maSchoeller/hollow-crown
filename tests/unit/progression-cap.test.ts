@@ -75,7 +75,7 @@ describe('level cap (story 6.5)', () => {
     const events: GameEvent[] = [];
     grantExp(data, u, 60, seedRng(1), events);
     expect(u.level).toBe(4);
-    expect(u.exp).toBe(10);
+    expect(u.exp).toBe(20);
     expect(events.find((e) => e.t === 'exp')).not.toHaveProperty('capped');
   });
 

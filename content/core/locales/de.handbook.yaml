@@ -283,9 +283,9 @@ handbook:
       keywords: "Ebene, Gras, Straße, Brücke, Feld, offen"
     road_half:
       title: "Straße und Brücken"
-      text: "Straßen sind etwas schneller als offenes Gelände: Ein Straßenfeld kostet {road} Bewegung, ein Brückenfeld {bridge}. Wer lange auf der Straße bleibt, kommt etwa ein Feld weiter. Ein Rest an Bewegung bleibt stehen und zählt weiter."
+      text: "Straßen, Brücken und Stege sind etwas schneller als offenes Gelände: Ein Straßenfeld kostet {road} Bewegung, ein Brücken- oder Stegfeld ebenso {bridge}. Wer lange auf der Straße bleibt, kommt etwa ein Feld weiter. Ein Rest an Bewegung bleibt stehen und zählt weiter."
       where: "Die Gelände-Linse zeigt schnelle Felder als Streifen; die Feldkarte nennt die Kosten."
-      keywords: "Straße, Brücke, Weg, Kosten, halber Schritt, schnell, Bewegung"
+      keywords: "Straße, Brücke, Steg, Weg, Kosten, schnell, Bewegung"
     terrain_lens:
       title: "Gelände-Linse"
       text: "Die Linse färbt jedes Feld nach seiner Wirkung: Schutz, langsam, schnell, Schaden und gesperrt. Das Muster steht in der Legende unter der Kopfleiste, damit du es auch ohne Farbe erkennst. Ein Feld mit zwei Wirkungen zeigt beide. Tippst du ein Feld an, nennt die Feldkarte die Kosten für jede Gangart."

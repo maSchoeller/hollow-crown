@@ -125,7 +125,7 @@ entries:
     graphic: terrain
     terrain: [plain, grass, road, bridge, boardwalk, footbridge, rope_bridge, quay, field, relief, vault, torch]
     see: [terrain_cover, road_half, movement]
-  # Story 16.1: Brücken kosten einen halben Schritt, die Straße seit 2026-12-04 13/16; die Werte stammen aus terrain.yaml
+  # Story 16.1: Straße, Brücken und Stege kosten seit 2026-12-04 je 13/16; die Werte stammen aus terrain.yaml
   - id: road_half
     category: terrain
     icon: boot
