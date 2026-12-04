@@ -89,11 +89,27 @@ export function tileEffects(data: GameData, s: BattleState, p: Pos): TileEffect[
   return out;
 }
 
-/** A movement cost as the board writes it: whole points as they are, halves with "½" ("½", "2½"). */
+const FIFTHS = ['', '⅕', '⅖', '⅗', '⅘'] as const;
+
+/**
+ * A movement cost as the board writes it: whole points as they are, halves with "½" ("½", "2½"),
+ * any other fraction (road, 13/16) as the nearest fifth glyph ("⅘"), never as a decimal number.
+ */
 export function costLabel(cost: number): string {
   const whole = Math.floor(cost);
-  if (cost - whole === 0.5) return whole === 0 ? '½' : `${whole}½`;
-  return String(Math.round(cost * 100) / 100);
+  const frac = cost - whole;
+  if (frac === 0) return String(whole);
+  if (frac === 0.5) return whole === 0 ? '½' : `${whole}½`;
+  const fifths = Math.round(frac * 5);
+  if (fifths === 0) return String(whole);
+  if (fifths === 5) return String(whole + 1);
+  const glyph = FIFTHS[fifths]!;
+  return whole === 0 ? glyph : `${whole}${glyph}`;
+}
+
+/** The movement left, as the rest pill writes it: rounded down to a whole or half point, so it never promises a step the unit does not have. */
+export function restLabel(rest: number): string {
+  return costLabel(Math.floor(Math.max(0, rest) * 2) / 2);
 }
 
 /** What entering tile `p` costs this unit, with the cost overrides of its skills (as the path search has it); null = it cannot go there. */
@@ -114,7 +130,7 @@ export interface CostMark {
   at: Pos;
   /** dots to draw (one per movement point, from cost 2), 0 for none */
   pips: number;
-  /** "½" pill for a cost below 1 (road, bridge), else null */
+  /** "½" pill for a half-point cost (bridge), else null; the road (13/16) gets none, the lens stripes already mark it as fast */
   label: string | null;
 }
 
@@ -126,7 +142,7 @@ export function costMarks(data: GameData, s: BattleState, unit: BattleUnit, tile
     const cost = moveCost(data, s, unit, at, overrides);
     if (cost === null) continue;
     if (cost >= 2) out.push({ at, pips: Math.ceil(cost), label: null });
-    else if (cost > 0 && cost < 1) out.push({ at, pips: 0, label: costLabel(cost) });
+    else if (cost === 0.5) out.push({ at, pips: 0, label: costLabel(cost) });
   }
   return out;
 }

@@ -7,7 +7,7 @@
 # (Standard 0), cliff = Seitenwand earth|rock|wall (Standard earth), water = Wasserfläche darüber.
 - { id: plain,    def: 0, avoid: 0,   heal: 0,  flammable: false, ground: plain, cost: { foot: 1, armored: 1, mounted: 1, flier: 1, monster: 1 }, surface: dirt }
 - { id: grass,    def: 0, avoid: 0,   heal: 0,  flammable: true,  ground: grass, cost: { foot: 1, armored: 1, mounted: 1, flier: 1, monster: 1 }, surface: grass }
-# Straße (Entscheidung 2026-12-04, Straßen-Tempo war zu stark): 0.8125 = 13/16 je Feld, also bei Bewegung 5 bis 8 genau ein Feld mehr als auf ebenem Boden, bei 4 keines, nie mehr als eines (n Straßenfelder kosten 0.8125 n; Sechzehntel rechnen exakt). 1 = kein Vorteil. Brücken und Stege bleiben bei 0.5.
+# Straße (Entscheidung 2026-12-04, Straßen-Tempo war zu stark): 0.8125 = 13/16 je Feld, also bei Bewegung 5 bis 8 genau ein Feld mehr als auf ebenem Boden, bei 4 keines, bis Bewegung 8 nie mehr als eines, ab 9 bis zu zwei (n Straßenfelder kosten 0.8125 n; Sechzehntel rechnen exakt). 1 = kein Vorteil. Brücken und Stege bleiben bei 0.5.
 - { id: road,     def: 0, avoid: 0,   heal: 0,  flammable: false, ground: road,  cost: { foot: 0.8125, armored: 0.8125, mounted: 0.8125, flier: 0.8125, monster: 0.8125 }, surface: road }
 - { id: forest,   def: 1, avoid: 20,  heal: 0,  flammable: true,  ground: grass, prop: tree, cost: { foot: 2, armored: 3, mounted: 3, flier: 1, monster: 2 }, surface: grass }
 - { id: sand,     def: 0, avoid: 5,   heal: 0,  flammable: false, ground: sand,  cost: { foot: 2, armored: 3, mounted: 3, flier: 1, monster: 2 }, surface: sand }

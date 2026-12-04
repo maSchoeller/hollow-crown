@@ -52,7 +52,7 @@ describe('terrain.yaml: halves', () => {
 });
 
 describe('halves in the reach of a unit', () => {
-  it('a unit with MOV m walks 2m road tiles', () => {
+  it('a unit with MOV m walks 2m bridge tiles', () => {
     const s = lane(row(14, 'bridge'));
     const u = walker(s, 'vanguard');
     expect(moveBudget(data, s, u)).toBe(4);
@@ -62,7 +62,7 @@ describe('halves in the reach of a unit', () => {
     expect(reach.has(posKey([9, 5]))).toBe(false);
   });
 
-  it('a spare half point pays for one more road tile, never for a tile that costs 1', () => {
+  it('a spare half point pays for one more bridge tile, never for a tile that costs 1', () => {
     const s = lane([...row(7, 'bridge'), 'plain', 'bridge', 'bridge']);
     const reach = reachable(data, s, walker(s, 'vanguard'));
     expect(reach.get(posKey([7, 5]))?.cost).toBe(3.5);
@@ -105,7 +105,7 @@ describe('Restbewegung noch 1½', () => {
 });
 
 describe('walkPath (planned way)', () => {
-  it('accepts 2m road tiles and refuses one more', () => {
+  it('accepts 2m bridge tiles and refuses one more', () => {
     const s = lane(row(14, 'bridge'));
     const u = walker(s, 'vanguard');
     expect(walkPath(data, s, u, along(8))?.cost).toBe(4);
@@ -114,7 +114,7 @@ describe('walkPath (planned way)', () => {
 });
 
 describe('danger zone', () => {
-  it('a foe on the road threatens 2m road tiles plus its reach', () => {
+  it('a foe on the road threatens 2m bridge tiles plus its reach', () => {
     const s = lane(row(14, 'bridge'));
     const foe = place(data, s, 'enemy', 'vanguard', [0, 5], 'iron_lance');
     foe.ai = { profile: 'aggressive' };
@@ -146,7 +146,7 @@ describe('enemy AI', () => {
     expect(to).toEqual([8, 6]); // 5½ of MOV 6 over the road, beside the goal; the plain row would end at (6,5)
   });
 
-  it('the AI phase walks eight road tiles in one turn', () => {
+  it('the AI phase walks eight bridge tiles in one turn', () => {
     const s = lane(row(14, 'bridge'));
     const foe = place(data, s, 'enemy', 'vanguard', [0, 5], 'iron_lance');
     foe.ai = { profile: 'aggressive' };
@@ -186,13 +186,21 @@ describe('road: about one tile of advantage (decision 2026-12-04)', () => {
     for (const id of ['gate', 'quay']) expect(data.terrain[id]!.cost.foot, id).toBe(1);
   });
 
-  it('a unit that walks only road gains one tile over plain ground at MOV 5 to 8, none at MOV 3 and 4, never more', () => {
+  it('a unit that walks only road gains one tile over plain ground at MOV 5 to 8, none at MOV 3 and 4, at most two from MOV 9 (haste scroll, feather)', () => {
     for (let mov = 3; mov <= 8; mov++) expect(farthest(row(14, 'road'), mov) - farthest(row(14, 'plain'), mov), `MOV ${mov}`).toBe(mov <= 4 ? 0 : 1);
+    for (let mov = 9; mov <= 11; mov++) expect(farthest(row(14, 'road'), mov) - farthest(row(14, 'plain'), mov), `MOV ${mov}`).toBe(2);
   });
 
   it('a road tile met on the way gives nothing: one or two road tiles among plain ground do not buy a tile at MOV 4', () => {
     expect(farthest(['plain', 'road', 'plain', 'plain', 'plain', 'plain'], 4)).toBe(4);
     expect(farthest(['road', 'plain', 'road', 'plain', 'plain', 'plain'], 4)).toBe(4);
+  });
+
+  it('brief contact with the road buys nothing where a full road would: one to five road tiles (it takes six to gain a tile)', () => {
+    for (const [mov, max] of [[5, 5], [6, 5], [8, 5]] as const) {
+      expect(farthest(row(14, 'road'), mov), `full road MOV ${mov}`).toBe(mov + 1);
+      for (let n = 1; n <= max; n++) expect(farthest([...Array<string>(n).fill('road'), 'plain'], mov), `${n} road tiles, MOV ${mov}`).toBe(mov);
+    }
   });
 
   it('walk, reach and the move command agree on the sixteenths (the sums are exact)', () => {

@@ -463,13 +463,15 @@ function healPlan(data: GameData, s: BattleState, u: BattleUnit, origins: Pos[])
 /**
  * On `defend` and `survive` the player wins by waiting, so a foe must not wait for him: a `trigger` unit that nobody has come
  * close to wakes by itself and takes its `then` profile, at its own `wakeTurn` or else at `ai.sleeperWakePercent` of the
- * mission's rounds.
+ * mission's rounds. A unit with its own `wakeTurn` wakes by it on any kind of mission.
  */
 export function wakesByTime(data: GameData, s: BattleState, u: BattleUnit): boolean {
+  // an own `wakeTurn` counts on every map (review 2026-12-04: it keeps the last sleepers of a rout from being chased through ten rounds)
+  if (u.ai?.wakeTurn !== undefined) return s.turn >= u.ai.wakeTurn;
   // the map's goal, not the active one: after a change to escape (story 11.8) the rounds of the survive part still wake sleepers
   const v = mapOf(data, s).objectives.victory;
   if (v.type !== 'defend' && v.type !== 'survive') return false;
-  return s.turn >= (u.ai?.wakeTurn ?? Math.ceil((v.turns * data.balance.ai.sleeperWakePercent) / 100));
+  return s.turn >= Math.ceil((v.turns * data.balance.ai.sleeperWakePercent) / 100);
 }
 
 /** A `trigger` unit that has not woken up yet (and does not by time either). */

@@ -96,6 +96,7 @@ function cellRow(c: CellResult): string[] {
     `${s.arrived}/${s.n}`,
     s.arrived ? `${pct(s.winRate)} [${pct(s.winCI[0])}-${pct(s.winCI[1])}]` : '-',
     s.arrived ? s.downsAvg.toFixed(2) : '-',
+    s.arrived ? (s.deathsAvg ?? 0).toFixed(2) : '-',
     s.arrived ? pct(s.lordDownRate) : '-',
     s.turns.p50?.toString() ?? '-',
     `${c.army.levelAvg.toFixed(1)}/${c.army.expectedLevel}`,
@@ -104,13 +105,13 @@ function cellRow(c: CellResult): string[] {
   ];
 }
 
-const HEAD = ['cell', 'arr/n', 'win % [95% CI]', 'downs', 'lord%', 't p50', 'lvl/exp', 'side %', 'verdict'];
+const HEAD = ['cell', 'arr/n', 'win % [95% CI]', 'downs', 'dead', 'lord%', 't p50', 'lvl/exp', 'side %', 'verdict'];
 
 function printTable(cells: CellResult[]): void {
   const rows = [HEAD, ...cells.map(cellRow)];
   const w = HEAD.map((_, i) => Math.max(...rows.map((r) => r[i]!.length)));
   rows.forEach((r, ri) => {
-    console.log(r.map((x, i) => pad(x, w[i]!, i >= 1 && i <= 6)).join('  ').trimEnd());
+    console.log(r.map((x, i) => pad(x, w[i]!, i >= 1 && i <= 7)).join('  ').trimEnd());
     if (ri === 0) console.log(w.map((n) => '-'.repeat(n)).join('  '));
   });
   if (cells.some((c) => c.cached)) console.log('* from the cache');

@@ -231,10 +231,10 @@ describe('battle', () => {
       if (s.outcome) break;
     }
   });
-  // played on easy: the default auto player loses the prologue on normal since the roads got slower (2026-12-04); these tests are about replay and campaign, not the combat
-  const easyStart = () => beginBattle(data, { ...campaign, settings: { ...campaign.settings, difficulty: 'easy' } }, 'prologue', campaign.roster.map((u) => u.id)).state;
+  // played on normal (review 2026-12-04: the tests had moved to easy for a regression that no longer exists; `pnpm sim prologue --runs 16` wins 100 %)
+  const normalStart = () => beginBattle(data, { ...campaign, settings: { ...campaign.settings, difficulty: 'normal' } }, 'prologue', campaign.roster.map((u) => u.id)).state;
   it('replays deterministically (concept/13 acceptance 10)', () => {
-    const start = easyStart();
+    const start = normalStart();
     const a = autoplay(data, start);
     let s = start;
     for (const cmd of a.log) s = applyCommand(data, s, cmd).state;
@@ -242,7 +242,7 @@ describe('battle', () => {
     expect(a.state.outcome).toBe('victory');
   });
   it('finishing a victory advances the campaign', () => {
-    const { state } = autoplay(data, easyStart());
+    const { state } = autoplay(data, normalStart());
     const { campaign: c, result } = finishBattle(data, campaign, state);
     expect(result.outcome).toBe('victory');
     expect(c.completed).toContain('prologue');

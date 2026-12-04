@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import {
   costLabel,
+  restLabel,
   costMarks,
   hasSpecialTerrain,
   lensKinds,
@@ -128,6 +129,19 @@ describe('costLabel', () => {
     expect(costLabel(3)).toBe('3');
     expect(costLabel(0)).toBe('0');
   });
+
+  it('writes the road cost 13/16 as a fifth glyph, never as a decimal number', () => {
+    expect(costLabel(0.8125)).toBe('⅘');
+    expect(costLabel(1.8125)).toBe('1⅘');
+    expect(costLabel(0.8125)).not.toMatch(/[.,]/);
+  });
+
+  it('rounds the rest down to whole or half points', () => {
+    expect(restLabel(5 - 3 * 0.8125)).toBe('2½');
+    expect(restLabel(4 - 4 * 0.8125)).toBe('½');
+    expect(restLabel(2)).toBe('2');
+    expect(restLabel(0.3)).toBe('0');
+  });
 });
 
 describe('costs from the path search', () => {
@@ -164,6 +178,12 @@ describe('costMarks', () => {
       { at: [1, 5], pips: 2, label: null },
       { at: [2, 5], pips: 0, label: '½' },
     ]);
+  });
+
+  it('a road tile gets no pill: its 13/16 is shown by the lens stripes, not by a number', () => {
+    const s = lane(['road']);
+    const u = place(data, s, 'player', 'skirmisher', [0, 5], 'iron_sword');
+    expect(costMarks(data, s, u, [[1, 5]])).toEqual([]);
   });
 
   it('a heavier class shows the dots of its own cost', () => {
