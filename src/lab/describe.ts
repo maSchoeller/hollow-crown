@@ -134,7 +134,7 @@ export const SENTENCES = {
   decPursue: 'Grund: setzt nach dem Angriff auf ein sichereres Feld nach ({note})',
   decGive: 'Grund: gibt {t} einen Heiltrank ({note})',
   decItem: 'Grund: setzt einen Gegenstand ein ({note})',
-  // decisions and tags of the tactics track (placeholders)
+  // decisions and tags of the tactics track
   decPhase: 'Gemeinsamer Plan der Phase: {note}',
   tagFocus: 'Gemeinsames Ziel: die Gruppe konzentriert ihren Schaden auf {t}',
   tagFocusBy: 'Gemeinsames Ziel: Die Gruppe kann {t} in dieser Phase erledigen ({n} Figuren), den letzten Schlag führt {f}',
@@ -145,7 +145,7 @@ export const SENTENCES = {
   tagLethal: 'Auf diesem Feld könnten die Gegner die Figur zusammen töten: sie sucht das sicherste erreichbare Feld',
   tagTerrain: 'Gelände: wählt unter gleich nahen Feldern das mit dem besseren Gelände',
   tagDangerDamage: 'Gefahr: nach erwartetem Schaden bewertet statt nach der Zahl der Gegner',
-  // decisions and tags of the side-objective track (placeholders)
+  // decisions and tags of the side-objective track
   decSide: 'Nebenziel: {note}',
   tagSide: 'Nebenziel „{id}“ bestimmt diesen Zug',
   tagSideVillage: 'Nebenziel „{id}“: geht zum Dorf, um es zu besuchen',

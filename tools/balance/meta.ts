@@ -35,7 +35,7 @@ export const STYLE_KNOBS: Array<Omit<StyleKnob, 'default'>> = [
   { key: 'errandDanger', label: 'Bedrohung für Besorgungen', hint: 'Wie viel Bedrohung eine Figur für Dörfer, Gespräche und Truhen annimmt.', type: 'number', min: 0, max: 6, step: 1 },
   { key: 'chests', label: 'Alle Truhen jagen', hint: 'Sammelt jede Truhe der Karte, nicht nur die der Schatz-Missionen.', type: 'boolean', min: 0, max: 1, step: 1 },
   { key: 'mistakes', label: 'Fehlzüge', hint: 'Anteil der Züge, in denen eine schlechtere Wahl getroffen wird (0 = nie).', type: 'number', min: 0, max: 1, step: 0.05 },
-  // Realismus-Schalter (Arbeit 2026-12-04): alle aus = die bisherige KI. Die Hinweise tragen den Satz "Noch ohne Wirkung", bis der Schalter eingebaut ist; wer ihn einbaut, streicht ihn.
+  // Realismus-Schalter (Arbeit 2026-12-04): alle aus = die bisherige KI.
   {
     key: 'finishDowned',
     label: 'Niedergestreckte',

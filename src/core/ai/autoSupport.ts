@@ -301,8 +301,11 @@ function commandPlans(c: UnitCtx): readonly Plan[] {
   const acted = s.units.filter((o) => active(o) && o.pos && o.acted && o.team === u.team && o.uid !== u.uid);
   const worth = new Map<string, number>();
   const plans: Plan[] = [];
+  const limit = dangerLimit(c);
   for (const to of c.dests) {
     if (!acted.some((o) => dist(o.pos!, to) === 1)) continue;
+    // integration: the ally's attack score is large, so the danger discount of the plan list cannot hold back a unit that must not fall
+    if (threat(c, to) > limit) continue;
     const opt = availableActions(data, s, u, to).find((o) => o.kind === 'command');
     for (const target of opt?.targets ?? []) {
       if (!worth.has(target)) worth.set(target, bestPlan(c, getUnit(s, target)));

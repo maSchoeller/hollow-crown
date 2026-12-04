@@ -209,6 +209,21 @@ describe('rally and command', () => {
   });
 });
 
+describe('integration: support and danger', () => {
+  it('a unit that must survive gives no command from a threatened tile, a free one does when the threat is within its limit', () => {
+    const s = only(scenario('ai-support-rally'), 'avatar');
+    unit(s, 'lab_a').pos = [7, 15];
+    unit(s, 'lab_a').hp = 3;
+    const avatar = unit(s, 'avatar');
+    const base = ctxOf(s, avatar, { support: true });
+    const everywhere = new Map(base.dests.map((d) => [posKey(d), 1] as [string, number]));
+    const calmCmd = supportPlans(base).filter((p) => p.action.kind === 'command');
+    expect(calmCmd.length).toBeGreaterThan(0);
+    expect(supportPlans({ ...base, danger: everywhere, vip: true }).filter((p) => p.action.kind === 'command')).toHaveLength(0);
+    expect(supportPlans({ ...base, danger: everywhere }).filter((p) => p.action.kind === 'command').length).toBeGreaterThan(0);
+  });
+});
+
 describe('allyHeal', () => {
   const brenna = (s: BattleState) => unit(s, 'brenna');
   const tobin = (s: BattleState) => unit(s, 'tobin');
