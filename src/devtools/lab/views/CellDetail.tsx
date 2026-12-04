@@ -77,6 +77,10 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
           <dd>
             {pct(s.lordDownSurvivedRate)} der Siege <span class="muted">(Grenze {pct(meta?.lordDownMax ?? 0.25)})</span>
           </dd>
+          <dt>
+            <Term text={GLOSSARY.lastStand}>Letztes Aufbäumen</Term>
+          </dt>
+          <dd>{pct(s.lastStandRate ?? 0)} der Läufe <span class="muted">(Fürst auf 1 TP gehalten, in „Lord-Fall“ nicht gezählt)</span></dd>
           <dt>Runden der Siege</dt>
           <dd>{s.turns.p50 !== null ? `Median ${s.turns.p50} (p10 ${s.turns.p10}, p90 ${s.turns.p90}) Runden` : '–'}</dd>
           <dt>

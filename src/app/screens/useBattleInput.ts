@@ -1,5 +1,5 @@
 /** Input handling of the battle screen (Battle.tsx). */
-import { type Action, type ActionOption, type BattleUnit, type Command, type Pos, active, availableActions, classPreview, destinations, healTiles, itemDef, itemTargets, killMarks, longPressView, perilWarnings, posKey, pursueReach, samePos, unitAt } from '../../core';
+import { type Action, type ActionOption, type BattleUnit, type Command, type Pos, active, availableActions, classPreview, destinations, healTiles, itemDef, itemTargets, killMarks, lastStandReady, longPressView, perilWarnings, posKey, pursueReach, samePos, unitAt } from '../../core';
 import type { KillKind } from '../../render/board/badges';
 import { overviewTap } from './largeMap';
 import { backFromMoved, selectMode, tileModeTiles } from './battleMode';
@@ -28,7 +28,7 @@ export function useBattleInput(b: BattleScreen, ov: BoardOverlays, run: (cmd: Co
   useEffect(() => {
     const m = new Map<string, KillKind>();
     for (const k of kills) m.set(k.target, k.flees ? (k.kind === 'hit' ? 'flee' : 'fleeCrit') : k.kind);
-    for (const uid of perils) m.set(uid, 'warn');
+    for (const uid of perils) m.set(uid, lastStandReady(data, s, unit(uid)) ? 'hold' : 'warn');
     boardRef.current?.setMarks(m);
   }, [kills, perils]);
 

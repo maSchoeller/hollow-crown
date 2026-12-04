@@ -9,7 +9,7 @@ import type { LegibilityDef, Team } from '../../core';
 import './badges.css';
 
 export type HpBarMode = 'always' | 'hurt' | 'off';
-export type KillKind = 'hit' | 'crit' | 'flee' | 'fleeCrit' | 'warn';
+export type KillKind = 'hit' | 'crit' | 'flee' | 'fleeCrit' | 'warn' | 'hold';
 
 export interface BadgeUnit {
   team: Team;
@@ -57,6 +57,10 @@ const SKULL =
   '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" class="b-bg"/><path class="b-half" d="M11 2a9 9 0 0 1 0 18z"/>' +
   '<path class="b-skull" d="M6 10.5a5 5 0 0 1 10 0v2.5h-2v2h-6v-2h-2z"/><circle cx="9" cy="11" r="1.3" class="b-eye"/><circle cx="13" cy="11" r="1.3" class="b-eye"/>' +
   '<text x="17.5" y="8" class="b-bang">!</text></svg>';
+/** a lord in danger whose last stand will hold once: shield with a tick instead of the skull */
+const HOLD =
+  '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" class="b-bg"/><path class="b-half" d="M11 2a9 9 0 0 1 0 18z"/>' +
+  '<path class="b-skull" d="M11 4.5 17 7v4.2c0 3.2-2.4 5.6-6 6.8-3.6-1.2-6-3.6-6-6.8V7z"/></svg>';
 const FLEE =
   '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" class="b-bg"/><path class="b-half" d="M11 2a9 9 0 0 1 0 18z"/>' +
   '<path class="b-skull" d="M5 12h8m-3-4 4 4-4 4M15 6v10" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -198,7 +202,7 @@ export class Badges {
       b.fill.style.width = `${look.share * 100}%`;
     }
     b.mark.className = `hc-badge__mark${mark ? ` is-${mark}` : ''}`;
-    b.mark.innerHTML = !mark ? '' : mark === 'flee' || mark === 'fleeCrit' ? FLEE : SKULL;
+    b.mark.innerHTML = !mark ? '' : mark === 'flee' || mark === 'fleeCrit' ? FLEE : mark === 'hold' ? HOLD : SKULL;
     b.check.innerHTML = done ? CHECK : '';
     b.check.classList.toggle('is-done', done);
     b.veil.innerHTML = veil ? VEIL : '';

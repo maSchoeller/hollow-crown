@@ -19,7 +19,7 @@ import {
   type Team,
 } from '../../core';
 import { mapOf, sideObjectiveDone, sideObjectiveProgress, sideObjectiveSpots, sideSubject } from '../../core/battle/objectives';
-import { bleedsOut } from '../../core/rules/effects';
+import { bleedsOut, hasLastStand } from '../../core/rules/effects';
 import { t } from '../../i18n';
 import { ElementIcon, Icon, TriMark } from '../../ui/icons';
 import { itemName, unitName } from '../../ui/components';
@@ -227,6 +227,12 @@ export function UnitCardB({ data, state, u, hp, onClick }: { data: GameData; sta
             <span class="hud-chip hud-chip--bleed">
               <PulseMark />
               {t('ui.hud.bleed', { n: Math.max(0, data.balance.death.bleedOutTurns - (u.bleed ?? 0)) })}
+            </span>
+          )}
+          {hasLastStand(data, state, u) && (
+            <span class={`hud-chip hud-chip--stand${u.lastStandUsed ? ' is-used' : ''}`}>
+              {t(u.lastStandUsed ? 'ui.hud.lastStandUsed' : 'ui.hud.lastStandReady')}
+              <HelpStone anchor="lastStand" />
             </span>
           )}
           {u.status.map((x) => (
@@ -530,7 +536,7 @@ export function ForecastCard({
       </span>
     );
   };
-  const hpCell = (s: Forecast['attacker'], u: BattleUnit, after: number, flees: boolean) => (
+  const hpCell = (s: Forecast['attacker'], u: BattleUnit, after: number, flees: boolean, stands: boolean) => (
     <span class="hud-fc__hp">
       <span class={`hud-hp${flees ? ' is-flees' : ''}`}>
         {s.hpBefore} →{' '}
@@ -541,6 +547,7 @@ export function ForecastCard({
         ) : (
           after
         )}
+        {!flees && stands && <small class="hud-fc__stand"> {t('ui.battle.preview.lastStand')}</small>}
       </span>
       <span class={`hud-bar ${teamClass(u.team)}`}>
         <i class="hud-bar__keep" style={{ width: `${Math.max(0, Math.min(100, (after / Math.max(1, s.maxHp)) * 100))}%` }} />
@@ -575,9 +582,9 @@ export function ForecastCard({
           {val(f.defender, 'crit')}
         </div>
         <div class="hud-fc__row">
-          {hpCell(f.attacker, a, f.attackerHpAfter, f.attackerFlees)}
+          {hpCell(f.attacker, a, f.attackerHpAfter, f.attackerFlees, f.attackerStands)}
           <span class="hud-l1">{t('ui.fc.hpAfter')}</span>
-          {hpCell(f.defender, d, f.defenderHpAfter, f.defenderFlees)}
+          {hpCell(f.defender, d, f.defenderHpAfter, f.defenderFlees, f.defenderStands)}
         </div>
       </div>
       <StatusLine data={data} side={f.attacker} knockbackBlocked={f.attacker.knockback?.blocked} />

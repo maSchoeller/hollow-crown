@@ -83,7 +83,8 @@ Der Proof of Concept (Prolog, Kap. 1–2) hat Kampfgefühl und Bedienung bestät
 ### Sieg und Niederlage
 
 - **Mission gewonnen:** Hauptziel erfüllt (siehe Missionsziele). Leutnants und Bosse mit Fluchtregel gelten als besiegt, sobald sie geflohen sind.
-- **Mission verloren:** Avatar oder Lucan fällt auf 0 TP; ein Schutzziel fällt (`defend`, `escort`, `protect_npc` als Pflicht); bei `defend` erreicht ein Gegner das Verteidigungsfeld; bei `treasure` läuft das Rundenlimit ab. `survive` gewinnt man durch Erreichen des Rundenlimits. **`defend` und `survive` enden vorzeitig mit dem Sieg**, sobald kein Gegner mehr auf dem Feld steht und keine Verstärkungswelle oder kein Spawn-Trigger mehr aussteht (leere Runden müssen nicht übersprungen werden); ein gefallenes Schutzziel verliert weiterhin zuerst.
+- **Mission verloren:** Avatar oder Lucan fällt auf 0 TP (auf Leicht und Normal erst beim zweiten tödlichen Treffer, siehe „Letztes Aufbäumen“); ein Schutzziel fällt (`defend`, `escort`, `protect_npc` als Pflicht); bei `defend` erreicht ein Gegner das Verteidigungsfeld; bei `treasure` läuft das Rundenlimit ab. `survive` gewinnt man durch Erreichen des Rundenlimits. **`defend` und `survive` enden vorzeitig mit dem Sieg**, sobald kein Gegner mehr auf dem Feld steht und keine Verstärkungswelle oder kein Spawn-Trigger mehr aussteht (leere Runden müssen nicht übersprungen werden); ein gefallenes Schutzziel verliert weiterhin zuerst.
+- **Letztes Aufbäumen des Fürsten (Produktinhaber 2026-12-04):** Auf **Leicht und Normal** bleibt Avatar oder Lucan beim ersten tödlichen Treffer eines Kampfes mit 1 TP stehen, einmal je Kampf und Figur, gleich welche Quelle (Angriff, Gegenschlag, Zauber, Falle, Gelände, Brand). Der Schlagabtausch, in dem das geschieht, endet für ihn an dieser Stelle (kein zweiter Schlag, kein Rückstoß, keine Statuswirkung derselben Begegnung). Ein Banner „Rhen bäumt sich auf!“ mit der Zeile, dass der nächste Treffer die Niederlage bedeutet, die Einheitenkarte zeigt „Aufbäumen bereit/verbraucht“. Auf Leicht und Normal lassen die Gegner den Fürsten für den Rest der Gegnerphase in Ruhe, in der sein Aufbäumen ausgelöst wurde, damit die Warnung immer eine Spielerphase erreicht. Kampfvorschau, Gefahrenanzeige und Gegner-KI rechnen mit derselben Regel (kein Kill, der nicht möglich ist). **Schwer:** 0 TP = sofort Niederlage. Nur Figuren mit `mustSurvive` (die Fürsten); Schutzziele (`escort`, `defend`, `protect_npc`) und Heimsuchungen sind ausgenommen. Schalter `difficulty.<stufe>.lordLastStand` in `balance.yaml`.
 - **Neustart:** setzt alles auf den Missionsbeginn bzw. Rundenbeginn zurück, auch Tode.
 
 | Tod-Modus | Runde neu starten | Mission neu starten | Spielstände |
@@ -103,12 +104,12 @@ Der Proof of Concept (Prolog, Kap. 1–2) hat Kampfgefühl und Bedienung bestät
 Die Kampfregeln des Proof of Concept gelten unverändert; Formeln und alle Werte in `extract-01-decisions.md`:
 
 - **Zug:** Phasen Spieler → Gegner → Dritte Partei; je Einheit Bewegung + 1 Aktion; Bewegung bis zur Aktion zurücknehmbar.
-- **Treffer/Schaden/Krit:** Treffer = Hit + 2×SKL + ⌊LCK/2⌋ ± 15; Ausweichen = 2×AS + LCK + Gelände; die Trefferchance ist der Mittelwert aus 2 Würfen. Schaden = ⌊(Angriff × Eff + Dreieck ± 1 − DEF/RES) × Element⌋. Krit = Crit + ⌊SKL/2⌋ − LCK, ×3. Doppelangriff ab 4 AS Vorsprung.
-- **Waffendreieck** Schwert > Axt > Lanze > Schwert (±15 Treffer, ±1 Schaden); **Effektivität** ×3 Mt.
+- **Treffer/Schaden/Krit:** Treffer = Hit + 2×SKL + ⌊LCK/2⌋ ± 20; Ausweichen = 2×AS + LCK + Gelände; die Trefferchance ist der Mittelwert aus 2 Würfen. Schaden = ⌊(Angriff × Eff + Dreieck ± 2 − DEF/RES) × Element⌋. Krit = Crit + ⌊SKL/2⌋ − LCK, ×3. Doppelangriff ab 4 AS Vorsprung.
+- **Waffendreieck** Schwert > Axt > Lanze > Schwert (±20 Treffer, ±2 Schaden; Produktinhaber 2026-12-04, vorher ±15 und ±1: das Dreieck soll die Aufstellung spürbar lenken); **Effektivität** ×3 Mt.
 - **Elemente** Feuer > Wind > Erde > Wasser > Feuer, Licht ↔ Dunkel (×1,2 / ×0,8), Element + Dreieck max. +40 %.
 - **Status** (2 Runden): Brennen 10 % max. TP, Nass −3 SPD, Verlangsamt −1 MOV, Rückstoß 1 Feld.
 - **Supports** C/B/A/S mit Nachbarbonus, Tandem ab B (50 %), Schutz ab A (20 %/30 %), Trauer −10 Treffer für 3 Missionen.
-- **Tod-Modi:** Klassik sofort tot; Standard niedergestreckt → Bergen (Narbe) → sonst Tod; Casual Rückzug ohne Narbe. Avatar oder Lucan bei 0 TP = Niederlage.
+- **Tod-Modi:** Klassik sofort tot; Standard niedergestreckt → Bergen (Narbe) → sonst Tod; Casual Rückzug ohne Narbe. Avatar oder Lucan bei 0 TP = Niederlage (Leicht/Normal: erst nach dem Letzten Aufbäumen, s. „Sieg und Niederlage“).
 - **Verbluten (Standard):** Niedergestreckte sterben nach **3 eigenen Phasen** ohne Bergen; jeder weitere Treffer tötet sofort; der Zähler ist sichtbar. Nach 2 Narben ist der nächste 0-TP-Fall tödlich.
 - **Befehl** (Avatar) und **Sammelruf** (Lucan), je 1×/Karte.
 
@@ -164,13 +165,13 @@ Tippen zum Wählen mit Geistervorschau, Aktionsleiste unten; Bewegung bis zur Ak
 
 - Quadratisches Raster, 4 Richtungen, keine Diagonalen. Reichweiten werden in Feldschritten gezählt (Manhattan).
 - **Höhe (Entscheidung 2026-11-04):** 3 Stufen (Feld; Wehrgang, Dach, Terrasse; Turm, Felsnase). Stufenwechsel nur über Rampe (alle), Treppe (ohne Reiter), Leiter (nur zu Fuß). Die Leiter lehnt an der Wand zwischen zwei Feldern (Entscheidung 2026-11-08): Das Feld davor bleibt gewöhnlicher Boden für alle, nur das Klettern über diese Kante ist auf Fuß beschränkt und kostet 1 Bewegung extra. Fernkampf von oben +1 Reichweite; Nahkampf nur auf gleicher Stufe oder bei 1 Stufe Unterschied an Rampe und Treppe. Flieger wechseln die Stufe frei; die Nahkampfregel gilt für keinen Kampf, an dem ein Flieger beteiligt ist, als Angreifer, Ziel oder beim Konter.
-- **Straßen und Brücken (Produktinhaber 2026-11-21, Thema 7; Straße geändert 2026-12-04):** Brücken und Stege kosten für alle Bewegungsarten und beide Seiten ½. Die Straße kostet seit 2026-12-04 **13/16 je Feld** (`content/core/terrain.yaml`, Eintrag `road`; 1 = kein Vorteil): Wer nur auf Straße zieht, kommt bei Bewegung 5 bis 8 genau ein Feld weiter als auf ebenem Boden, bei Bewegung 4 gleich weit, bis Bewegung 8 nie mehr als ein Feld (ab Bewegung 9 bis zu zwei, etwa mit Eilrolle, Flügelknappe oder Pegasusritter mit Bonus); eine Straße, die man nur streift, bringt nichts. Sechzehntel rechnen im Pfadcode exakt. Tor, Rampe und Treppe bleiben bei 1. Auf dem Brett steht die Straße ohne Zahl als schnelles Feld (Streifen der Gelände-Linse; die Feldkarte schreibt ⅘), die Restanzeige „noch n“ rundet auf ganze oder halbe Punkte ab; ein Feld mit Kosten 1 braucht dann eine ganze Bewegung. Gegner nutzen die Straßen genauso; Karten, die dadurch aus dem Siegkorridor fallen (Sim 2026-11-21: Prolog, 1-2, 2-1, 2-8), werden über Weckrunden und Startpositionen nachgezogen.
+- **Straßen und Brücken (Produktinhaber 2026-11-21, Thema 7; Straße geändert 2026-12-04):** Straße, Brücken, Stege und Hängebrücken kosten seit 2026-12-04 für alle Bewegungsarten und beide Seiten **13/16 je Feld** (vorher kosteten Brücken und Stege ½; Produktinhaber 2026-12-04: Brücken zählen wie Straßen, einen Schritt Vorteil statt halber Kosten; die Einträge `bridge`, `boardwalk`, `footbridge`, `rope_bridge`, wer sie betreten darf, bleibt unverändert) (`content/core/terrain.yaml`, Eintrag `road`; 1 = kein Vorteil): Wer nur auf Straße zieht, kommt bei Bewegung 5 bis 8 genau ein Feld weiter als auf ebenem Boden, bei Bewegung 4 gleich weit, bis Bewegung 8 nie mehr als ein Feld (ab Bewegung 9 bis zu zwei, etwa mit Eilrolle, Flügelknappe oder Pegasusritter mit Bonus); eine Straße, die man nur streift, bringt nichts. Sechzehntel rechnen im Pfadcode exakt. Tor, Rampe und Treppe bleiben bei 1. Auf dem Brett stehen Straße und Brücken ohne Zahl als schnelles Feld (Streifen der Gelände-Linse; die Feldkarte schreibt ⅘), die Restanzeige „noch n“ rundet auf ganze oder halbe Punkte ab; ein Feld mit Kosten 1 braucht dann eine ganze Bewegung. Gegner nutzen die Straßen genauso; Karten, die dadurch aus dem Siegkorridor fallen (Sim 2026-11-21: Prolog, 1-2, 2-1, 2-8), werden über Weckrunden und Startpositionen nachgezogen.
 - Durch Verbündete darf man hindurchziehen, aber nicht auf ihnen stehen bleiben. Gegner blockieren, auch niedergestreckte.
 - Angriffe brauchen keine Sichtlinie. Im Nebel blockieren Mauern und geschlossene Türen die Sicht `[ASSUMPTION]`.
 
 | Gelände | Fuß | Gepanzert | Beritten | Flieger | Monster |
 |---|---|---|---|---|---|
-| Brücke | ½ | ½ | ½ | ½ | ½ |
+| Brücke, Steg, Hängebrücke | 13/16 | 13/16 | 13/16 | 13/16 | 13/16 |
 | Straße | 13/16 | 13/16 | 13/16 | 13/16 | 13/16 |
 | Ebene, Asche, Gras | 1 | 1 | 1 | 1 | 1 |
 | Wald, Sand | 2 | 3 | 3 | 1 | 2 |
@@ -194,12 +195,13 @@ Siehe **Rollenklassen**. Gegner pro Akt `[ASSUMPTION]`: Akt 1 Banditen, Wolfsrei
 
 ### Gegner-KI
 
-- Profile: aggressive, hold, guard, trigger, hunt, raider, flee, support, follow (zieht selbst zum Ausgang), follow_ally (Begleitfigur bei `escort`: folgt der nächsten eigenen Figur). Ziel-Wertung: Schaden + 50 × Kill-Chance − 0,5 × Konter, Heiler +10, niedrigste TP +5, Missionsziel +30, Groll-Ziel +20; auf Schwer −5 je bereits angreifendem Gegner (Verteilung).
+- Profile: aggressive, hold, guard, trigger, hunt, raider, flee, support, follow (zieht selbst zum Ausgang), follow_ally (Begleitfigur bei `escort`: folgt der nächsten eigenen Figur). Ziel-Wertung: Schaden + 50 × Kill-Chance − 0,5 × Konter, Heiler +10, niedrigste TP +5, Missionsziel +30, Groll-Ziel +20; auf Schwer −5 je Spieler-Einheit, die das Zielfeld bedroht (Vorsicht, `ai.dangerPerAttacker`); keine Verteilung.
 - Zugreihenfolge zu Phasenbeginn: erst Kill-Chance, dann Distanz.
 - Wartende Gegner (Profil `trigger`) wachen bei `defend` und `survive` nach der Hälfte der Missionsrunden (aufgerundet, `ai.sleeperWakePercent`) von selbst auf und nehmen ihr `then`-Profil an, auch wenn niemand in ihre Nähe kam; eine Einheit kann per `ai.wakeTurn` früher oder später aufwachen. Wer nur abwartet, gewinnt so nicht.
 - Halten: Die Pfadsuche der KI kennt die Haltezonen und umgeht sie, wenn der Umweg höchstens 2 Felder länger ist; sonst läuft sie hinein.
 - Gegnerische Elementaristen nutzen Wirken, wenn mindestens 2 Spieler-Einheiten im Brand-Ausbreitungsbereich stehen oder ein Felswall einen Spieler-Pfad zum Ziel sperrt.
-- Niedergestreckte angreifen: Leicht nie, Normal nur wenn kein anderes Ziel, Schwer bevorzugt.
+- **Angriffe verteilen (Produktinhaber 2026-12-04, D5):** Auf Leicht und Normal (`difficulty.<stufe>.aiSpreadTargets`) bekommt ein Ziel, das in der laufenden Gegnerphase schon angegriffen wurde, in der Zielwertung der Gegner einen Abzug von `ai.spreadPenalty` je früherem Angriff (`[ASSUMPTION]`, kalibrieren; Stand 6). Kein Abzug bei sicherem Kill (Kill-Chance ≥ `ai.spreadSureKillPercent`, 100 %), bei Zielen mit ausdrücklichem Auftrag (Verteidigungs-/Geleitziel, Groll-Ziel eines Leutnants, Profil `hunt`, `ai.prefer`) und nie für den Spielerautomaten. Der Abzug ordnet Ziele nur neu, eine Gegnerfigur mit Angriffsmöglichkeit greift weiter an. Schwer bleibt beim Fokusfeuer. Der Abzug gilt nur für das Team `enemy`, nicht für dritte Parteien. Die Zahl der Angriffe führt `runAiPhase` je Phase selbst (Phase wird in einem Zug aufgelöst, nichts im Spielstand, Replay-sicher).
+- Niedergestreckte angreifen: Leicht und Normal nie (Normal seit Produktinhaber 2026-12-04, vorher „nur wenn kein anderes Ziel“), Schwer bevorzugt.
 - Verstärkungen werden eine Runde vorher angekündigt; Hinterhalte nur auf Schwer.
 
 ### Positionierung und Taktik
@@ -247,7 +249,7 @@ Siehe **Rollenklassen**. Gegner pro Akt `[ASSUMPTION]`: Akt 1 Banditen, Wolfsrei
 ### Figurensystem
 
 - **Werte:** TP, STR, MAG, SKL, SPD, LCK, DEF, RES, MOV, Tragkraft.
-- **Stufen:** 1–20 je Klassenstufe. Der EP-Bedarf je Stufe wächst mit der **effektiven Stufe** (`levelCurve` in `balance.yaml`): 100 EP bis Stufe 5, dann steigend bis 220 bei Stufe 14, 470 bei Stufe 20 und 760 ab effektiver Stufe 25; Beförderte zahlen also nach ihrer effektiven Stufe weiter, die Beförderung ist kein billiger Neustart (Produktinhaber 2026-11-21, vorher 100 EP je Stufe). In Akt 1 Deckel bei Stufe 10; EP darüber verfallen. Nach Akt 1 offen bis 20.
+- **Stufen:** 1–20 je Klassenstufe. Der EP-Bedarf je Stufe wächst mit der **effektiven Stufe** (`levelCurve` in `balance.yaml`): 70 / 80 / 90 / 100 EP für die ersten vier Stufen (Produktinhaber 2026-12-04: die ersten Aufstiege kommen schneller, vorher 100 je Stufe), 110 EP ab Stufe 5, dann steigend bis 220 bei Stufe 14, 470 bei Stufe 20 und 760 ab effektiver Stufe 25; Beförderte zahlen also nach ihrer effektiven Stufe weiter, die Beförderung ist kein billiger Neustart (Produktinhaber 2026-11-21, vorher 100 EP je Stufe). In Akt 1 Deckel bei Stufe 10; EP darüber verfallen. Nach Akt 1 offen bis 20.
 - **EP:** Kampf 11 + Δ (1–30), Besiegen/Vertreiben 34 ohne Stufenabschlag, dafür +6 je Stufe, die der Gegner über der Figur steht (10–100; bis 2026-11-07 30 + 3Δ, Story 15.10; Zuschlag seit 2026-11-21: EP werden nie gekürzt, stärkere Gegner lohnen mehr), Boss oder Leutnant +20, Heilen 12 + 3 je Zusatzziel, Bergen/Ansprechen 10; Profiklasse zählt 15 Stufen höher (effektive Stufe).
 - **Erwartete effektive Armee-Stufe** (Durchschnitt der 6 stärksten) `[ASSUMPTION, per Simulation]`:
 

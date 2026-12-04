@@ -5,7 +5,7 @@ import type { GameEvent } from '../events';
 import { roll1, roll2 } from '../rng';
 import type { BattleState, BattleUnit, ItemInstance } from '../state';
 import { active, clamp, dist, getUnit, inBounds, isAlly, neighbors, pairKey, ruleOn, terrainAt, unitAt } from '../util';
-import { applyStatus, burnDamage, extinguishTile, fleesAtZero, igniteTile, knockOut, setTerrain } from './effects';
+import { applyStatus, burnDamage, extinguishTile, fleesAtZero, igniteTile, knockOut, lastStandReady, setTerrain, useLastStand } from './effects';
 import { armorGuard, itemDef, shieldImmune, weaponProfile, type ShieldGuard, type WeaponProfile } from './items';
 import { canStrike, stepCost, weaponRange } from './movement';
 import { combatExp, expPercent, grantExp, grantSp } from './progression';
@@ -35,6 +35,8 @@ export interface SideForecast {
   status: Array<{ status: StatusId; chance: number }>;
   hpBefore: number;
   maxHp: number;
+  /** the unit's last stand is ready: a lethal blow in this combat leaves it at 1 HP and ends the combat (`lastStandReady`) */
+  lastStand?: boolean;
   magic: boolean;
   skills: string[];
   /** where a knockback of this side would push the foe (story 10.4: the preview shows the tile) */
@@ -66,6 +68,9 @@ export interface Forecast {
   /** a lieutenant who would reach 0 HP flees instead of dying (story 3.2): the preview shows "flees" instead of 0 */
   attackerFlees: boolean;
   defenderFlees: boolean;
+  /** the lord's last stand would trigger on this side in this combat (not merely ready) */
+  attackerStands: boolean;
+  defenderStands: boolean;
 }
 
 const TRIANGLE_TYPES = ['sword', 'axe', 'lance'];
@@ -101,9 +106,11 @@ export function elementMultiplier(data: GameData, el: Element | undefined, aff: 
 export function hitDamage(data: GameData, atk: number, def: number, triangle: number, elementMult: number): number {
   const b = data.balance;
   const base = atk - def;
-  let dmg = Math.floor((base + triangle * b.triangle.damage) * elementMult);
-  const cap = Math.floor(Math.max(0, base) * (1 + b.element.maxBonusPercent / 100));
-  if (base > 0 && dmg > cap) dmg = cap;
+  const withTriangle = base + triangle * b.triangle.damage;
+  let dmg = Math.floor(withTriangle * elementMult);
+  // the element cap limits the element multiplier only, the triangle bonus stays whole
+  const cap = Math.floor(Math.max(0, withTriangle) * (1 + b.element.maxBonusPercent / 100));
+  if (withTriangle > 0 && dmg > cap) dmg = cap;
   return dmg;
 }
 
@@ -256,6 +263,7 @@ function calcSide(
       status,
       hpBefore: me.hp,
       maxHp: stats.maxHp,
+      ...(lastStandReady(data, s, me) ? { lastStand: true } : {}),
       magic,
       skills: stats.skills.used,
       knockback: knock,
@@ -363,12 +371,19 @@ export function forecast(
     const guard = guardOf(data, s, d, dPos);
     let aHp = a.hp;
     let dHp = d.hp;
+    let stands = false;
+    let standSide: 'a' | 'd' | undefined;
     for (const who of order) {
-      if (aHp <= 0 || dHp <= 0) break;
-      if (who === 'a') dHp = Math.max(0, dHp - ac.side.damage);
-      else aHp = Math.max(0, aHp - dc.side.damage);
+      if (aHp <= 0 || dHp <= 0 || stands) break;
+      if (who === 'a') {
+        dHp = Math.max(0, dHp - ac.side.damage);
+        if (dHp <= 0 && dc.side.lastStand) [dHp, stands, standSide] = [1, true, 'd'];
+      } else {
+        aHp = Math.max(0, aHp - dc.side.damage);
+        if (aHp <= 0 && ac.side.lastStand) [aHp, stands, standSide] = [1, true, 'a'];
+      }
     }
-    if (tandem && aHp > 0 && dHp > 0) dHp = Math.max(0, dHp - tandem.damage);
+    if (tandem && !stands && aHp > 0 && dHp > 0) dHp = Math.max(0, dHp - tandem.damage);
     return {
       attacker: ac.side,
       defender: dc.side,
@@ -380,6 +395,8 @@ export function forecast(
       defenderHpAfter: dHp,
       attackerFlees: aHp <= 0 && fleesAtZero(a),
       defenderFlees: dHp <= 0 && fleesAtZero(d),
+      attackerStands: standSide === 'a',
+      defenderStands: standSide === 'd',
     };
   } finally {
     a.pos = savedPos;
@@ -422,7 +439,7 @@ function knockback(data: GameData, s: BattleState, attacker: BattleUnit, target:
     const extra = data.balance.status.knockbackBlockedDamage;
     target.hp = Math.max(0, target.hp - extra);
     events.push({ t: 'knockback', unit: target.uid, from, to: from, blocked: true });
-    events.push({ t: 'damage', unit: target.uid, amount: extra, hpAfter: target.hp, cause: 'item' });
+    events.push({ t: 'damage', unit: target.uid, amount: extra, hpAfter: target.hp <= 0 && lastStandReady(data, s, target) ? 1 : target.hp, cause: 'item' });
     if (target.hp <= 0) knockOut(data, s, target, events, attacker.uid);
   } else {
     target.pos = to;
@@ -479,6 +496,7 @@ export function resolveAttack(
   const dProcs = computeStats(data, d, { state: s, opponent: a, initiator: false, distance: f.distance }, 'combat_defend').skills.procs;
   events.push({ t: 'combat', attacker: a.uid, defender: d.uid, weapon: aInst?.uid });
   let guardUsed = false;
+  let stood: BattleUnit | undefined;
   const landed = { a: false, d: false };
   const ranged = f.distance > 1;
 
@@ -517,6 +535,11 @@ export function resolveAttack(
           skill = miracle.skill;
         }
       }
+      // the lord's last stand: the lethal blow leaves 1 HP, the combat ends after it (Produktinhaber 2026-12-04)
+      if (dmg >= opp.hp && lastStandReady(data, s, opp)) {
+        dmg = opp.hp - 1;
+        stood = opp;
+      }
       if (opp.downed) dmg = Math.max(dmg, 1);
       opp.hp = Math.max(0, opp.hp - dmg);
       for (const p of procs) {
@@ -546,19 +569,20 @@ export function resolveAttack(
       if (me === a) landed.a = true;
       else landed.d = true;
     }
-    if (opp.hp <= 0) knockOut(data, s, opp, events, me.uid);
+    if (stood === opp) useLastStand(opp, events);
+    else if (opp.hp <= 0) knockOut(data, s, opp, events, me.uid);
   };
 
   const wasDowned = d.downed;
   for (const who of f.order) {
-    if (!active(a) || (!active(d) && !wasDowned) || d.gone) break;
+    if (stood || !active(a) || (!active(d) && !wasDowned) || d.gone) break;
     if (who === 'a') strike(a, d, f.attacker, aProcs, aWp);
     else if (!d.downed) strike(d, a, f.defender, dProcs, dWp);
     if (wasDowned) break;
   }
   // tandem: partner strikes once, 50 % damage, no crit, no counter
   let tandemFelled = false;
-  if (f.tandem && active(a) && active(d)) {
+  if (f.tandem && !stood && active(a) && active(d)) {
     const p = getUnit(s, f.tandem.uid);
     const hit = data.balance.combat.twoRnHit ? roll2(s.rng, f.tandem.hit) : roll1(s.rng, f.tandem.hit);
     const dmg = hit ? f.tandem.damage : 0;
@@ -585,8 +609,8 @@ export function resolveAttack(
       if (p.team !== 'enemy' && d.team === 'enemy' && (d.gone === 'dead' || d.gone === 'fled') && p.equip.mainHand) recordKill(data, p, d, p.equip.mainHand, events);
     }
   }
-  if (landed.a && active(d)) applyOnHitEffects(data, s, a, d, f.attacker, aWp, events);
-  if (landed.d && active(a)) applyOnHitEffects(data, s, d, a, f.defender, dWp, events);
+  if (landed.a && active(d) && stood !== d) applyOnHitEffects(data, s, a, d, f.attacker, aWp, events);
+  if (landed.d && active(a) && stood !== a) applyOnHitEffects(data, s, d, a, f.defender, dWp, events);
   if (landed.a && aWp?.terrainOnHit && (d.gone === 'dead' || d.gone === 'fled') && d.pos && ruleOn(s, 'elements')) {
     // a kill still sets the tile alight (fire spreading from the strike)
     if (aWp.terrainOnHit === 'ignite') igniteTile(data, s, d.pos, 'ignite', events);
@@ -626,7 +650,8 @@ export function expectedDamage(f: Forecast): { dealt: number; taken: number; kil
   const dealt = (a.damage * Math.max(0, a.strikes - g) * a.hit) / 100;
   const taken = d.canStrike ? (d.damage * d.strikes * d.hit) / 100 : 0;
   let killChance = 0;
-  if (a.damage > 0) {
+  // a ready last stand of the defender: no kill in this combat
+  if (a.damage > 0 && !d.lastStand) {
     const need = Math.ceil(d.hpBefore / a.damage);
     if (need <= a.strikes) {
       const p = a.hit / 100;
@@ -634,7 +659,7 @@ export function expectedDamage(f: Forecast): { dealt: number; taken: number; kil
     }
   }
   // a counter that strikes first (Duellant, story 10.4) may fell the attacker before he strikes at all
-  const first = f.order[0] === 'd' && d.canStrike && d.damage >= a.hpBefore ? d.hit / 100 : 0;
+  const first = f.order[0] === 'd' && d.canStrike && d.damage >= a.hpBefore && !a.lastStand ? d.hit / 100 : 0;
   return { dealt: dealt * (1 - first), taken, killChance: killChance * (1 - g) * (1 - first) };
 }
 

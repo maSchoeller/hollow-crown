@@ -130,7 +130,7 @@ export interface CostMark {
   at: Pos;
   /** dots to draw (one per movement point, from cost 2), 0 for none */
   pips: number;
-  /** "½" pill for a half-point cost (bridge), else null; the road (13/16) gets none, the lens stripes already mark it as fast */
+  /** "½" pill for a half-point cost, else null; road and bridges (13/16) get none, the lens stripes already mark it as fast */
   label: string | null;
 }
 

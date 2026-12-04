@@ -858,6 +858,16 @@
 }
 
 /* bleed-out: pulse mark and phases left on downed units (card chip, board label) */
+.hud-chip--stand {
+  color: var(--hc-ember-dark);
+}
+.hud-chip--stand.is-used {
+  color: var(--hc-soft);
+}
+.hud-fc__stand {
+  color: var(--hc-ember-dark);
+  font-weight: 700;
+}
 .hud-chip--bleed {
   display: inline-flex;
   align-items: center;

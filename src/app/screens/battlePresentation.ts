@@ -21,10 +21,10 @@ export function useBattlePresentation(b: BattleScreen) {
     bandScene, barkSeq, boardRef, cutInRef, cutSeq, eventRef, fleeSpoken, ltReady, ltSpoken, openingBark, s,
     setBanner, setBark, setCutIn, setDialogue, setLevelUp, setPhaseView, setToast, unit,
   } = b;
-  const showBanner = (text: string, cls: string, ms = 1000) =>
+  const showBanner = (text: string, cls: string, ms = 1000, sub?: string) =>
     new Promise<void>((resolve) => {
       if (boardRef.current?.skip) return resolve();
-      setBanner({ text, cls });
+      setBanner({ text, cls, ...(sub ? { sub } : {}) });
       setTimeout(() => {
         setBanner(null);
         resolve();
@@ -106,6 +106,13 @@ export function useBattlePresentation(b: BattleScreen) {
       case 'downed':
         audio.sfx('downed');
         break;
+      case 'lastStand': {
+        // the lord stays at 1 HP: banner with the warning that the next hit loses (Produktinhaber 2026-12-04)
+        audio.sfx('downed');
+        const lord = unit(e.unit);
+        await showBanner(t('ui.battle.lastStand', { name: lord ? unitName(lord) : '' }), 'stand', 1800, t('ui.battle.lastStandNext'));
+        break;
+      }
       case 'died':
         audio.sfx('death');
         break;

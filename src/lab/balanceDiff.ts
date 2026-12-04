@@ -21,6 +21,8 @@ export interface CellDiff {
   turnsP50B: number | null;
   lordDownA: number;
   lordDownB: number;
+  lastStandA: number;
+  lastStandB: number;
   statusA: VerdictStatus;
   statusB: VerdictStatus;
 }
@@ -53,6 +55,8 @@ export function diffCell(a: CellResult, b: CellResult): CellDiff {
     turnsP50B: b.stats.turns.p50,
     lordDownA: a.stats.lordDownRate,
     lordDownB: b.stats.lordDownRate,
+    lastStandA: a.stats.lastStandRate ?? 0,
+    lastStandB: b.stats.lastStandRate ?? 0,
     statusA: a.verdict.status,
     statusB: b.verdict.status,
   };

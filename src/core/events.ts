@@ -35,6 +35,8 @@ export type GameEvent =
   | { t: 'trapTriggered'; trap: string; unit: string; damage: number; at: Pos }
   | { t: 'heal'; unit: string; amount: number; hpAfter: number; by?: string; cause: 'staff' | 'item' | 'terrain' | 'skill' }
   | { t: 'downed'; unit: string }
+  /** a lord (`mustSurvive`) took a lethal hit and stays at 1 HP; once per battle, the next lethal hit loses */
+  | { t: 'lastStand'; unit: string }
   /** a downed unit bleeds one more own phase; `turns` of `max`, at `max` it dies (a `died` event follows) */
   | { t: 'bleed'; unit: string; turns: number; max: number }
   | { t: 'died'; unit: string }
