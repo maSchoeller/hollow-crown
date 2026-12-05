@@ -8,6 +8,10 @@
 # Marktstände als stall, Brunnen als well, Stadtblöcke als building statt wall (Entwurf hatte noch keine Modelle).
 # Szenen: scn.m1_1.intro / .outro (Knoten pre/post), scn.m1_1.tutorial_triangle (Runde 1), scn.m1_1.posters (am Markt), Häuser scn.m1_1.house_*, Gerücht scn.m1_1.kharesh_rumor im Händlerhaus [1,6].
 # Korrektur nach dem Review 2026-12-05: Der Skalar-Aufschlag +6 % war zurückzunehmen (er senkte die Siege kaum und ließ Tote steigen); Schwer-Skalar wieder 0 % (zusätzlich zu den +15 % aus balance.yaml). Stattdessen: h9 und h14 sind Auslöser-Gegner (Radius 3, danach aggressiv) statt Wachen hinter dem Anführer (sonst blieb die Aufreibung lang), h3 hat auf Schwer Radius 3 statt 4 (Brenna fiel in Runde 3). Kampagnen-Armee, Durchschnitt, 24 Läufe: 71 % Sieg, 1,00 Niedergestreckte, 0,29 Tote, Runde p50 12 (Normal 12), s_fast 59 %; synthetische Armee E+0: 71 % / 2,21 / 0,92 (offen).
+# Schwer zweite Runde (2026-12-05, Beschluss des Product Owners: schwer ist schwer zu gewinnen, soll aber den Trupp nicht aufreiben). Vorher auf der Kampagnen-Armee: 95 % Sieg, 2,23 Niedergestreckte, 1,05 Tote, kein Druck aufs Ziel (Gegner wurden Stück für Stück gestellt, die R4-Häscher im Rücken erledigten Niedergestreckte).
+# Jetzt: objectiveTuning.hard.deadline 15 (der Sieg muss bis Runde 15 fallen, sonst Niederlage; Normal und Leicht ohne Frist); die R4-Häscher im Rücken entfallen auf Schwer, stattdessen kommen die zwei Schwer-Häscher in Runde 7 im Nordviertel (Stellung [3,1] / [12,1], Auslöser Radius 4, spätestens Runde 11), also vor dem Trupp statt hinter ihm;
+# h13 hält als Wache, h4, h6, h10, h11, h12 sind auf Schwer enger (Radius 3) und gestaffelt (Runde 6–7) geweckt, damit im ersten Kontakt höchstens drei Gegner einen Eigenen erreichen. Die Anzahl bleibt 15 + 2 (nur Aufstellung und Weckzeit ändern sich), Leicht und Normal sind unverändert.
+# Gemessen (Kampagnen-Armee, Durchschnitt, 24 Läufe, Seed 1): 64 % Sieg, 0,77 Niedergestreckte, 0,27 Tote je Kampf, Runde p50 14 (Normal 12), s_fast 5 % der Läufe erreicht. Verworfen: Frist 13 (36 % Sieg, Tote unverändert, sie fallen vor Runde 10) und Wellen als Wachen in den Ecken (s_fast 0 %).
 id: m1_1_steckbriefe
 nameKey: map.m1_1_steckbriefe.name
 size: [16, 20]
@@ -22,6 +26,8 @@ enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 0 }
   hard: { levelOffset: 0, statPercent: 0 }
+objectiveTuning:
+  hard: { deadline: 15 }
 legend:
   ".": plain
   ",": grass
@@ -108,7 +114,8 @@ units:
   - { id: h4, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [12, 11], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 } }
   # Markt: hinter den Ständen
   - { id: h5, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 6], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 } }
-  - { id: h6, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 6], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 } }
+  - { id: h6, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 6], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 }, difficulty: [easy, normal] }
+  - { id: h6, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 6], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive, wakeTurn: 6 }, difficulty: [hard] }
   - { id: h7, nameKey: unit.bounty_hunter.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [6, 9], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 } }
   # Mauertürme: Schützen bleiben oben
   - { id: h8, nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [4, 0], items: [{ def: iron_bow }], ai: { profile: trigger, radius: 5, then: aggressive, wakeTurn: 8 } }
@@ -117,21 +124,33 @@ units:
   # Anführer vor der Kopfgeldstube
   - { id: bh_leader, nameKey: unit.bounty_leader.name, team: enemy, class: brigand, sprite: brigand, level: 4, at: [7, 2], items: [{ def: steel_axe }, { def: vulnerary }], drops: [1], ai: { profile: trigger, radius: 3, then: aggressive, wakeTurn: 10 } }
   # Story 15.10 [C]: h10 und h11 jetzt ab Normal (vorher nur Schwer), Normal vorher 0,22 Niedergestreckte je Lauf
-  - { id: h10, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 4], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 }, difficulty: [normal, hard] }
-  - { id: h11, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 8], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 6 }, difficulty: [normal, hard] }
+  - { id: h10, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 4], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 }, difficulty: [normal] }
+  - { id: h10, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 4], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive, wakeTurn: 6 }, difficulty: [hard] }
+  - { id: h11, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 8], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 6 }, difficulty: [normal] }
+  - { id: h11, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 8], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive, wakeTurn: 7 }, difficulty: [hard] }
   # Encounter redesign 2026-12-04, hard rebuilt 2026-12-05: more bodies, plainer gear. easy 9 + 1 wave, normal adds h10-h12 + 1 wave unit, hard adds the post-holding guards h9 and h14 beside the leader and h13 (no more third wave unit, no second tower archer). Fodder brigands carry the iron axe (the hand axe reaches 2 tiles and would add ranged chip damage); the market archer h10 became a brigand (archers on the open market killed the lord). Review fix: every trigger unit wakes in round 5 (the tower archer h8 in round 8) so the rout does not drag on chasing the last sleeper.
-  - { id: h12, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 8], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 6 }, difficulty: [normal, hard] }
+  - { id: h12, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 8], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 6 }, difficulty: [normal] }
+  - { id: h12, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 8], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive, wakeTurn: 7 }, difficulty: [hard] }
   - { id: h14, nameKey: unit.bounty_hunter.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [8, 2], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
-  - { id: h13, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [3, 5], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 7 }, difficulty: [hard] }
+  - { id: h13, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [3, 5], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
 pairs: []
 reinforcements:
   # Häscher aus der Vorstadt im Rücken
   - turn: 4
     phase: enemy
     announce: true
+    difficulty: [easy, normal]
     units:
-      - { nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 16], items: [{ def: iron_axe }], ai: { profile: aggressive } }
-      - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [15, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 16], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [easy, normal] }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [15, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal] }
+  # Schwer: die Häscher kommen später und von vorn aus dem Nordviertel statt im Rücken
+  - turn: 7
+    phase: enemy
+    announce: true
+    difficulty: [hard]
+    units:
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [3, 1], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 11 } }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 1], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 11 } }
 objectives:
   victory: { type: rout }
   defeat:
