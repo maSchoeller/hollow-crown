@@ -148,40 +148,33 @@ body {
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
-#lab *,
-#lab *::before,
-#lab *::after {
+/* Resets live in :where() so they have no specificity and every class rule of a component wins over them. */
+:where(#lab) *,
+:where(#lab) *::before,
+:where(#lab) *::after {
   box-sizing: border-box;
 }
-#lab h1,
-#lab h2,
-#lab h3,
-#lab h4,
-#lab p,
-#lab ul,
-#lab ol {
+:where(#lab) :is(h1, h2, h3, h4, p, ul, ol) {
   margin: 0;
 }
-#lab :focus-visible {
+:where(#lab) :focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
-#lab button,
-#lab select,
-#lab input {
+:where(#lab) :is(button, select, input) {
   font: inherit;
   color: inherit;
 }
-#lab button {
+:where(#lab) button {
   background: none;
   border: 0;
   padding: 0;
   cursor: pointer;
 }
 @media (prefers-reduced-motion: reduce) {
-  #lab *,
-  #lab *::before,
-  #lab *::after {
+  :where(#lab) *,
+  :where(#lab) *::before,
+  :where(#lab) *::after {
     transition: none !important;
     animation: none !important;
   }

@@ -103,7 +103,7 @@ export function numberRows(cell: CellResult, lordDownMax: number): NumberRow[] {
   if (has) rows.push({ label: NUMBERS.interval, value: NUMBERS.intervalValue(stats.winCI[0], stats.winCI[1]) });
   rows.push({ label: NUMBERS.target, value: corridorWin(verdict.corridor) });
   if (has) {
-    rows.push({ label: NUMBERS.downs, value: NUMBERS.downsValue(stats.downsAvg, verdict.corridor.downsChecked ? corridorDowns(verdict.corridor) : undefined) });
+    rows.push({ label: NUMBERS.downs, value: NUMBERS.downsValue(stats.downsAvg, verdict.corridor.downsChecked && (verdict.corridor.downsMin !== undefined || verdict.corridor.downsMax !== undefined) ? corridorDowns(verdict.corridor) : undefined) });
     if (stats.deathsAvg !== undefined) rows.push({ label: NUMBERS.deaths, value: NUMBERS.deathsValue(stats.deathsAvg) });
     rows.push({ label: NUMBERS.mainFigureDown, value: NUMBERS.mainFigureDownValue(stats.lordDownSurvivedRate, lordDownMax) });
     if (stats.lastStandRate !== undefined) rows.push({ label: NUMBERS.lastStand, value: NUMBERS.lastStandValue(stats.lastStandRate) });

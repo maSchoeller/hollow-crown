@@ -22,10 +22,10 @@
 .chip-bar::-moz-progress-bar { background: var(--accent); }
 
 .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.toolbar { display: flex; align-items: center; gap: var(--space-4); height: var(--toolbar-h); flex: none; padding: 0 var(--space-5) 0 var(--space-7); border-bottom: 1px solid var(--sep); }
-.toolbar-slot { display: flex; align-items: center; gap: var(--space-4); flex: 1; min-width: 0; }
+.toolbar { display: flex; align-items: center; gap: var(--space-4); min-height: var(--toolbar-h); flex: none; padding: var(--space-2) var(--space-5); border-bottom: 1px solid var(--sep); }
+.toolbar-slot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; }
 .toolbar-end { display: flex; align-items: center; gap: var(--space-2); flex: none; }
-.content { flex: 1; min-height: 0; overflow: auto; padding: var(--space-7) var(--space-7) var(--space-6); }
+.content { flex: 1; min-height: 0; overflow: auto; padding: var(--space-7) var(--space-5) var(--space-6); }
 
 .inspector { overflow: auto; border-left: 1px solid var(--sep); min-width: 0; }
 .inspector[hidden] { display: none; }
@@ -42,9 +42,10 @@
 @media (max-width: 1180px) {
   .shell { grid-template-columns: 64px minmax(0, 1fr) 280px; }
   .shell-no-inspector { grid-template-columns: 64px minmax(0, 1fr) 0; }
+  .sidebar { padding-left: var(--space-2); padding-right: var(--space-2); }
   .brand, .nav-label, .chip-text { display: none; }
   .nav-item { justify-content: center; padding: 0; }
   .chip { align-items: center; padding: 0; }
   .content { padding: var(--space-6) var(--space-5); }
-  .toolbar { padding: 0 var(--space-4) 0 var(--space-5); }
+  .toolbar { padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5); }
 }

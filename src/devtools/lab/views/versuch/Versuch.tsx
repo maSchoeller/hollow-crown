@@ -182,9 +182,7 @@ export function Versuch({ route, navigate, hrefFor, meta, experiments, run }: Vi
 
   return (
     <>
-      <ToolbarSlot>
-        <Button onClick={() => setSheet({ kind: 'edit' })}>{VERSUCH.addChange}</Button>
-      </ToolbarSlot>
+      <ToolbarSlot>{items.length > 0 && <Button onClick={() => setSheet({ kind: 'edit' })}>{VERSUCH.addChange}</Button>}</ToolbarSlot>
       <VersuchInspector row={selectedRow} hasResult={resultReady} missionName={mission} causeHref={causeHref} />
 
       <div class="vs">

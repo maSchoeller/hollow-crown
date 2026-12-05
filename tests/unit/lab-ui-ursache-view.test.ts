@@ -145,13 +145,14 @@ describe('Ursache view, levels one and two', () => {
       ['Vorherige Mission', true],
       ['Nächste Mission', false],
     ]);
-    const select = d.nodes.find((n) => n.tag === 'select')!;
-    expect(select.props.value).toBe('m1_3');
+    const selects = d.nodes.filter((n) => n.tag === 'select');
+    expect(selects.map((n) => n.props['aria-label'])).toEqual(['Mission', 'Spielertyp']);
+    expect(selects[0]!.props.value).toBe('m1_3');
     expect(d.text).toContain('Der Hohlweg');
     expect(d.text).toContain('Die Furt');
     for (const word of ['Leicht', 'Normal', 'Schwer', 'Durchschnitt', 'Anfänger', 'Optimierer']) expect(d.text).toContain(word);
     const groups = d.nodes.filter((n) => n.tag === 'div' && n.props.role === 'group').map((n) => n.props['aria-label']);
-    expect(groups).toEqual(['Mission', 'Schwierigkeit', 'Spielertyp']);
+    expect(groups).toEqual(['Mission', 'Schwierigkeit']);
   });
 
   it('navigates with routes: next mission, other difficulty', () => {

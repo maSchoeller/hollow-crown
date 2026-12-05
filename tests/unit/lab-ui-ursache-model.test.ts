@@ -125,9 +125,9 @@ describe('head sentence and metrics', () => {
 
   it('words too hard, too easy and the level hint', () => {
     const hard = describeCell(variant(cellOf('m1_3', 'hard'), { winRate: 0.1, ci: [0.03, 0.2], flags: ['level:low'] }));
-    expect(headSentence(hard)).toBe('Der Trupp gewinnt nur 10 % der Kämpfe, das Ziel verlangt mindestens 30 %. Die Truppe ist schwächer als erwartet.');
+    expect(headSentence(hard)).toBe('Der Trupp gewinnt nur 10 % der Kämpfe, das Ziel verlangt mindestens 30 %. Der Trupp ist schwächer als erwartet.');
     const easy = describeCell(variant(cellOf('m1_4', 'hard'), { winRate: 0.97, ci: [0.9, 1], flags: ['level:high'] }));
-    expect(headSentence(easy)).toBe('Der Trupp gewinnt 97 % der Kämpfe, das Ziel erlaubt höchstens 70 %. Die Truppe ist stärker als erwartet.');
+    expect(headSentence(easy)).toBe('Der Trupp gewinnt 97 % der Kämpfe, das Ziel erlaubt höchstens 70 %. Der Trupp ist stärker als erwartet.');
   });
 
   it('words a hardly reached mission and the two kinds of no data', () => {

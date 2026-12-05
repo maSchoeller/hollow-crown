@@ -38,7 +38,15 @@ export function UrsacheToolbar({ r, meta, navigate }: { r: Resolved; meta: LabMe
         options={r.difficulties.map((d) => ({ value: d, label: DIFFICULTY_LABEL[d], disabled: !r.cells.some((c) => c.mission === sel.mission && c.difficulty === d) }))}
         onChange={(d) => navigate({ difficulty: d })}
       />
-      {r.players.length > 1 && <Segmented label={URSACHE.playerLabel} value={sel.player} options={r.players.map((p) => ({ value: p, label: playerName(meta, p) }))} onChange={(p) => navigate({ player: p })} />}
+      {r.players.length > 1 && (
+        <Select variant="bare" class="uc-select" label={URSACHE.playerLabel} value={sel.player} onChange={(p) => navigate({ player: p })}>
+          {r.players.map((p) => (
+            <option key={p} value={p}>
+              {playerName(meta, p)}
+            </option>
+          ))}
+        </Select>
+      )}
     </>
   );
 }

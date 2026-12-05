@@ -1,5 +1,6 @@
 .ui-select { min-height: var(--hit); padding: 0 var(--space-3); border-radius: var(--radius-m); color: var(--text); font: inherit; font-variant-numeric: tabular-nums; max-width: 100%; }
 .ui-select-field { width: 100%; border: 1px solid var(--sep); background: var(--surface-raised); }
-.ui-select-bare { border: 0; background: var(--fill); font-weight: var(--fw-semibold); }
+/* 44 px hit area, 32 px visible: the fill stops inside a transparent border */
+.ui-select-bare { height: var(--hit); border: 6px solid transparent; background: var(--fill); background-clip: padding-box; font-weight: var(--fw-regular); }
 .ui-select:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .ui-select:disabled { opacity: 0.5; }

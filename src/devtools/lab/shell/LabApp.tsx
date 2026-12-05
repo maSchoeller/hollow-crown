@@ -7,7 +7,7 @@ import type { ViewId } from '../model/route';
 import { isOldFormatMessage } from '../normalize';
 import { requestNewRun } from '../requestRun';
 import { SHELL } from '../strings/shared';
-import { Button } from '../ui/Button';
+import { Button, ButtonLink } from '../ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '../ui/States';
 import { RunSheet } from '../views/laeufe/RunSheet';
 import type { ViewProps } from './contract';
@@ -32,7 +32,7 @@ function runGate(data: LabData): ComponentChildren | undefined {
     case 'none':
       return <EmptyState title={SHELL.noRunTitle} text={SHELL.noRunText} action={<Button variant="primary" onClick={() => requestNewRun('overview')}>{WORD.startRun}</Button>} />;
     case 'missing':
-      return <EmptyState title={SHELL.runNotFound(g.id)} text={SHELL.runNotFoundText} />;
+      return <EmptyState title={SHELL.runNotFound(g.id)} text={SHELL.runNotFoundText} action={<ButtonLink variant="primary" href="#/laeufe">{WORD.runs}</ButtonLink>} />;
     case 'loading':
       return <LoadingState text={g.id ? SHELL.loadingRun(g.id) : WORD.loading} />;
     case 'error': {
