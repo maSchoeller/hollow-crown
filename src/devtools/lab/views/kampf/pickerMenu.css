@@ -1,0 +1,7 @@
+.pmenu { position: relative; min-width: 0; }
+.pmenu-trigger { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; min-height: var(--hit); padding: 0 var(--space-3) 0 var(--space-4); border-radius: var(--radius-m); background: var(--fill); color: var(--text); font-weight: var(--fw-semibold); transition: background var(--dur-fast) var(--ease); }
+.pmenu-trigger:hover { background: var(--fill-strong); }
+.pmenu-trigger[aria-expanded='true'] { background: var(--accent-tint); color: var(--accent-text); }
+.pmenu-trigger svg { flex: none; transform: rotate(90deg); }
+.pmenu-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pmenu-panel { position: absolute; top: calc(100% + var(--space-1)); left: 0; z-index: 40; width: 400px; max-width: calc(100vw - 32px); max-height: calc(100vh - 120px); overflow: auto; background: var(--surface-raised); border: 1px solid var(--sep); border-radius: var(--radius-m); box-shadow: var(--shadow-float); padding: var(--space-4); }
