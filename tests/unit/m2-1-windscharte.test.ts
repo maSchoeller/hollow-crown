@@ -47,14 +47,21 @@ describe('map m2_1_windscharte', () => {
     expect(map().deploy.max).toBe(9);
   });
 
-  it('has 20 / 19 / 31 foes with the waves, Brakka among them (story 11.27: m4 and one man each of R3 and R7 on hard only, two more on hard; story 16.2: m6 on hard only, m7 not on normal)', () => {
-    for (const [d, n] of [['easy', 20], ['normal', 19], ['hard', 31]] as const) {
+  it('has 18 / 19 / 31 foes with the waves, Brakka among them (story 11.27: m4 and one man each of R3 and R7 on hard only, two more on hard; story 16.2: m6 on hard only, m7 not on normal)', () => {
+    for (const [d, n] of [['easy', 18], ['normal', 19], ['hard', 31]] as const) {
       const s = battle(d);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map().reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
       expect(start + waves, d).toBe(n);
     }
     expect(map().units.find((u) => u.id === 'brakka')).toMatchObject({ lieutenant: 'brakka', team: 'enemy', ai: { profile: 'hold' } });
+  });
+
+  it('tuned 2026-12-05: waves of round 6 to 9 are P−3, the two extra wave men are not on easy, normal is tuned −15 %', () => {
+    for (const r of map().reinforcements.filter((w) => w.turn >= 6)) for (const u of r.units) expect(u.levelOffset, `${r.turn}`).toBe(-3);
+    const noEasy = map().reinforcements.flatMap((r) => r.units).filter((u) => u.difficulty?.join() === 'normal,hard');
+    expect(noEasy.length).toBe(2);
+    expect(map().enemyTuning).toMatchObject({ easy: { statPercent: 0 }, normal: { statPercent: -15, levelOffset: 0 } });
   });
 
   it('puts every foe on the position level: start P−3 (guard east P−2), waves P−2, plus the enemy level bonus, no riders or fliers', () => {

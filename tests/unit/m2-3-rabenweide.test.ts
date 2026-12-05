@@ -63,8 +63,14 @@ describe('map m2_3_rabenweide', () => {
     expect(map().deploy.max).toBe(9);
   });
 
-  it('has 20 / 24 / 28 foes with the waves and Ilka, no riders or fliers', () => {
-    for (const [d, n] of [['easy', 20], ['normal', 24], ['hard', 28]] as const) {
+  it('tuned 2026-12-05: k2 and f2 are squires at P−3 on easy and normal, hard keeps the knights, normal is tuned −5 %', () => {
+    for (const id of ['k2', 'f2']) expect(map().units.find((u) => u.id === id)).toMatchObject({ class: 'vanguard', levelOffset: -3, difficulty: ['easy', 'normal'] });
+    for (const id of ['k2h', 'f2h']) expect(map().units.find((u) => u.id === id)).toMatchObject({ class: 'knight', difficulty: ['hard'] });
+    expect(map().enemyTuning).toMatchObject({ normal: { statPercent: -5, levelOffset: 0 } });
+  });
+
+  it('has 19 / 23 / 28 foes with the waves and Ilka, no riders or fliers', () => {
+    for (const [d, n] of [['easy', 19], ['normal', 23], ['hard', 28]] as const) {
       const s = battle(d);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map().reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;

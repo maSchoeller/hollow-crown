@@ -15,8 +15,15 @@
 #   Schwer liegt über dem Korridor (Sieg, Niedergestreckte); Abstimmung in Story 11.27
 # Balancing 2026-11-22 (Story 16.2, Straße ½): Die Plänkler r2/r4 wachen mit Radius 3 statt 5 auf (sonst fielen sie schon in Runde 2 über die Truppe her); fresh Normal 82 → 92 % Sieg, 2,84 → 1,56 Niedergestreckte.
 # Szenen: scn.m2_3.intro vor der Karte (Knoten pre), scn.m2_3.water_hint (Runde 2), scn.m2_3.ilka_talk (Ansprechen), scn.m2_3.outro nach dem Sieg.
+# Abstimmung 2026-12-05 (Messung 16 Läufe, synthetische Armee P und P+1, dazu Kampagnen-Armee): Vorher Normal Neuling mit Kampagnen-Armee (Stufe 13,1) 88 % Sieg, 2,19 Niedergestreckte, 13 % Letztes Gefecht; synthetisch 94 % / 1,06.
+# Jetzt: k2/f2 sind Lanzenknechte (vanguard) auf P-3 statt Ritter auf P-2 (Leicht/Normal; Schwer behält die Ritter als k2h/f2h), die Westwelle R5 hat auf Leicht/Normal einen Mann weniger, enemyTuning Normal -5 %, Leicht 0, Schwer 0.
+# Nachher Normal synthetisch Neuling 100 % / 0,69 / 0,50, Durchschnitt 0,44 / 0,06 (P+1 zu leicht); Kampagnen-Neuling 100 % / 0,75, 0 % Letztes Gefecht. Normal 23 Gegner gegen 10 Figuren (2,3:1), Leicht 19, Schwer 28.
 id: m2_3_rabenweide
 nameKey: map.m2_3_rabenweide.name
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: 0 }
+  normal: { levelOffset: 0, statPercent: -5 }
+  hard: { levelOffset: 0, statPercent: 0 }
 size: [22, 26]
 legend:
   ".": plain
@@ -103,7 +110,8 @@ units:
   # Gestütshof: Rowena mit Rittern auf den Festen (Stufe nach der Leutnant-Regel, levelOffset nur fürs Format; rowenas_lance ist nur Beute)
   - { id: rowena, nameKey: unit.rowena.name, team: enemy, class: knight, levelOffset: 2, at: [10, 3], boss: true, lieutenant: rowena, items: [{ def: steel_lance }], ai: { profile: trigger, radius: 5, then: guard } }
   - { id: k1, nameKey: unit.lance_knight.name, team: enemy, class: knight, sprite: soldier, levelOffset: -2, at: [9, 4], items: [{ def: iron_lance }], ai: { profile: guard } }
-  - { id: k2, nameKey: unit.lance_knight.name, team: enemy, class: knight, sprite: soldier, levelOffset: -2, at: [11, 4], items: [{ def: iron_lance }], ai: { profile: guard } }
+  - { id: k2, nameKey: unit.lance_squire.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [11, 4], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [easy, normal] }
+  - { id: k2h, nameKey: unit.lance_knight.name, team: enemy, class: knight, sprite: soldier, levelOffset: -2, at: [11, 4], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
   - { id: heal, nameKey: unit.lance_squire.name, team: enemy, class: healer, sprite: cleric, levelOffset: -2, at: [10, 5], items: [{ def: heal_staff }], ai: { profile: support } }
   # Koppeln: Lanzen warten, bis jemand nah kommt
   - { id: r1, nameKey: unit.lance_squire.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [5, 7], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 5, then: guard } }
@@ -113,7 +121,8 @@ units:
   - { id: r5, nameKey: unit.lance_squire.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [16, 6], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 5, then: guard }, difficulty: [normal, hard] }
   # Nordufer: Ritter am Steg, ein Bogen hinter der mittleren Furt
   - { id: f1, nameKey: unit.lance_knight.name, team: enemy, class: knight, sprite: soldier, levelOffset: -2, at: [9, 11], items: [{ def: iron_lance }], ai: { profile: guard } }
-  - { id: f2, nameKey: unit.lance_knight.name, team: enemy, class: knight, sprite: soldier, levelOffset: -2, at: [11, 11], items: [{ def: iron_lance }], ai: { profile: guard } }
+  - { id: f2, nameKey: unit.lance_squire.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [11, 11], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [easy, normal] }
+  - { id: f2h, nameKey: unit.lance_knight.name, team: enemy, class: knight, sprite: soldier, levelOffset: -2, at: [11, 11], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
   - { id: f3, nameKey: unit.lance_squire.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -3, at: [10, 10], items: [{ def: iron_bow }], ai: { profile: hold } }
   - { id: f4, nameKey: unit.lance_squire.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -3, at: [6, 10], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [normal, hard] }
   # Südufer: Streife und Fußvolk an der kleinen Koppel
@@ -141,7 +150,7 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.lance_squire.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [0, 17], items: [{ def: iron_sword }], ai: { profile: aggressive } }
+      - { nameKey: unit.lance_squire.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [0, 17], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
       - { nameKey: unit.lance_squire.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [0, 18], items: [{ def: iron_lance }], ai: { profile: aggressive } }
       - { nameKey: unit.lance_squire.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [0, 19], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
   # Nach Norden: Ausfall aus dem Hof
@@ -192,7 +201,7 @@ design:
     - { at: [18, 11], label: I, note: "Ilka im Wald; wer sie anspricht, gewinnt sie. Sie schießt sonst vom Waldrand." }
   notes:
     - "Stufen über levelOffset (Produktinhaber 2026-11-05: Start P−3, Wellen P−2, Elite P−1, Leutnants nach der Leutnant-Regel); P = 13 direkt nach 2-1, 14 nach 2-2."
-    - "Normal 24 Gegner einschließlich Ilka (6 davon R3/R5/R7) gegen 9 eigene; Leicht 20, Schwer 28."
+    - "Normal 23 Gegner einschließlich Ilka (5 davon R3/R5/R7) gegen 9 eigene; Leicht 19, Schwer 28."
     - "Pferde nur als Kulisse ohne Regel (Produktinhaber 2026-11-05); Koppelzaun, Stall, Scheune und Heu aus der Galerie (F6 = D), ein Pferd kommt mit 11.24."
     - "Rowena flieht bei 0 KP als Leutnant (Sieg) und kehrt in 2-8 zurück; die Aufgabe und die Saat (sie lässt Lucan versorgen) erzählt die Nachszene (F1 = A, F2 = A)."
     - "Rolle belohnt: Vorkämpfer am Steg und an der Zaunlücke; Heiler braucht Abstand zur Weide."
