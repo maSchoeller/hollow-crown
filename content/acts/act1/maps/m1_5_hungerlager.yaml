@@ -7,9 +7,17 @@
 # Kinder des Lagers: Zivilisten, die kein Gegner angreift (`untargetable`, Story 9.6). Der Entwurf zeigt sie nicht; sie bleiben, weil Narrative „Elend, Kinder, Rauch“ und die Szenen sie tragen. Sie zählen nicht mit.
 # Abweichungen vom Entwurf: Vorratsmeister mit zwei Schlüsseln statt einem (zwei Truhen, eine Ladung je Schlüssel, ohne Fenn sonst nicht erreichbar). Nordsteg eine Reihe länger bis zur Insel ([9–10,7]): Grosk ist gepanzert und käme sonst nie durch den Sumpf.
 # Balancing 2026-11-05 [C]: Stufen wie im Entwurf; Normal Sieg 100 %, 0,82 Niedergestreckte, Leicht 100 %, 0,24.
+# Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 5): Zahl der Gegner bleibt (Leicht 19, Normal 24, Schwer 32 gegen 8 eigene, 2,4x/3x/4x).
+# Schwächer statt weniger: Hungernde führen Handaxt (hungrig, schlecht ausgerüstet); höchstens zwei Schützen streifen (g3, Welle R5), der Schütze g4 hält seinen Posten im Lager (guard).
+# Schwer ohne die vier Stufen-4/5-Schützen und ohne Stahlklinge: die Inselbesetzung sind einfache Skirmisher/Brigands, nur g11/g12 (Stufe 3, Stahlaxt) sind Elite. Abstimmung: enemyTuning Normal -3 %, Schwer Stufe +1 und +3 % (Stufe 2-3 statt 1-2).
+# Messung (16 Läufe, Stufe 5, Durchschnitt/Anfänger): Leicht 100/100 %, Normal 100/100 % (Niedergestreckte 0,3/0,6), Schwer 88/56 %; Stufe 4: Leicht 100/100, Normal 100/100, Schwer 100/38. Schwer bleibt für den Durchschnitt zu leicht, weil der Anfänger sonst unter die Untergrenze fällt.
 # Szenen: scn.m1_5.intro vor der Karte (Knoten pre), scn.m1_5.watchtower_hint (Hütte), scn.m1_5.outro nach Runde 8 (Grosk redet, Entscheidung E3).
 id: m1_5_hungerlager
 nameKey: map.m1_5_hungerlager.name
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: 0 }
+  normal: { levelOffset: 0, statPercent: -3 }
+  hard: { levelOffset: 1, statPercent: 3 }
 size: [20, 25]
 fog: true
 legend:
@@ -98,64 +106,64 @@ units:
   # Lager im Norden: Grosk wartet, bis die ersten Wellen gebrochen sind
   - { id: grosk, nameKey: unit.grosk.name, team: enemy, class: vanguard, sprite: grosk, portrait: grosk, level: 5, at: [10, 2], lieutenant: grosk, items: [{ def: iron_lance }], ai: { profile: trigger, wakeTurn: 4, then: aggressive } }
   - { id: quartermaster, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [12, 3], items: [{ def: hand_axe }, { def: door_key }, { def: door_key }], drops: [1, 2], ai: { profile: guard } }
-  - { id: g1, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [7, 3], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+  - { id: g1, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [7, 3], items: [{ def: hand_axe }], ai: { profile: aggressive } }
   - { id: g2, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [9, 4], items: [{ def: iron_sword }], ai: { profile: aggressive } }
   - { id: g3, nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 1, at: [6, 1], items: [{ def: iron_bow }], ai: { profile: aggressive } }
-  - { id: g4, nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 1, at: [13, 1], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+  - { id: g4, nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 1, at: [13, 1], items: [{ def: iron_bow }], ai: { profile: guard }, difficulty: [normal, hard] }
   # Kinder des Lagers: Zivilisten, die kein Gegner angreift (untargetable); sie blockieren ihr Feld
   - { id: child1, nameKey: unit.child.name, team: other, class: civilian, level: 1, at: [5, 3], sprite: villager_child, portrait: villager_child, items: [], ai: { profile: hold }, untargetable: true }
   - { id: child2, nameKey: unit.child.name, team: other, class: civilian, level: 1, at: [12, 1], sprite: villager_child, portrait: villager_child, items: [], ai: { profile: hold }, untargetable: true }
   - { id: child3, nameKey: unit.child.name, team: other, class: civilian, level: 1, at: [15, 3], sprite: villager_child, portrait: villager_child, items: [], ai: { profile: hold }, untargetable: true }
   # Insel West und Ost
   - { id: g5, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [1, 12], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-  - { id: g6, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 14], items: [{ def: iron_axe }], ai: { profile: aggressive } }
-  - { id: g7, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 10], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+  - { id: g6, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 14], items: [{ def: hand_axe }], ai: { profile: aggressive } }
+  - { id: g7, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 10], items: [{ def: hand_axe }], ai: { profile: aggressive } }
   - { id: g8, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [18, 13], items: [{ def: iron_sword }], ai: { profile: aggressive } }
   # Nur Schwer
-  - { id: g9, nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 4, at: [0, 8], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g10, nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 4, at: [19, 8], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g9, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [0, 8], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g10, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [19, 8], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
   # Balancing 2026-11-05: ohne sie hält die Truppe den Hügel immer
-  - { id: g11, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 5, at: [1, 13], items: [{ def: steel_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g12, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 5, at: [18, 12], items: [{ def: steel_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g13, nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 5, at: [2, 12], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g14, nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 5, at: [17, 13], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g15, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 5, at: [1, 11], items: [{ def: steel_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g11, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [1, 13], items: [{ def: steel_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g12, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [18, 12], items: [{ def: steel_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g13, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 12], items: [{ def: hand_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g14, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 13], items: [{ def: hand_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g15, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [1, 11], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
 pairs: []
 reinforcements:
   - turn: 2
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [4, 0], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [4, 0], items: [{ def: hand_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [15, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [9, 0], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [9, 0], items: [{ def: hand_axe }], ai: { profile: aggressive }, difficulty: [normal, hard] }
   - turn: 3
     phase: enemy
     announce: true
     units:
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [0, 13], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 15], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 15], items: [{ def: hand_axe }], ai: { profile: aggressive } }
   - turn: 4
     phase: enemy
     announce: true
     units:
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 11], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 13], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 13], items: [{ def: hand_axe }], ai: { profile: aggressive } }
       # Der Entwurf zählt 14 in den Wellen auf Normal, listet aber 13: diese Figur gleicht auf die 8 / 24 der Missionsliste aus.
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 12], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
   - turn: 5
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 0], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 0], items: [{ def: hand_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [14, 0], items: [{ def: iron_bow }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
   - turn: 6
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 12], items: [{ def: iron_axe }], ai: { profile: aggressive } }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 12], items: [{ def: hand_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 12], items: [{ def: hand_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [19, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [0, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
