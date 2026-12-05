@@ -7,6 +7,7 @@ import type { BattleState, BattleUnit } from '../state';
 import { active, areaTiles, clone, findUnit, inArea, inBounds, neighbors, onDifficulty, onMap, unitAt } from '../util';
 import { activeVictory, escapeProgress, leftAlive, mustUnits } from './activeVictory';
 import { battleUnitFromPlan } from './create';
+import { applyTargetHp, resolvedMap } from './difficultyMap';
 import { atBattleLevel, enemyStatPercentOf, raiseMapChar } from '../campaign/position';
 import { noteLieutenantSight } from './lieutenantSight';
 import { levelsLink } from '../rules/movement';
@@ -14,8 +15,9 @@ import { levelsLink } from '../rules/movement';
 /** `defeatReason` of a haunt in which the whole company is down. */
 export const HAUNT_COMPANY_LOST = 'company';
 
+/** The battle's map as its difficulty plays it (objective tuning, tagged waves and triggers; `difficultyMap.ts`). */
 export function mapOf(data: GameData, s: BattleState): MapDef {
-  return data.maps[s.mapId]!;
+  return resolvedMap(data, s);
 }
 
 function endBattle(s: BattleState, outcome: 'victory' | 'defeat', events: GameEvent[], reason?: string): void {
@@ -249,6 +251,7 @@ export function spawnUnits(data: GameData, s: BattleState, defs: MapUnitDef[], r
     const uid = def.id ?? `r${s.nextUid++}`;
     const u = battleUnitFromPlan(data, { ...atBattleLevel(data, def, s), at }, s, def.team === 'enemy' ? pct : 0, uid, plan);
     raiseMapChar(data, u, def.char, s.positionLevel);
+    applyTargetHp(data, s, def, u);
     if (def.team === s.phase && !(reinforcement && data.balance.difficulty[s.settings.difficulty].ambushReinforcements)) {
       u.acted = true;
     }

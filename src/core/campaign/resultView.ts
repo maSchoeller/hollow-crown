@@ -1,4 +1,5 @@
 import type { HomeKind } from '../defs';
+import { objectivesOf } from '../battle/difficultyMap';
 import type { GameData } from '../gameData';
 import type { Effect } from '../storyDefs';
 import type { BattleState, CampaignState, ItemInstance, ReserveGain } from '../state';
@@ -137,7 +138,7 @@ export type DefeatSentence =
 export function defeatSentence(data: GameData, s: BattleState): DefeatSentence {
   const reason = s.defeatReason;
   if (reason === 'turns') {
-    const o = data.maps[s.mapId]?.objectives;
+    const o = data.maps[s.mapId] ? objectivesOf(data.maps[s.mapId]!, s.settings.difficulty) : undefined;
     const limit = o?.defeat.find((d) => d.type === 'turn_limit');
     if (limit && limit.type === 'turn_limit') return { kind: 'turns', turns: limit.turns };
     // the round limit of a treasure hunt (story 4.8) is part of the goal

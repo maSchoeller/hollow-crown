@@ -31,6 +31,7 @@ import { BoardView } from '../../render/board/board';
 import { boardKey, parkBoard } from '../state/boardKeep';
 import { t } from '../../i18n';
 import { Toast, unitName } from '../../ui/components';
+import { objectivesOf } from '../../core/battle/difficultyMap';
 import { goalLine } from '../../ui/goalText';
 import { Icon } from '../../ui/icons';
 import { Piece, PrimaryButton, SecondaryButton } from '../../ui/pieces';
@@ -225,7 +226,7 @@ export function Prep({ node, from, haunt }: { node: string; from: From; haunt?: 
             </button>
             <Piece class="prp-info">
               <b class="prp-info__title">{t(`map.${nd.map}.name`)}</b>
-              <span class="prp-info__goal">{goalLine(map.objectives.victory, map)}</span>
+              <span class="prp-info__goal">{goalLine(objectivesOf(map, c.settings.difficulty).victory, map)}</span>
             </Piece>
             <button type="button" class={`hc-piece hud-round ${danger ? 'is-on' : ''}`} aria-pressed={danger} aria-label={t('ui.danger')} onClick={() => setDanger(!danger)}>
               <Icon name="danger" size={20} />

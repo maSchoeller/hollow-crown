@@ -100,6 +100,14 @@ const objective = z.discriminatedUnion('type', [
   z.object({ type: z.literal('treasure'), chests: z.array(z.string()).min(1), turns: z.number().int().min(1) }),
 ]);
 
+const difficultyTag = z.array(z.enum(['easy', 'normal', 'hard'])).min(1);
+
+const objectiveTuningSchema = z.object({
+  victoryTurns: z.number().int().min(1).optional(),
+  deadline: z.number().int().min(1).optional(),
+  targetHpPercent: z.number().int().min(10).max(200).optional(),
+});
+
 const triggerWhen = z.discriminatedUnion('type', [
   z.object({ type: z.literal('turn_start'), turn: z.number().int(), phase: team }),
   z.object({ type: z.literal('unit_enters'), team: team.optional(), unit: z.string().optional(), area }),
@@ -179,6 +187,8 @@ export const mapSchema = z.object({
       hard: z.object({ levelOffset: z.number().int().optional(), statPercent: z.number().optional() }).optional(),
     })
     .optional(),
+  // Objective pressure per difficulty (2026-12-05): round count of defend/survive/treasure, round limit, HP of the protected unit
+  objectiveTuning: z.object({ easy: objectiveTuningSchema.optional(), normal: objectiveTuningSchema.optional(), hard: objectiveTuningSchema.optional() }).optional(),
   legend: z.record(z.string(), z.string()),
   terrain: z.string(),
   levels: z.array(z.object({ level: z.number().int().min(0).max(2), area })).optional(),
@@ -214,7 +224,7 @@ export const mapSchema = z.object({
   pairs: z.array(z.object({ a: z.string(), b: z.string(), rank })).default([]),
   reinforcements: z
     // `unlessFlag`: the wave stays away when this battle flag is set by then (a landslide buried its cave)
-    .array(z.object({ turn: z.number().int(), phase: team, announce: z.boolean().optional(), unlessFlag: z.string().optional(), units: z.array(mapUnitSchema) }))
+    .array(z.object({ turn: z.number().int(), phase: team, announce: z.boolean().optional(), unlessFlag: z.string().optional(), difficulty: difficultyTag.optional(), units: z.array(mapUnitSchema) }))
     .default([]),
   objectives: z.object({
     victory: objective,
@@ -237,7 +247,7 @@ export const mapSchema = z.object({
       )
       .default([]),
   }),
-  triggers: z.array(z.object({ id: z.string(), once: z.boolean().optional(), when: triggerWhen, then: z.array(triggerAction) })).default([]),
+  triggers: z.array(z.object({ id: z.string(), once: z.boolean().optional(), when: triggerWhen, then: z.array(triggerAction), difficulty: difficultyTag.optional() })).default([]),
   goldReward: z.number().default(0),
   /** the map is never haunted (GDD log 2026-11-06): the company left the place for good (prologue), it caved in (1-7) or it became home (1-6); no haunt anchors */
   noHaunts: z.boolean().optional(),

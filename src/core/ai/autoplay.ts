@@ -1,4 +1,5 @@
 import type { Pos } from '../defs';
+import { resolvedMap } from '../battle/difficultyMap';
 import type { GameData } from '../gameData';
 import type { GameEvent } from '../events';
 import { availableActions, hasKey, mustStayForRest } from '../battle/actions';
@@ -299,7 +300,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
   const style: ResolvedStyle = { ...STANDARD_STYLE, ...profile };
   // a mistake (novice): drawn only when the profile makes them, so every other profile leaves its stream alone
   const slip = (): boolean => !!profile?.rng && style.mistakes > 0 && nextFloat(profile.rng) < style.mistakes;
-  const map = data.maps[s.mapId]!;
+  const map = resolvedMap(data, s);
   const v = activeVictory(map, s);
   const goal = v.type === 'reach' || v.type === 'seize' || v.type === 'escape' ? areaTiles(v.area) : null;
   const dangerAll = dangerCounts(data, s);

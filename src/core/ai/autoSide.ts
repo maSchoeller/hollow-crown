@@ -11,6 +11,7 @@
  * applies them on top of its own rules).
  * Trace: `SideSteering.marks` are turned into tags `side:<objective id>:<what>` by `sideExplain`.
  */
+import { resolvedMap } from '../battle/difficultyMap';
 import type { Pos } from '../defs';
 import type { GameData } from '../gameData';
 import type { SideObjectiveDef } from '../mapDefs';
@@ -83,7 +84,7 @@ function weaponTypesOf(data: GameData, u: BattleUnit): Set<string> {
 const bossOf = (s: BattleState): BattleUnit | undefined => s.units.find((o) => o.team === 'enemy' && o.boss && active(o) && o.pos);
 
 function statusOf(data: GameData, s: BattleState, def: SideObjectiveDef): SideStatus {
-  const map = data.maps[s.mapId]!;
+  const map = resolvedMap(data, s);
   const company = s.units.filter((o) => o.team === 'player' && active(o) && o.pos);
   switch (def.type) {
     case 'visit_villages': {
@@ -131,14 +132,14 @@ function statusOf(data: GameData, s: BattleState, def: SideObjectiveDef): SideSt
 export function sideStates(data: GameData, s: BattleState): SideState[] {
   let c = cache.get(s);
   if (!c || c.data !== data) {
-    c = { data, states: data.maps[s.mapId]!.objectives.side.map((def, index) => ({ def, index, status: statusOf(data, s, def) })) };
+    c = { data, states: resolvedMap(data, s).objectives.side.map((def, index) => ({ def, index, status: statusOf(data, s, def) })) };
     cache.set(s, c);
   }
   return c.states;
 }
 
 const isGoalUnit = (data: GameData, s: BattleState, u: BattleUnit): boolean => {
-  const v = activeVictory(data.maps[s.mapId]!, s);
+  const v = activeVictory(resolvedMap(data, s), s);
   return (v.type === 'reach' || v.type === 'seize' || v.type === 'escape') && (v.type !== 'reach' || !v.unit || v.unit === u.id) && (v.type !== 'seize' || u.flags.includes('seizer'));
 };
 
@@ -169,7 +170,7 @@ export function sideChestHunt(data: GameData, s: BattleState, style: ResolvedSty
   if (!style.sideObjectives) return false;
   const chest = sideStates(data, s).find((x) => x.def.type === 'open_chests');
   if (!chest || chest.status !== 'open') return false;
-  const v = activeVictory(data.maps[s.mapId]!, s);
+  const v = activeVictory(resolvedMap(data, s), s);
   if (v.type === 'treasure' || v.type === 'escort') return false;
   if (v.type === 'defend') {
     const ward = s.units.find((o) => (o.id === v.unit || o.uid === v.unit) && active(o) && o.pos);
@@ -185,7 +186,7 @@ export function sideSteering(data: GameData, s: BattleState, u: BattleUnit, styl
   const states = sideStates(data, s);
   if (!states.length) return NO_STEERING;
   const tune = data.balance.simulation.player;
-  const map = data.maps[s.mapId]!;
+  const map = resolvedMap(data, s);
   const v = activeVictory(map, s);
   const goalUnit = isGoalUnit(data, s, u);
   const vip = u.flags.includes('mustSurvive');

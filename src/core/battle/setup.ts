@@ -7,6 +7,7 @@ import { applyVillageAid } from '../rules/items';
 import { clone, onDifficulty, pairKey, posKey } from '../util';
 import { lockedMechanics, lockedRoles } from '../campaign/graph';
 import { actOf, findNode, nodeAct } from '../campaign/acts';
+import { applyTargetHp } from './difficultyMap';
 import { atBattleLevel, enemyStatPercentOf, nodeLevel, positionOf, raiseMapChar } from '../campaign/position';
 import { conditionContext, onConditions } from '../campaign/conditions';
 import { isJoined, planLieutenants } from '../campaign/lieutenants';
@@ -130,6 +131,7 @@ export function placeMapUnits(data: GameData, c: CampaignState, s: BattleState, 
     const plan = def.lieutenant ? s.lieutenantPlan![def.lieutenant] : undefined;
     const unit = battleUnitFromPlan(data, atBattleLevel(data, def, s), s, def.team === 'enemy' ? pct : 0, uid, plan);
     raiseMapChar(data, unit, def.char, s.positionLevel);
+    applyTargetHp(data, s, def, unit);
     s.units.push(unit);
   });
 }

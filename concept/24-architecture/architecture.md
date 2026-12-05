@@ -212,6 +212,22 @@ Höhe ist seit 2026-11-04 Regel (GDD; löst G21/D3 ab). `TerrainDef.level` (0–
 - **Stand (Story 11.10, Format-Reste der Akt-2-Entwürfe):** `set_terrain` trägt optional `warn: true | <Locale-Schlüssel>`. Die reine Funktion `terrainWarnings(data, s)` (`core/battle/terrainWarn.ts`) liefert jede noch ausstehende gewarnte Änderung eines `turn_start`-Triggers ab Beginn der Runde davor; das Brett schraffiert die Felder (Overlay `terrainWarn`), der HUD zeigt je Warnung eine Zeile unter den Zielpillen (`ui.terrainWarn.line` oder der eigene Schlüssel mit `{n}` und `{terrain}`). Nichts davon steht im `BattleState`. `content:check`: `warn` nur an `turn_start` ab Runde 2, ein eigener Schlüssel muss in beiden Sprachen existieren. Karteneinheit `guest` (nur Team `other`, `BattleUnit.guest` optional): KI-geführt, Schutzziel über `defend`/`unit_dies`, tritt nach der Mission nicht bei (`finishBattle`), außer sie wurde angesprochen (dann Team `player`); Chip „Gast“ auf der Einheitenkarte. `deploy.forced` gilt nur für Anwesende (`presentForced`, gemeinsame Regel von Vorbereitung, Standardaufstellung und `createBattle`); jede Pflicht-Id ist Avatar, Gefährte oder eigene Figur der Karte. Ein Leutnant der Startaufstellung darf `requires` tragen (bleibt er weg, hat sein Plan keine Wirkung). `content:check` prüft die Entwürfe `concept/27-ueberarbeitung/levels/s<akt>_*.yaml` jedes unveröffentlichten Akt-Pakets wie Inhalt (`src/content/drafts.ts`); Verweise auf noch nicht geschriebene Inhalte zählen als offen.
 - **Darstellung:** `TerrainGrid.at` rechnet Kartenstufen in Höhe um (`render.board.levelHeight`), `figureAt` in `picking.ts` trifft Figuren auf oder hinter erhöhten Feldern zuerst. Auf Rampe, Treppe und Leiter stehen die Füße auf der Modellfläche (`floorOf`/`surfaceAt` in `terrain3d.ts`, Form in `render.board.connectors`, Story 15.13); diese Modelle verblassen nie (`render.board.fade.solid`), Gebäude und Mauerteile weiter. Inhaltsprüfung: Eine Verbindung braucht genau einen Nachbarn eine Stufe höher, daraus folgt ihre Richtung.
 
+### 5.3b Zielvorgaben je Schwierigkeit (`objectiveTuning`, 2026-12-05)
+
+Eine Karte darf den Druck ihres Ziels je Schwierigkeit setzen, ohne Easy und Normal zu ändern. Im Kartenkopf:
+
+```yaml
+objectiveTuning:
+  hard: { victoryTurns: 10, deadline: 14, targetHpPercent: 80 }
+```
+
+- `victoryTurns`: ersetzt `turns` eines Ziels `defend`, `survive` oder `treasure`.
+- `deadline`: Rundenlimit; ersetzt eine vorhandene `turn_limit`-Niederlage oder fügt sie hinzu (Niederlage, wenn die Runde ohne Sieg endet).
+- `targetHpPercent`: Maximal-LP der geschützten Einheit (`defend`/`escort`-Einheit, `unit_dies`) in Prozent, nur Einheiten der Spielerseite oder Dritter.
+- `reinforcements[]` und `triggers[]` nehmen ein optionales `difficulty: [hard]`; ein Eintrag für andere Schwierigkeiten wird leer gelegt (nicht entfernt, die Indizes von `reinforcementsDone` bleiben gültig).
+
+Aufgelöst wird rein aus Karte und `state.settings.difficulty` in `src/core/battle/difficultyMap.ts` (`mapForDifficulty`, `objectivesOf`); `mapOf` und `resolvedMap` liefern die aufgelöste Karte, Briefing (`Prep`), Kampf-HUD, Ergebnis und `pnpm balance enemy` zeigen den aufgelösten Wert. Der Schwierigkeitsgrad steht im Spielstand des Kampfes, daher löst Wiederherstellen und Replay identisch auf. Ohne Eintrag kommt dieselbe Karte unverändert zurück. `content:check` verlangt, dass Hard nicht lockerer als Normal und Normal nicht lockerer als Easy ist (späterer Termin, kürzeres Survive/Defend, längere Schatzsuche, mehr LP des Ziels), und dass das Feld zum Ziel passt.
+
 ### 5.4 Kampagnen-Graph und Akte (AR4)
 
 Je Akt eine `campaign.yaml` im Akt-Paket. Knoten haben eine Art und Bedingungen; was verfügbar ist, rechnet `availableNodes(data, c)` jedes Mal neu aus. Das ersetzt `CampaignState.available` und `next`-Listen.

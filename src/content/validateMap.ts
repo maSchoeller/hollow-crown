@@ -5,6 +5,7 @@ import type { Condition } from '../core/storyDefs';
 import { ladderTop } from '../core/ladders';
 import { areaTiles, posKey } from '../core/util';
 import type { Locales } from './load';
+import { objectivesOf, protectedUnitIds } from '../core/battle/difficultyMap';
 import { validateFormat } from './validateFormat';
 import { validateHaunts } from './validateHaunts';
 import { validateUnitLevels } from './validateLevels';
@@ -28,6 +29,7 @@ export function validateMap(
   conditions: (f: string, conds: Condition[] | undefined, ctx: string) => void,
 ): void {
   const f = `maps/${map.id}`;
+  validateObjectiveTuning(map, (m) => err(f, m));
   const [w, h] = map.size;
   const rows = map.terrain.replace(/\r/g, '').split('\n').filter((r) => r.length > 0);
   if (rows.length !== h) err(f, `terrain has ${rows.length} rows, size says ${h}`);
@@ -289,5 +291,41 @@ export function validateMapFlags(data: GameData, { flag }: ContentRefs): void {
     map.reinforcements.forEach((r, i) => {
       if (r.unlessFlag) flag(`maps/${map.id}`, r.unlessFlag, `reinforcement ${i}.unlessFlag`);
     });
+  }
+}
+
+/**
+ * `objectiveTuning` (2026-12-05): each entry must change something that exists on the map, and the pressure never eases toward the
+ * harder difficulty (easy is not tighter than normal, normal not tighter than hard): a later deadline, a shorter survive or defend
+ * count, a longer treasure hunt or more HP of the protected unit is looser.
+ */
+function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
+  if (!map.objectiveTuning) return;
+  const v = map.objectives.victory;
+  for (const d of ALL_DIFFICULTIES) {
+    const t = map.objectiveTuning[d];
+    if (!t) continue;
+    if (t.victoryTurns !== undefined && v.type !== 'defend' && v.type !== 'survive' && v.type !== 'treasure') err(`objectiveTuning.${d}.victoryTurns: the goal ${v.type} has no round count`);
+    if (t.targetHpPercent !== undefined && !protectedUnitIds(map).some((id) => map.units.some((u) => u.id === id && u.team !== 'enemy'))) {
+      err(`objectiveTuning.${d}.targetHpPercent: no protected unit of the player's side stands on the map`);
+    }
+  }
+  const looseness = (d: Difficulty) => {
+    const o = objectivesOf(map, d);
+    const turns = o.victory.type === 'defend' || o.victory.type === 'survive' ? -o.victory.turns : o.victory.type === 'treasure' ? o.victory.turns : 0;
+    const limit = Math.min(...o.defeat.flatMap((x) => (x.type === 'turn_limit' ? [x.turns] : [])), Infinity);
+    const hp = map.objectiveTuning?.[d]?.targetHpPercent ?? 100;
+    return { turns, limit, hp };
+  };
+  const pairs: Array<[Difficulty, Difficulty]> = [
+    ['normal', 'easy'],
+    ['hard', 'normal'],
+  ];
+  for (const [tight, loose] of pairs) {
+    const a = looseness(tight);
+    const b = looseness(loose);
+    if (a.turns > b.turns) err(`objectiveTuning: ${tight} has a looser round count than ${loose}`);
+    if (a.limit > b.limit) err(`objectiveTuning: ${tight} has a later deadline than ${loose}`);
+    if (a.hp > b.hp) err(`objectiveTuning: ${tight} protects its unit with more HP than ${loose}`);
   }
 }

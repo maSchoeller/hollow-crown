@@ -4,6 +4,7 @@
  * played onto a copy of the start state with `spawnUnits`, as the game does.
  */
 import { beginBattle, clone, onDifficulty, spawnUnits, type BattleUnit, type DeathMode, type Difficulty, type GameData, type GameEvent } from '../../src/core';
+import { mapForDifficulty } from '../../src/core/battle/difficultyMap';
 import { campaignAt } from '../simMap';
 import { unitFigures } from '../../src/lab/balancePower';
 import type { CellEnemy, EnemyUnitSummary } from '../../src/lab/balanceTypes';
@@ -18,7 +19,7 @@ function summary(data: GameData, u: BattleUnit): EnemyUnitSummary {
 export function enemySummary(data: GameData, nodeId: string, difficulty: Difficulty, death: DeathMode = 'standard', seed = 1): CellEnemy {
   const c = campaignAt(data, seed, nodeId, difficulty, death);
   const start = beginBattle(data, c, nodeId, c.roster.map((u) => u.id)).state;
-  const map = data.maps[start.mapId]!;
+  const map = mapForDifficulty(data.maps[start.mapId]!, difficulty);
   const units = start.units.filter((u) => u.team === 'enemy').map((u) => summary(data, u));
 
   const later: Array<{ turn?: number; source: 'reinforcement' | 'trigger'; defs: typeof map.units }> = [

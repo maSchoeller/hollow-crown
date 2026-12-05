@@ -1,4 +1,5 @@
 import type { Stats, WeaponType } from '../defs';
+import { resolvedMap } from '../battle/difficultyMap';
 import type { GameData } from '../gameData';
 import type { Reward, SideObjectiveDef } from '../mapDefs';
 import type { Effect, TavernDef } from '../storyDefs';
@@ -291,7 +292,7 @@ function toRecord(u: BattleUnit): UnitRecord {
  */
 export function finishBattle(data: GameData, c0: CampaignState, s: BattleState): { campaign: CampaignState; result: BattleResult } {
   const node = findNode(data, s.nodeId)!;
-  const map = data.maps[s.mapId]!;
+  const map = resolvedMap(data, s);
   const haunt = s.hauntId ? c0.haunts.find((h) => h.id === s.hauntId) : undefined;
   const result: BattleResult = {
     outcome: s.outcome === 'victory' ? 'victory' : 'defeat',
