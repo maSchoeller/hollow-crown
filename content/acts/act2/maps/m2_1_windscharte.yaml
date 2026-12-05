@@ -12,6 +12,13 @@
 id: m2_1_windscharte
 nameKey: map.m2_1_windscharte.name
 size: [20, 25]
+# Abstimmung 2026-12-05 (Messung 16 Läufe, synthetische Armee P und P+1, Durchschnitt/Neuling): Vorher Normal Neuling 94 % Sieg, 3,44 Niedergestreckte (Durchschnitt 1,38), Leicht Neuling 0,81; die Wellen R6/R7/R9 waren der Auslöser.
+# Jetzt: Wellen R6/R7/R9 mit levelOffset -3 statt -2 (gleiche Zahl, schwächer), je ein Mann von R6 und R7 nur Normal/Schwer (Leicht 18 Gegner), enemyTuning Normal -15 %, Leicht 0, Schwer 0.
+# Nachher Normal Neuling 100 % / 1,38 / 1,25 Niedergestreckte (P / P+1), Durchschnitt 0,88 / 0,63; Leicht Neuling 0,69 / 0,38 (Ziel 0,5 knapp verfehlt bei P). Normal 19 Gegner gegen 9 Figuren (2,1:1).
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: 0 }
+  normal: { levelOffset: 0, statPercent: -15 }
+  hard: { levelOffset: 0, statPercent: 0 }
 legend:
   "Q": ballista
   ".": plain
@@ -126,27 +133,27 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [9, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [10, 0], items: [{ def: iron_lance }], ai: { profile: aggressive } }
-      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [12, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [7, 0], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [9, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
+      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [10, 0], items: [{ def: iron_lance }], ai: { profile: aggressive } }
+      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [12, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [7, 0], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
   # Die Falle: Söldner kommen von hinten die Passstraße herauf
   - turn: 7
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.free_blade.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [9, 24], items: [{ def: iron_axe }], ai: { profile: aggressive } }
-      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [10, 24], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [8, 24], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.free_blade.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [9, 24], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [10, 24], items: [{ def: iron_sword }], ai: { profile: aggressive } }
+      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [8, 24], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
       # Story 11.27: Schwer lag bei 78 % Sieg (Korridor 30–70)
-      - { nameKey: unit.free_blade.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [11, 24], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.free_blade.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [11, 24], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
   # Letzte Welle
   - turn: 9
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [9, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [10, 0], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.free_blade.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [9, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
+      - { nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [10, 0], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
   victory: { type: survive, turns: 10 }
   defeat:
@@ -203,7 +210,7 @@ design:
     - { at: [12, 17], label: H, note: "Passhospiz: heilt, liegt aber in Reichweite der Ostballiste." }
   notes:
     - "Stufen über levelOffset (Produktinhaber 2026-11-05: Start P−3, Wellen P−2, Elite P−1, Leutnants P+1, Boss P+2); P = 12 (positionLevel.base, 2-1 ist fixed: first)."
-    - "Normal 21 Gegner (8 davon R3/R6/R7/R9) gegen 9 eigene (+ Jory); Leicht 20, Schwer 31 (Story 11.27: m4 und je ein Mann von R3 und R7 nur Schwer; auf Schwer h3/h4 in der ersten Linie und R7 +1)."
+    - "Normal 19 Gegner (8 davon R3/R6/R7/R9) gegen 9 eigene (+ Jory); Leicht 18, Schwer 31 (Story 11.27: m4 und je ein Mann von R3 und R7 nur Schwer; auf Schwer h3/h4 in der ersten Linie und R7 +1)."
     - "Die KI bedient die Balliste nur mit Profil hold (Brakka Ost, Schütze West)."
     - "Saat Drachen: In Runde 8 zieht ein Schatten über die Scharte, Söldner und Truppe halten kurz inne (Szene, keine Figur)."
     - "Nach dem Sieg: Rowenas Lanzenreiter (ohne Rowena) und ein Bote Dravns erreichen den Pass gleichzeitig, beide bieten den Freispruch an; Rhen antwortet mit einer Haltung (PO 2026-11-09). Brakka zieht ab, sie wurde bezahlt."
