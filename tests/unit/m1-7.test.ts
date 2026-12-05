@@ -185,3 +185,37 @@ describe('map m1_7_gewoelbe', () => {
     }
   });
 });
+
+describe('m1_7 encounter shape (calibration 2026-12-05)', () => {
+  type D = 'easy' | 'normal' | 'hard';
+  const m = () => data.maps['m1_7_gewoelbe']!;
+  const foes = (d: D) =>
+    [...m().units, ...m().reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy' && (!u.difficulty || u.difficulty.includes(d)));
+
+  it('fields at least twice as many foes as player units on every difficulty, each far below the army level', () => {
+    for (const d of ['easy', 'normal', 'hard'] as const) {
+      expect(foes(d).length, d).toBeGreaterThanOrEqual(2 * m().deploy.max);
+      expect(Math.max(...foes(d).map((u) => u.level)), d).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it('nests the difficulties: what easy has, normal has; what normal has, hard has', () => {
+    const ids = (d: D) => new Set(m().units.filter((u) => u.team === 'enemy' && (!u.difficulty || u.difficulty.includes(d))).map((u) => u.id));
+    for (const id of ids('easy')) expect(ids('normal').has(id), id).toBe(true);
+    for (const id of ids('normal')) expect(ids('hard').has(id), id).toBe(true);
+    expect(foes('easy').length).toBeLessThan(foes('normal').length);
+    expect(foes('normal').length).toBeLessThan(foes('hard').length);
+  });
+
+  it('has at most two roaming archers per difficulty (archers that hold a post do not count)', () => {
+    for (const d of ['easy', 'normal', 'hard'] as const) {
+      const roaming = foes(d).filter((u) => u.class === 'marksman' && !['hold', 'guard'].includes(u.ai?.profile ?? 'aggressive'));
+      expect(roaming.length, d).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('keeps the enemy unit ids the key supply and the chief depend on', () => {
+    const ids = m().units.map((u) => u.id);
+    for (const id of ['p1', 'p2', 'p3', 'p4', 'p5', 'looter_chief']) expect(ids).toContain(id);
+  });
+});
