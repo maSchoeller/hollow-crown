@@ -17,6 +17,8 @@
  * 2026-12-04, merge of main (mercy rules, triangle 2/20, level curve 70/80/90/100, bridges 13/16, normal aiFinishDowned never, lordLastStand, aiSpreadTargets)
  * into the AI branch: live set re-pinned (live content and the lord's last-stand awareness of the damage danger model changed the hashes). The frozen set is
  * unchanged: runCase pins triangle 1/15, the old level curve, the old normal flags, no last stand, no spreading and cost 1/2 for road and bridge family.
+ * 2026-12-05, final calibration gate: live set re-pinned (123 cases) because the act-1 maps, enemyTuning and the m1_5 weapons changed; the AI code is
+ * proven unchanged because the frozen set stays identical (15 of 15).
  * The sleeper fix (autoTactics `foeTiles`, damage model only) changed no case of either set.
  */
 import { createHash } from 'node:crypto';
