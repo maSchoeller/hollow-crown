@@ -214,6 +214,23 @@ describe('m1_7 encounter shape (calibration 2026-12-05)', () => {
     }
   });
 
+  it('builds hard from post-holding bodies in front of the chronicle, with the stat scalar inside the band (2026-12-05)', () => {
+    const hardOnly = m().units.filter((u) => u.team === 'enemy' && u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
+    expect(hardOnly.length).toBeGreaterThanOrEqual(9);
+    // no hard-only body is above the expected level (8) + 1, none sits in the squad's back (south of the main hall)
+    for (const u of hardOnly) {
+      expect(u.level ?? 1, u.id).toBeLessThanOrEqual(6);
+      expect(u.at[1], u.id).toBeLessThanOrEqual(10);
+    }
+    // the plug in front of the king's chamber holds its posts (at most 3 can reach one unit in the corridor)
+    const plug = hardOnly.filter((u) => u.at[1] >= 4 && u.at[1] <= 5);
+    expect(plug.length).toBeGreaterThanOrEqual(4);
+    const tuning = m().enemyTuning!;
+    expect(tuning.hard.levelOffset).toBe(0);
+    expect(tuning.hard.statPercent).toBeGreaterThanOrEqual(tuning.normal.statPercent);
+    expect(tuning.hard.statPercent).toBeLessThanOrEqual(10);
+  });
+
   it('keeps the enemy unit ids the key supply and the chief depend on', () => {
     const ids = m().units.map((u) => u.id);
     for (const id of ['p1', 'p2', 'p3', 'p4', 'p5', 'looter_chief']) expect(ids).toContain(id);
