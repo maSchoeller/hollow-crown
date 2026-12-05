@@ -27,6 +27,17 @@ describe('map enemyTuning', () => {
   });
 });
 
+describe('haunts', () => {
+  it('take only the difficulty percent, not the tuning of the story map', () => {
+    const fresh = loadContentFromDisk().data;
+    fresh.maps.m1_4_wolfslager!.enemyTuning = { hard: { levelOffset: 0, statPercent: 22 } };
+    const base = fresh.balance.difficulty.hard.enemyStatPercent;
+    const s = { settings: settings('hard'), mapId: 'm1_4_wolfslager' };
+    expect(enemyStatPercentOf(fresh, s as never)).toBe(base + 22);
+    expect(enemyStatPercentOf(fresh, { ...s, hauntId: 'h1' } as never)).toBe(base);
+  });
+});
+
 describe('m1_1 calibration (2026-12-05)', () => {
   it('keeps easy at the global values (campaign calibration: normal +4 %, hard +5 %), and hard stays above normal in count and strength', () => {
     const fresh = loadContentFromDisk().data;

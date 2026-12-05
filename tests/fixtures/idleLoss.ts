@@ -2,7 +2,7 @@ import { applyCommand, reachable, type BattleState, type Command, type GameData 
 
 /**
  * A player who loses on purpose (hard, no last stand): ends every phase and, from round 4 on, walks the lord up to the nearest foe.
- * Since 2026-12-05 the foes of the prologue hold their posts, so a fully idle company no longer loses. Returns the log for replays.
+ * Since 2026-12-05 the hard foes of the prologue are at -13 % and no longer beat a fully idle company, so the helper walks the lord into them. Returns the log for replays.
  */
 export function loseBattle(data: GameData, start: BattleState, cap = 300): { state: BattleState; log: Command[] } {
   let state = start;

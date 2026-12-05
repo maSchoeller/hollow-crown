@@ -14,7 +14,7 @@
 # Review fix 2026-12-04 (Straße 13/16 statt ½): Weckradius wieder 4, r1 wach ab Runde 1, r2 ab Runde 2, die Flanken-Wellen wieder eine Runde früher (R4/R5 Ost, R6/R7 West); vorher fiel in Runde 1–3 kein Angriff.
 # Häuser-IDs der alten Karte bleiben (v_elder, v_n1, v_n2, v_w, v_e), die Szenen scn.m1_2.house_* wandern mit.
 # Szenen: scn.m1_2.intro / .outro (Knoten pre/post, E1 in der Nachszene), scn.m1_2.hask_battle (Kampfzeile), Besuchsszenen scn.m1_2.house_*.
-# Calibration 2026-12-05 [C]: enemyTuning normal +5 %, hard +4 %, easy 0, roster unchanged (16 runs per cell, synthetic army at level 3 and 2, campaign army arrives at 3.0-3.7). Before: normal average 94 % / novice 94 %, hard average 81 % (campaign) / novice 25 %. After: normal novice 88 %, hard average 75 % / novice 25 % (campaign). Hard reacts like a step: +5 % and above drops the novice to 13 %, +3 % changes nothing, so +4 % is the compromise [ASSUMPTION: novice floor on hard 25 %]. Normal average downs stay low (0.1-0.7) because the novice floor (75 % win) wins over the upper bound.
+# Calibration 2026-12-05 [C], integrated values: enemyTuning normal +13 %, hard +8 %, easy 0, roster unchanged (measurements and open points in concept/21-gdd/decision-log.md). Normal average downs stay low because the novice floor (75 % win) wins over the upper bound. [ASSUMPTION: novice floor on hard 25 %]
 id: m1_2_erlbach
 nameKey: map.m1_2_erlbach.name
 size: [20, 24]

@@ -57,7 +57,7 @@ describe('map m1_6_paktwacht', () => {
     for (const k of normal!) expect(hard!.has(k)).toBe(true);
     expect(easy!.size).toBeGreaterThanOrEqual(18);
     for (const w of m.reinforcements) for (const u of w.units) expect(u.at[1]).toBeLessThan(31); // the squad starts at y 38 and 39
-    expect(m.enemyTuning).toEqual({ easy: { levelOffset: 0, statPercent: -10 }, normal: { levelOffset: -1, statPercent: -3 }, hard: { levelOffset: 0, statPercent: 15 } });
+    expect(m.enemyTuning).toEqual({ easy: { levelOffset: 0, statPercent: -10 }, normal: { levelOffset: 0, statPercent: -12 }, hard: { levelOffset: 0, statPercent: 15 } });
   });
 
   it('has the levels the owner set: fields 0, terraces and courtyards 1, wall walks and corner towers 2', () => {

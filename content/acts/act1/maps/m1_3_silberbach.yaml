@@ -19,7 +19,7 @@ fog: true
 # Calibration scalar of the encounter (review 2026-12-04): per difficulty a level offset and a stat percent for every enemy of this map, on top of balance.yaml; all 0 until the rebuilt simulated player measures.
 # Generic foes of level 1 and 2 have identical stats (class growth stays below 100), so levels are no lever here; this is.
 enemyTuning:
-  easy: { levelOffset: 0, statPercent: 0 }
+  easy: { levelOffset: 0, statPercent: -8 }
   normal: { levelOffset: 0, statPercent: -3 }
   hard: { levelOffset: 0, statPercent: 17 }
 legend:

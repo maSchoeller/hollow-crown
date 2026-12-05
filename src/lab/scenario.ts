@@ -30,7 +30,7 @@ import { z } from 'zod';
 import { mapSchema, mapUnitSchema } from '../content/schemaMap';
 import {
   addToRoster,
-  atPosition,
+  atBattleLevel,
   autoEquip,
   battleUnitFromPlan,
   beginBattle,
@@ -273,7 +273,7 @@ export function buildLab(data: GameData, raw: unknown, fixtures?: FixtureMapSour
     const uid = def.id ?? def.char ?? `lab${i}`;
     if (s.units.some((u) => u.uid === uid)) fail(`add[${i}]: uid "${uid}" is taken`);
     const pct = def.team === 'enemy' ? enemyStatPercentOf(data, s) : 0;
-    s.units.push(battleUnitFromPlan(data, atPosition(def, s.positionLevel), s, pct, uid));
+    s.units.push(battleUnitFromPlan(data, atBattleLevel(data, def, s), s, pct, uid));
   });
 
   for (const [ref, p] of Object.entries(sc.units)) patchUnit(data, s, findUnit(s, ref), p, ref);

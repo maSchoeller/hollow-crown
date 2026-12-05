@@ -1,7 +1,7 @@
 # Calibration 2026-12-05 (enemy side redone by the product owner's rules: more but weaker bodies, few readable threats, tags nest easy < normal < hard):
 # Generic foes are level 2 (hard hunters level 2, Ulvric 4, Dunn 4); the wolf riders are Ulvric, wr1 and (normal, hard) wr3 only, everything else of the waves are axes and swords that walk (announced at the caves, one wave per cave).
 # Ulvric holds the hill until someone comes within 2 fields (he killed Liora in round 2 before). Hard hunts {avatar} with wr2, w16, w17 (two archers) and brigand waves instead of level-5 riders; the first hunter wave is a walking brigand, not a rider.
-# Measured with the lab on a synthetic army of level 4 and 3, average and novice, 16 runs; enemyTuning below is the scalar that fixes the last few percent (normal -4 % for the novice floor, hard -5 % on top of the +15 % of hard).
+# Measured with the lab on a synthetic army of level 4 and 3, average and novice, 16 runs; enemyTuning below is the scalar that fixes the last few percent (integrated values: normal +4 %, hard +22 % on top of the +15 % of hard; measurements in the GDD decision log).
 # Mission 1-4 – Die Spur des Maklers (Knoten m1_4). Entwurf s1_1_4_wolfshuegel (abgenommen 2026-11-01), Missionsliste: M 22×26, boss Osric Dunn, 8 / 22, Leutnant Ulvric. Startwerte [C].
 # Wolfshügel: zwei Felskämme teilen die Karte in drei Stufen (Höhenstufen, GDD): Fuß Süd = 0, Mittelterrasse y 10–19 = 1, Oberterrasse und Höhlen y 0–9 = 2.
 # Die Kämme sind zwei Reihen dick: Die Lücken sind je ein Rampenfeld in der unteren Kammreihe (y 20 auf Stufe 0, y 10 auf Stufe 1), das Feld darüber (y 19, y 9) gehört schon zur höheren Stufe.
@@ -18,7 +18,7 @@
 id: m1_4_wolfslager
 nameKey: map.m1_4_wolfslager.name
 size: [22, 26]
-# Calibration scalar (see the note above): hard's own +15 % stays, minus 5 here; normal a little softer for the novice floor.
+# Calibration scalar (see the note above): integrated values normal +4 %, hard +22 % (on top of hard's own +15 %).
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 4 }
@@ -127,7 +127,7 @@ units:
   - { id: w6, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 7], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive } }
   - { id: w7, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: w8, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [11, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
-  # Mittelterrasse: Ulvric auf der Anhöhe, Wolfsreiter, Äxte im Wald. wr3, wr4 und g4 entfallen bei E2 „ausliefern“ (der Ring zeigt den Hintereingang und die Wachwechsel).
+  # Mittelterrasse: Ulvric auf der Anhöhe, Wolfsreiter (wr1, wr3), wr2 und wr4 sind Wolfsbanditen (Klasse brigand, die Kennung stammt aus einer früheren Fassung), Äxte im Wald. wr3, wr4 und g4 entfallen bei E2 „ausliefern“ (der Ring zeigt den Hintereingang und die Wachwechsel).
   - { id: ulvric, nameKey: unit.ulvric.name, team: enemy, class: wolf_rider, sprite: ulvric, portrait: ulvric, level: 4, at: [10, 14], lieutenant: ulvric, items: [{ def: iron_lance }], ai: { profile: trigger, radius: 2, then: aggressive } }
   - { id: wr1, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [8, 13], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive } }
   - { id: wr4, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [13, 13], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, requires: [{ not: { flag: { e02: hand_over } } }] }
