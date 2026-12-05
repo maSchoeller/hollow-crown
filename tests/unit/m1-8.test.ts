@@ -41,7 +41,8 @@ const STORY = ['prologue', 'm1_1', 'm1_2', 'm1_3', 'm1_4', 'm1_5', 'm1_6', 'm1_7
 const NODE = 'm1_8';
 /** enemies with Grosk's group on the map: easy, normal, hard */
 // balancing 2026-11-05: easy four fewer than the draft, hard one more (a marksman with Morra's people)
-const COUNTS = [26, 36, 44]; // story 15.10: three fewer on easy, three archers hard-only on normal
+// hard round 2 (2026-12-05): hard 41 (three hard-only archers dropped), still more than normal
+const COUNTS = [26, 36, 41]; // story 15.10: three fewer on easy, three archers hard-only on normal
 
 beforeAll(() => {
   const loaded = loadContentFromDisk();
@@ -138,7 +139,7 @@ describe('map m1_8_paktwacht_halten', () => {
     expect((m as { haunts?: unknown }).haunts).toBeUndefined();
   });
 
-  it('counts 26 / 36 / 44 enemies with Grosk on the map, riders as wolf_rider, lieutenants with iron weapons and no class of their own', () => {
+  it('counts 26 / 36 / 41 enemies with Grosk on the map, riders as wolf_rider, lieutenants with iron weapons and no class of their own', () => {
     const m = data.maps['m1_8_paktwacht_halten']!;
     const all = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy');
     const count = (d: 'easy' | 'normal' | 'hard') => all.filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
@@ -171,7 +172,8 @@ describe('map m1_8_paktwacht_halten', () => {
       const hask = lt(s, 'hask')!.ai!;
       const morra = lt(s, 'morra')!.ai!;
       if (difficulty === 'hard') {
-        expect(hask.profile).toBe('aggressive');
+        // hard round 2: Hask hunts the steward, Morra still attacks at once
+        expect(hask).toMatchObject({ profile: 'hunt', target: 'steward' });
         expect(morra.profile).toBe('aggressive');
       } else {
         expect(hask).toMatchObject({ profile: 'trigger', radius: 4, then: 'aggressive' });

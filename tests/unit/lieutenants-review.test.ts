@@ -252,7 +252,8 @@ describe('content rules (R8, R9)', () => {
 
   it('allows the same lieutenant on different difficulties', () => {
     const map = data.maps[M18().map]!;
-    const base = map.units.find((u) => u.lieutenant === 'ulvric')!;
+    // grosk has one row on m1_8 (ulvric and hask already have one row per difficulty group)
+    const base = map.units.find((u) => u.lieutenant === 'grosk')!;
     const was = base.difficulty;
     base.difficulty = ['easy'];
     const extra = clone(base);
