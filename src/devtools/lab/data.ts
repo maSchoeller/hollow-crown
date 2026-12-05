@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { API_BASE, isFinished, type ContentView, type EnemyResponse, type ExperimentListEntry, type JobInfo, type LabMeta, type RunRequest, type WhyResponse } from '../../lab/balanceApi';
 import type { BattleRecord, ExperimentResult } from '../../lab/balanceTypes';
+import { DATA } from './strings/shared';
 import { normalizeExperiment } from './normalize';
 
 async function call<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -12,7 +13,7 @@ async function call<T>(path: string, init?: { method?: string; body?: unknown })
       ...(init?.body !== undefined ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(init.body) } : {}),
     });
   } catch {
-    throw new Error('Der Dev-Server antwortet nicht. Läuft „pnpm dev“?');
+    throw new Error(DATA.serverDown);
   }
   const text = await res.text();
   let json: unknown;

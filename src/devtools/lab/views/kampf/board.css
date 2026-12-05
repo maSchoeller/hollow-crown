@@ -1,0 +1,42 @@
+/* The 2D board. Tokens only: colour is for state and the one accent, so terrain and sides are told apart by shape, pattern and letters. */
+.board { display: block; width: 100%; height: auto; max-height: calc(100vh - 384px); min-height: 320px; user-select: none; }
+.board-axis { font-size: 9px; fill: var(--text-2); }
+.board-tile { stroke: var(--sep); stroke-width: 0.5; }
+.board-tile-open { fill: var(--surface); }
+.board-tile-rough { fill: var(--surface-side); }
+.board-tile-water { fill: var(--fill); }
+.board-tile-blocked { fill: var(--fill-strong); }
+.board-hatch { stroke: var(--text-2); stroke-width: 1; opacity: 0.45; }
+.board-glyph { font-size: 10px; font-weight: var(--fw-semibold); fill: var(--text-2); pointer-events: none; }
+.board-goal { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
+
+.board-object rect { fill: var(--surface-raised); stroke: var(--text-2); stroke-width: 1; }
+.board-object text { font-size: 9px; font-weight: var(--fw-bold); fill: var(--text); }
+.board-object-done { opacity: 0.5; }
+
+.board-arrow-halo { stroke: var(--surface); stroke-width: 6; opacity: 0.85; stroke-linecap: round; pointer-events: none; }
+.board-arrow { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+.board-arrow-attack { stroke-dasharray: 6 3; }
+.board-arrow-attack.board-arrow-miss { stroke-dasharray: 1.5 4; }
+.board-arrow-heal { stroke: var(--text-2); stroke-width: 4; stroke-dasharray: none; }
+.board-arrow-move { stroke: var(--text-2); }
+.board-head { fill: var(--text); }
+.board-head-move, .board-head-heal { fill: var(--text-2); }
+
+.board-unit { cursor: pointer; outline: none; }
+.board-shape { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.board-unit-player .board-shape { fill: var(--accent-fill); stroke: var(--accent-fill); }
+.board-unit-other .board-shape { stroke-dasharray: 4 2; }
+.board-badge { font-size: 10px; font-weight: var(--fw-bold); fill: var(--text); pointer-events: none; }
+.board-unit-player .board-badge { fill: var(--text-on-accent); }
+.board-x { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; pointer-events: none; }
+.board-unit-player.board-unit-downed .board-x, .board-unit-player.board-unit-dead .board-x { stroke: var(--text-on-accent); }
+.board-unit-downed .board-shape { opacity: 0.7; stroke-dasharray: 3 2; }
+.board-unit-dead { opacity: 0.55; }
+.board-acting { fill: none; stroke: var(--text); stroke-width: 1.5; pointer-events: none; }
+.board-ring { fill: none; stroke: transparent; stroke-width: 3; pointer-events: none; }
+.board-unit-selected .board-ring { stroke: var(--accent); }
+.board-unit:focus-visible .board-ring { stroke: var(--focus); stroke-dasharray: 4 3; }
+.board-unit:hover .board-shape { stroke-width: 3; }
+.board-hp-track { fill: var(--fill-strong); }
+.board-hp { fill: var(--text-2); }

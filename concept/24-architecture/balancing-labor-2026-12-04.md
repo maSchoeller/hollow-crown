@@ -17,7 +17,7 @@ Setzt das [Testlabor](testlabor-2026-11-07.md) fort (dort S1/S2: `pnpm sim`, `--
 | Vertrag | `src/lab/` | Reine, browser-taugliche Typen und Rechenfunktionen: `balanceTypes.ts` (JSON-Vertrag), `balanceSpecTypes.ts`/`balanceSpec.ts` (Spec, Zellen-Expansion), `balanceStats.ts` (Wilson-Intervall), `balanceDiff.ts`, `balanceOverrides.ts`, `balancePower.ts`, `recordRead.ts` (deutsches Protokoll), `whyAggregate.ts`, `balanceApi.ts` (Drahtformat der Dev-API) |
 | Engine und CLI | `tools/balance/` | Worker-Pool (Kerne − 1), Armee-Aufbau (`army.ts`), Spielschleife (`play.ts`), Lauf/Cache/Store (`run.ts`, `store.ts`), `record.ts`, `why.ts`, `enemy.ts`, Presets (`presets/`), Einstieg `cli.ts` |
 | Dev-API | `tools/balance/vitePlugin.ts` | Nur `apply: 'serve'`; beantwortet `/__lab/api/*`, startet die CLI als Kindprozess **ohne Shell** (Argument-Array, Spec als Temp-Datei unter `.sim/lab/specs/`), ein Job zugleich mit Warteschlange, Fortschritt aus den `--progress`-JSON-Zeilen. Eingaben werden validiert (Ids `/^[\w.-]+$/`, Knoten/Profile/Schwierigkeiten gegen den Inhalt, Zahlen begrenzt) |
-| Oberfläche | `src/devtools/lab/` | Preact-App, Seite `lab.html` im Projektstamm (nicht im Build-Input, nichts in `dist` oder im PWA-Precache). Diagramme als handgeschriebenes SVG (`charts/`), Texte in `text.ts` bzw. je Ansicht (kein Locale-File), eigenes CSS |
+| Oberfläche | `src/devtools/lab/` | Preact-App, Seite `lab.html` im Projektstamm (nicht im Build-Input, nichts in `dist` oder im PWA-Precache). Ordner `shell/` (Layout, Router), `ui/` (gemeinsame Bausteine), `model/` (reine, getestete Funktionen: Zustandsregel, Antwortsatz, Befunde, Routen), `views/<lage\|ursache\|versuch\|kampf\|laeufe>/` mit CSS je Komponente, `strings/<ansicht>.ts` für alle Texte (kein Locale-File) |
 | Ablage | `.sim/lab/` (git-ignoriert) | `experiments/<id>.json` + `experiments/index.json`, `cache/<cellKey>.json` (+ `snap-<hash>.json` für Kampagnen-Armeen), `records/<cellKey>-<seed>.json`, `specs/` |
 
 **Schichtregel** (ESLint): `src/devtools` darf `preact`, `src/lab` und nur Typen aus `src/core` importieren, nicht `src/app`, `src/render`, `src/persistence` oder Pakete; nichts im Spiel darf `src/devtools` importieren.
@@ -50,18 +50,23 @@ Jede Zelle legt fest, mit welcher Truppe der Spieler die Karte betritt (`ArmySou
 **Overrides** (`--set`, im Spec `overrides:`) ändern Inhalte nur für den Lauf: `datei#pfad=wert` mit `=` (setzen) oder `+=` (addieren). Ohne `datei#` gilt `core/balance`.
 Beispiele: `core/balance#experience.killBase=38`, `acts/act1/maps/m1_1#units[id=h9].level=2`, `core/classes#soldier.base.hp+=3`. Mit `--set` bekommt das Experiment die Id `<id>.s<hash>`. Die A/B-Ansicht erzeugt solche Zeilen aus Reglern („Stellschrauben“) und zeigt sie zum Kopieren; sie schreibt nichts nach `balance.yaml`.
 
-## 4. Die Ansichten (`/lab.html`)
+## 4. Die Oberfläche (`/lab.html`, neu gestaltet 2026-12-05)
 
-Hash-Routing, jede Ansicht und Auswahl hat eine URL (z. B. `#/protokoll/<experiment>/<cellKey>/<seed>`).
+Richtung „Lagebild plus Befunde“: Das Labor antwortet zuerst und zeigt Einzelheiten nur auf Wunsch. Aufbau: Seitenleiste mit fünf Ansichten (Lage, Ursache, Versuch, Kampf, Läufe) und Statusanzeige unten (aktuell, veraltet, läuft mit Fortschritt; öffnet Läufe), Werkzeugleiste (Regler der Ansicht, Hilfe mit Glossar, „Lauf starten“), Inhalt und einklappbarer Inspektor rechts. Jede Auswahl steht im URL-Hash (Ansicht, Lauf, Mission, Schwierigkeit, Spielertyp, Seed); alte Hash-Routen leiten um. Das Erscheinungsbild folgt dem System (hell/dunkel), es gibt keinen Schalter.
 
-1. **Übersicht** (Startseite): Ampel-Heatmap, Siegquote je Mission und Schwierigkeit für den Durchschnittsspieler; Klick auf eine Kachel öffnet die Missionsdetails (Zelle, Gegner, Läufe, „Warum verloren?“).
-2. **Stufen-Kurve**: Siegquote über Armee-Stufe relativ zur erwarteten (E−2 … E+3) mit Korridor und Wilson-Whiskern.
-3. **Strategien**: Anfänger, Durchschnitt, Optimierer, vorsichtig/aggressiv nebeneinander je Mission. Nur der Durchschnitt färbt die Ampel.
-4. **Stellschrauben A/B**: Regler (z. B. `levelCurve`, `armySize`, Wert-Overrides), Basis gegen Variante auf denselben Seeds, Differenz je Zelle, Override-Zeilen zum Kopieren.
-5. **Protokolle**: 2D-Raster-Betrachter eines Laufs (Runde für Runde, deutsches Protokoll, KI-Gründe, Verlust-Marken), kein 3D-Brett.
-6. **Kampagne**: Sieg, Niedergestreckte und Armee-Stufe über die Missionen einer Akt-Kampagne.
+**Drei Ebenen.** (1) Überblick: ein Zeichen und eine Zahl je Zelle, ein Antwortsatz je Bildschirm. (2) Prüfen: Inspektor oder Kopf mit höchstens vier Kennzahlen und dem Grund in einem Satz. (3) Untersuchen: Verteilungen, Tabellen, Protokolle, Intervalle, immer hinter einem Klick.
 
-Zustände sind gestaltet: leer, lädt, läuft (Fortschrittsbalken mit Zellenname), veraltet, Fehler. Jede Zahl trägt Einheit und Bezeichnung; jede Farbe hat ein Wort („im Ziel“, „zu schwer“, „zu leicht“, „unsicher“, „keine Daten“). Kleine Stichproben zeigen immer das Intervall. Tooltips erklären Korridor, Niedergestreckte, Armee-Stufe, E+1. Gedacht für breite Bildschirme, nutzbar ab 1280 px; kein Mobil-Layout.
+**Zustandswörter und Zeichen** (Farbe stets mit Form): passt (grüner Kreis mit Haken), zu leicht (gelbe Raute), zu schwer (rotes Dreieck), unsicher (Umriss der Form, zu der die Zelle neigt; nur wenn der Wert außerhalb des Korridors liegt, sein Intervall aber hineinreicht), kaum erreicht und keine Daten (graues Strich-Zeichen). Ein kleiner neutraler Punkt markiert hohen Verschleiß (viele Niedergestreckte oder Tote trotz passender Siegquote). Das Wort steht in Tooltip, Inspektor und Befunden.
+
+| Ansicht | Inhalt | Wohin die alten Fähigkeiten gezogen sind |
+|---|---|---|
+| Lage | Antwortzeile, bis zu vier Befunde nach Schwere, Matrix Mission × Schwierigkeit; Umschalter Matrix/Kampagne und Spielertyp | Ampel-Übersicht, Strategien-Vergleich (Leiste und Inspektor „Spielertypen“, „Nachbarn“), Kampagnen-Trend (Modus Kampagne) |
+| Ursache | Kopf mit Satz und vier Kennzahlen, verlorene Kämpfe, geschlossene Zeilen „Wer fällt und wann“, Runden, Nebenziele, Stufen-Kurve, Armee und Gegner, Alle Läufe, Alle Zahlen | Missionsdetails, „Warum verloren?“, Stufen-Kurve, Nebenziele, Intervalle |
+| Versuch | Liste der Änderungen (Gegnerstärke, Regeln, Armee, Einheiten), Messen auf denselben Seeds, Vorher/Nachher-Matrix, „Änderung kopieren“, „Als Lauf speichern“ | Stellschrauben A/B |
+| Kampf | 2D-Raster, Rundenleiste mit Abspielen, Protokoll, Einheit und KI-Grund im Inspektor; Auswahl für Mission, Schwierigkeit, Spielertyp, Lauf | Protokolle |
+| Läufe | Liste der Messungen (aktuell, veraltet mit „Neu rechnen“, läuft mit „Abbrechen“), Blatt „Lauf starten“ mit Vorlagen und eigenem Umfang | Start, Abbruch, Fortschritt, Wechsel zwischen Läufen, Veraltet-Hinweis |
+
+Bedienung per Tastatur: Pfeile in der Matrix, Enter öffnet Ursache, Esc löscht die Auswahl bzw. kehrt aus Kampf zurück. Bedienelemente haben mindestens 44 px Trefferfläche und sichtbaren Fokus; Bewegung entfällt bei „reduzierte Bewegung“. Gedacht für breite Bildschirme, kein Mobil-Layout. Schwellen des Werkzeugs (Zahl der Befunde, ab wann Verschleiß „hoch“ ist) sind benannte Konstanten in `model/constants.ts`; die Korridore kommen aus den Urteilsdaten des Experiments.
 
 ## 5. Kopflos benutzen (Agent)
 

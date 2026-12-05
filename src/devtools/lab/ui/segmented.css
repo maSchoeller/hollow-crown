@@ -1,0 +1,6 @@
+.segmented { flex: none; display: inline-flex; background: var(--fill); border-radius: var(--radius-m); padding: 2px; gap: 2px; }
+.segmented-item { position: relative; flex: none; white-space: nowrap; min-width: var(--hit); min-height: 32px; padding: 0 var(--space-3); border-radius: 8px; font-size: var(--fs-body); color: var(--text); transition: background var(--dur-fast) var(--ease); }
+/* hit target of 44 px around the 32 px control */
+.segmented-item::after { content: ''; position: absolute; inset: -6px -1px; }
+.segmented-item[aria-pressed='true'] { background: var(--surface-raised); font-weight: var(--fw-semibold); box-shadow: 0 0 0 1px var(--sep); }
+.segmented-item:disabled { opacity: 0.45; cursor: default; }

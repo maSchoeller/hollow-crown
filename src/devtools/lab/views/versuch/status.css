@@ -1,0 +1,7 @@
+/* The measurement in flight. */
+.vst { display: flex; align-items: center; gap: var(--space-4); min-height: var(--hit); }
+.vst-bar { flex: 1; max-width: 360px; height: 4px; appearance: none; border: 0; border-radius: 2px; background: var(--fill-strong); overflow: hidden; }
+.vst-bar::-webkit-progress-bar { background: var(--fill-strong); }
+.vst-bar::-webkit-progress-value { background: var(--accent); }
+.vst-bar::-moz-progress-bar { background: var(--accent); }
+.vst-text { min-width: 56px; color: var(--text-2); font-variant-numeric: tabular-nums; }

@@ -2,12 +2,14 @@
 import type { CellResult, ExperimentResult } from '../../lab/balanceTypes';
 import { cellAxes } from '../../lab/balanceSpec';
 
-const OLD = 'Altes Datenformat';
+import { DATA } from './strings/shared';
+
+const OLD = DATA.oldFormat;
 export const isOldFormatMessage = (m: string): boolean => m.startsWith(OLD);
 
 export class OldFormatError extends Error {
   constructor() {
-    super(`${OLD}: dieser Lauf stammt aus einer früheren Version des Labors und lässt sich nicht lesen. Bitte neu rechnen.`);
+    super(`${OLD}: ${DATA.oldFormatText}`);
   }
 }
 
