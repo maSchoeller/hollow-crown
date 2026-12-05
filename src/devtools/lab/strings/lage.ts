@@ -12,6 +12,49 @@ export const LAGE = {
   openCause: 'Ursache ansehen',
   playerTypes: 'Spielertypen',
   neighbours: 'Nachbarn',
+  noSelection: 'Wähle eine Zelle.',
+  noSelectionHint: 'Mit den Pfeiltasten wechseln, mit Enter die Ursache öffnen.',
+  missionColumn: 'Mission',
+  ariaCell: (mission: string, difficulty: string, win: string, state: string): string => `${mission}, ${difficulty}: ${win} ${WORD.wins}, ${state}`,
+  noRate: '–',
+  /** the quiet line under the answer when nothing is worth a look */
+  quiet: 'Alles im Ziel.',
+  // empty and error forms
+  emptyPlayerTitle: 'Keine Daten für diesen Spieler',
+  emptyPlayerText: 'Dieser Lauf enthält für den Spielertyp keine Zellen.',
+  emptyPlayerAction: 'Zum Referenzspieler',
+  emptyCampaignTitle: 'Keine Kampagnen-Läufe',
+  emptyCampaignText: 'Dieser Lauf rechnet die Missionen einzeln, nicht als Weg durch die Kampagne.',
+  missingCellTitle: 'Diese Zelle gibt es in diesem Lauf nicht.',
+  clearSelection: 'Auswahl aufheben',
+  // campaign mode
+  campaignLegend: 'Je Zelle: Truppenstufe, Anteil der Läufe noch dabei, Tote bis dahin.',
+  campaignLevel: (level: string): string => `Stufe ${level}`,
+  campaignLevelOff: (level: string, expected: string): string => `Stufe ${level} statt ${expected}`,
+  campaignAlive: (share: string): string => `${share} dabei`,
+  campaignDeaths: (n: string): string => `${n} Tote`,
+  campaignAria: (mission: string, difficulty: string, level: string, share: string, deaths: string): string => `${mission}, ${difficulty}: Stufe ${level}, ${share} noch dabei, ${deaths} Tote bis dahin`,
+  // inspector
+  targetWord: (band: string): string => `Ziel ${band}`,
+  ariaInspector: 'Zelle im Detail',
+  findingsLabel: 'Auffälligkeiten',
+  campaignLabel: 'Wie der Trupp ankommt, je Mission und Schwierigkeit',
+} as const;
+
+/** The reason of a cell in one or two sentences (inspector). Numbers come formatted. */
+export const REASON = {
+  passt: (win: string, band: string): string => `Siege im Ziel: ${win}, erlaubt ${band}.`,
+  passtBleeds: (win: string, downs: string): string => `Die Siege passen (${win}), aber der Trupp zahlt viele Ausfälle: ${downs} je Kampf.`,
+  tooEasy: (win: string, band: string): string => `Der Trupp gewinnt zu oft: ${win}, erlaubt ${band}.`,
+  tooHard: (win: string, band: string): string => `Der Trupp gewinnt zu selten: ${win}, erlaubt ${band}.`,
+  levelHigh: (level: string, expected: string): string => ` Die Truppe hat Stufe ${level} statt der erwarteten ${expected}.`,
+  levelLow: (level: string, expected: string): string => ` Die Truppe hat nur Stufe ${level} statt der erwarteten ${expected}.`,
+  downsHigh: (downs: string): string => ` Dabei fallen ${downs} Figuren je Kampf aus.`,
+  unsureEasy: (win: string, band: string): string => `Die Siegquote ${win} liegt über dem Ziel (${band}), ist aber mit so wenigen Läufen nicht sicher. Mehr Läufe klären es.`,
+  unsureHard: (win: string, band: string): string => `Die Siegquote ${win} liegt unter dem Ziel (${band}), ist aber mit so wenigen Läufen nicht sicher. Mehr Läufe klären es.`,
+  hardlyReached: (arrived: number, n: number): string => `Nur ${arrived} von ${n} Läufen erreichen diese Mission, die Siegquote sagt darum wenig.`,
+  noTarget: (difficulty: string): string => `Für diesen Spieler gibt es auf ${difficulty} kein Ziel.`,
+  noneArrived: 'Kein Lauf hat diese Mission erreicht.',
 } as const;
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;

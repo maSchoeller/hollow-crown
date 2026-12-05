@@ -1,0 +1,3 @@
+/* Root of the Lage view: answer line, findings and grid stand in one calm column; their own styles sit next to their components. */
+.lage { min-width: 0; }
+.lage-answer { max-width: 720px; }
