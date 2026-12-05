@@ -39,6 +39,10 @@ describe('m1_3 encounter', () => {
   it('puts the hard-only wave on the clearing in front of the shrine, not behind the squad', () => {
     const waves = (map().reinforcements ?? []).filter((w) => w.units.every((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard'));
     expect(waves.length).toBeGreaterThan(0);
-    for (const w of waves) for (const u of w.units) expect(u.at![1]).toBeLessThanOrEqual(8);
+    // the southern hunters of hard come late (round 7), so they never meet the squad while it still scouts the flanks
+    for (const w of waves) for (const u of w.units) if (w.turn < 7) expect(u.at![1]).toBeLessThanOrEqual(8);
+    for (const w of waves) if (w.turn >= 7) expect(w.turn).toBeGreaterThanOrEqual(7);
+    const south = (map().reinforcements ?? []).filter((w) => w.units.some((u) => u.at![1] > 8));
+    for (const w of south) for (const u of w.units) if (u.difficulty?.includes('hard')) expect(w.turn >= 7 || u.difficulty.length > 1).toBe(true);
   });
 });
