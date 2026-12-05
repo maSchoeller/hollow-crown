@@ -195,7 +195,7 @@ describe('m1_7 encounter shape (calibration 2026-12-05)', () => {
   it('fields at least twice as many foes as player units on every difficulty, each far below the army level', () => {
     for (const d of ['easy', 'normal', 'hard'] as const) {
       expect(foes(d).length, d).toBeGreaterThanOrEqual(2 * m().deploy.max);
-      expect(Math.max(...foes(d).map((u) => u.level)), d).toBeLessThanOrEqual(6);
+      expect(Math.max(...foes(d).map((u) => u.level ?? 1)), d).toBeLessThanOrEqual(6);
     }
   });
 
