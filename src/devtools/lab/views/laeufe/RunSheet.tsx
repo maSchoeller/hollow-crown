@@ -6,13 +6,13 @@ import { useState } from 'preact/hooks';
 import type { LabMeta } from '../../../../lab/balanceApi';
 import { api, pollSoon } from '../../data';
 import { battleCount, cellCount, customRequest, defaultMission, defaultScope, initialPreset, orderedPresets, presetRequest, presetSize, presetText, presetTitle, scopeProblem, scopeProblemText, type CustomScope } from '../../model/laeufeSheet';
-import type { ViewProps } from '../../shell/contract';
 import { LAEUFE, SHEET } from '../../strings/laeufe';
 import { Button } from '../../ui/Button';
 import { Disclosure } from '../../ui/Disclosure';
 import { Sheet } from '../../ui/Sheet';
 import { CustomScopeFields } from './CustomScope';
 import './runSheet.css';
+import { Select } from '../../ui/Select';
 
 export interface RunSheetProps {
   meta: LabMeta;
@@ -20,8 +20,6 @@ export interface RunSheetProps {
   preset?: string;
   /** called when the sheet closes; `jobId` is set when a run was started */
   onClose: (jobId?: string) => void;
-  /** the view props of the shell (not needed here: the sheet reads everything from `meta`) */
-  view: ViewProps;
 }
 
 export function RunSheet({ meta, preset, onClose }: RunSheetProps) {
@@ -101,13 +99,13 @@ export function RunSheet({ meta, preset, onClose }: RunSheetProps) {
         {!custom && chosen?.needsNode && (
           <label class="rs-group rs-field">
             <span class="rs-legend">{SHEET.missionFor}</span>
-            <select class="rs-input" value={node} onChange={(e) => setNode((e.target as HTMLSelectElement).value)}>
+            <Select value={node} onChange={setNode}>
               {meta.nodes.map((n) => (
                 <option key={n.id} value={n.id}>
                   {n.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
         )}
 

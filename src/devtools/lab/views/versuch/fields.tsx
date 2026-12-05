@@ -2,6 +2,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { VERSUCH } from '../../strings/versuch';
 import './editor.css';
+import { Select } from '../../ui/Select';
 
 export const val = (e: Event): string => (e.target as HTMLInputElement).value;
 
@@ -33,14 +34,14 @@ export function TextInput({ value, onInput, numeric, placeholder, ...rest }: { v
 /** A select whose first option is "unverändert". */
 export function ChoiceSelect({ value, options, onChange, label }: { value: string; options: Array<{ value: string; label: string }>; onChange: (v: string) => void; label: string }) {
   return (
-    <select class="ve-input" aria-label={label} value={value} onChange={(e) => onChange(val(e))}>
+    <Select class="ve-input" label={label} value={value} onChange={onChange}>
       <option value="">{VERSUCH.unchangedWord}</option>
       {options.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }
 

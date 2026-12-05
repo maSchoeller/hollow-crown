@@ -1,5 +1,5 @@
 /** The lab: wires route, data, status chip, slots and the "Lauf starten" sheet around `ShellLayout` and mounts the current view. */
-import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { jobsResource, startJobPolling, useResource } from '../data';
 import { chipState } from '../model/chip';
@@ -84,14 +84,12 @@ export function LabApp() {
     return <entry.Root {...props} />;
   };
 
-  const sheetView = useMemo((): ViewProps | undefined => (data.meta ? { route, navigate, hrefFor: (p) => hrefFor(route, p), meta: data.meta, experiments: data.experiments, run: data.gate.kind === 'ready' ? data.gate.run : undefined } : undefined), [route, data.meta, data.experiments, data.gate]);
-
   return (
     <SlotContext.Provider value={targets}>
       <ShellLayout view={route.view} hrefOf={hrefOf} chip={chip} chipHref={hrefOf('laeufe')} inspectorOpen={inspectorOpen} onToggleInspector={toggleInspector} onStartRun={() => requestNewRun()} startDisabled={!data.meta} toolbarRef={toolbarRef} inspectorRef={inspectorRef}>
         <ViewBoundary key={`${route.view}|${route.run ?? ''}`}>{body()}</ViewBoundary>
       </ShellLayout>
-      {dialog && data.meta && sheetView && <RunSheet meta={data.meta} view={sheetView} {...(dialog.preset ? { preset: dialog.preset } : {})} onClose={() => setDialog(undefined)} />}
+      {dialog && data.meta && <RunSheet meta={data.meta} {...(dialog.preset ? { preset: dialog.preset } : {})} onClose={() => setDialog(undefined)} />}
     </SlotContext.Provider>
   );
 }

@@ -1,3 +1,0 @@
-.tooltip { position: relative; display: inline-flex; }
-.tooltip-text { position: absolute; left: 50%; bottom: calc(100% + var(--space-1)); transform: translateX(-50%); z-index: 30; padding: var(--space-1) var(--space-2); border-radius: var(--radius-s); background: var(--text); color: var(--surface); font-size: var(--fs-caption); line-height: var(--lh-caption); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--dur-fast) var(--ease); }
-.tooltip:hover .tooltip-text, .tooltip:focus-within .tooltip-text { opacity: 1; }

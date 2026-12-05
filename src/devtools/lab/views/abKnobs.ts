@@ -8,7 +8,6 @@ import { cellLabel } from '../../../lab/balanceSpec';
 import type { ArmyPatch, ArmySource, CellSpec, ExperimentInput } from '../../../lab/balanceTypes';
 
 export const DIFFS = ['easy', 'normal', 'hard'] as const;
-export type DiffId = (typeof DIFFS)[number];
 export const BALANCE = 'core/balance';
 
 export interface DiffKnob {
@@ -38,27 +37,6 @@ export const DIFF_KNOBS: DiffKnob[] = [
   { key: 'ambushReinforcements', label: 'Hinterhalt-Verstärkung', hint: 'Verstärkungswellen können als Überraschung erscheinen statt angekündigt zu werden.', type: 'bool' },
   { key: 'enemyAffixes', label: 'Gegner mit Eigenschaften', hint: 'Gegner tragen zufällige Zusatzeigenschaften (Affixe).', type: 'bool' },
 ];
-
-export const EXP_LABELS: Record<string, { label: string; hint: string }> = {
-  combatBase: { label: 'EP je Kampf (Grundwert)', hint: 'Erfahrungspunkte, die jede Figur für die Teilnahme an einem Kampf bekommt.' },
-  combatMin: { label: 'EP je Kampf (Minimum)', hint: 'Untergrenze der EP je Kampf.' },
-  combatMax: { label: 'EP je Kampf (Maximum)', hint: 'Obergrenze der EP je Kampf.' },
-  killBase: { label: 'EP je Abschuss (Grundwert)', hint: 'Erfahrungspunkte für das Niederstrecken eines Gegners.' },
-  killPerLevelDiff: { label: 'EP-Abzug je Stufe darunter', hint: 'Abschlag je Stufe, die der Gegner unter der Figur steht (0 = kein Abschlag).' },
-  killPerLevelAbove: { label: 'EP-Zuschlag je Stufe darüber', hint: 'Zuschlag je Stufe, die der Gegner über der Figur steht.' },
-  killMin: { label: 'EP je Abschuss (Minimum)', hint: 'Untergrenze der EP je Abschuss.' },
-  killMax: { label: 'EP je Abschuss (Maximum)', hint: 'Obergrenze der EP je Abschuss.' },
-  bossBonus: { label: 'EP-Bonus für Bosse', hint: 'Zusätzliche EP für einen besiegten Boss.' },
-  heal: { label: 'EP für Heilen', hint: 'EP, wenn eine Figur heilt.' },
-  healExtraTarget: { label: 'EP je weiteres Heilziel', hint: 'EP für jede weitere geheilte Figur.' },
-  rescueOrTalk: { label: 'EP für Retten oder Sprechen', hint: 'EP, wenn eine Figur eine andere rettet oder mit ihr spricht.' },
-  advancedLevelOffset: { label: 'Stufen-Versatz der Profi-Klassen', hint: 'Profi-Klassen zählen so viele Stufen mehr als ihre Anzeige (für die effektive Armee-Stufe).' },
-};
-
-export const LEVEL_LABELS: Record<string, { label: string; hint: string }> = {
-  max: { label: 'Höchste Stufe', hint: 'Mehr Stufen gibt es nicht.' },
-  promoteFrom: { label: 'Beförderung ab Stufe', hint: 'Ab dieser Stufe darf eine Figur in eine Profi-Klasse wechseln.' },
-};
 
 export interface UnitEdit {
   levelDelta: number;
@@ -277,7 +255,6 @@ export function buildVariantInput(o: { id: string; title: string; note?: string;
 
 /** "A/B against <base id>: …" in the note of a variant; the id of the baseline, if the note has one. */
 export const NOTE_PREFIX = 'Variante von ';
-export const baseFromNote = (note: string | undefined): string | undefined => (note?.startsWith(NOTE_PREFIX) ? /^Variante von (\S+)/.exec(note)?.[1] : undefined);
 
 /** One override line as "edit by hand" text: file, path and value as they appear in the YAML. */
 export function handEdit(line: string): string {

@@ -40,7 +40,7 @@ export interface ParsedRoute {
 /** Where each old tab lives now, and what it carries over. */
 const OLD_HOMES: Record<string, (args: string[]) => Partial<LabRoute>> = {
   uebersicht: (a) => ({ view: 'lage', ...(a[0] ? { run: a[0] } : {}) }),
-  strategien: (a) => ({ view: 'lage', ...(a[0] ? { run: a[0] } : {}), extra: { legacy: 'strategien' } }),
+  strategien: (a) => ({ view: 'lage', ...(a[0] ? { run: a[0] } : {}) }),
   kampagne: (a) => ({ view: 'lage', ...(a[0] ? { run: a[0] } : {}), extra: { mode: 'kampagne' } }),
   'stufen-kurve': (a) => ({ view: 'ursache', ...(a[0] ? { run: a[0] } : {}) }),
   stellschrauben: (a) => ({ view: 'versuch', ...(a[0] ? { run: a[0] } : {}), ...(a[1] ? { extra: { base: a[1] } } : {}) }),

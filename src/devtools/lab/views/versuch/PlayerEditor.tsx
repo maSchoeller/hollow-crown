@@ -6,6 +6,7 @@ import type { PlayerChange } from '../../model/versuchDraft';
 import { VERSUCH } from '../../strings/versuch';
 import { Disclosure } from '../../ui/Disclosure';
 import { Field, val } from './fields';
+import { Select } from '../../ui/Select';
 
 export interface PlayerEditorProps {
   value: PlayerChange | undefined;
@@ -26,7 +27,7 @@ export function PlayerEditor({ value, onChange, meta, scopePlayer, inRun }: Play
   return (
     <div class="ve">
       <Field label={VERSUCH.playerFrom(from)} changed={!!value}>
-        <select class="ve-input" value={value?.profile ?? ''} onChange={(e) => (val(e) === '' ? onChange(undefined) : onChange({ profile: val(e), style: {} }))}>
+        <Select class="ve-input" value={value?.profile ?? ''} onChange={(v) => (v === '' ? onChange(undefined) : onChange({ profile: v, style: {} }))}>
           <option value="">{VERSUCH.playerPick}</option>
           {meta.profiles
             .filter((p) => p.id !== scopePlayer)
@@ -36,7 +37,7 @@ export function PlayerEditor({ value, onChange, meta, scopePlayer, inRun }: Play
                 {p.reference ? ` (${VERSUCH.playerReference})` : ''}
               </option>
             ))}
-        </select>
+        </Select>
       </Field>
       {value && <p class="ve-note">{changed === 0 && inRun(value.profile) ? VERSUCH.playerInRun : VERSUCH.playerNeedsRun}</p>}
       {value && profile && (

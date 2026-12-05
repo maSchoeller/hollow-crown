@@ -226,8 +226,3 @@ export function resetGroup(d: Draft, group: ChangeGroup): Draft {
     }
   }
 }
-
-/** True when the group holds any change in the draft (also values equal to the content, which the list leaves out). */
-export function groupTouched(d: Draft, group: ChangeGroup, ctx: DescribeContext): boolean {
-  return changeItems(d, ctx).some((i) => i.group === group);
-}

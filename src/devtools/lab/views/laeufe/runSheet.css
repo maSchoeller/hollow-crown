@@ -16,7 +16,6 @@
 
 .rs-field { display: flex; flex-direction: column; }
 .rs-input { min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--sep); border-radius: var(--radius-m); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
-select.rs-input { padding-right: var(--space-2); }
 
 .rs-scope { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-1); }
 .rs-checks { display: grid; grid-template-columns: minmax(0, 1fr); }

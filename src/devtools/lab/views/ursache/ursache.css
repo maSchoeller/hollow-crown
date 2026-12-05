@@ -4,8 +4,7 @@
 .uc-nav { display: flex; align-items: center; gap: var(--space-1); }
 .uc-nav .icon-button:disabled { opacity: 0.35; cursor: default; background: none; }
 .uc-select-wrap { display: flex; align-items: center; min-height: var(--hit); cursor: pointer; }
-.uc-select { height: 32px; min-width: 176px; max-width: 240px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-m); background: var(--fill); color: var(--text); font: inherit; font-weight: var(--fw-semibold); }
-.uc-select:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.uc-select { height: 32px; min-height: 0; min-width: 176px; max-width: 240px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-m); background: var(--fill); color: var(--text); font: inherit; font-weight: var(--fw-semibold); }
 
 /* head */
 .uc { max-width: 760px; display: flex; flex-direction: column; }

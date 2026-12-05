@@ -176,7 +176,7 @@ describe('routes', () => {
   it('redirects the old routes to their new homes', () => {
     expect(parseRoute('#/uebersicht/overview?cell=k1')).toEqual({ route: { view: 'lage', run: 'overview', extra: { cell: 'k1' } }, redirect: '#/lage/overview?cell=k1' });
     expect(parseRoute('#/stufen-kurve').redirect).toBe('#/ursache');
-    expect(parseRoute('#/strategien/overview').redirect).toBe('#/lage/overview?legacy=strategien');
+    expect(parseRoute('#/strategien/overview').redirect).toBe('#/lage/overview');
     expect(parseRoute('#/stellschrauben/var/base').redirect).toBe('#/versuch/var?base=base');
     expect(parseRoute('#/protokoll/overview/cellkey/12').redirect).toBe('#/kampf/overview?seed=12&cell=cellkey');
     expect(parseRoute('#/kampagne/overview').redirect).toBe('#/lage/overview?mode=kampagne');

@@ -56,9 +56,6 @@ export function scopeProblem(cost: ScopeCost, limits: { maxBattles: number; maxC
   return undefined;
 }
 
-/** True when the scope covers every mission and difficulty of the run. */
-export const isFullScope = (scope: Scope, axes: Axes): boolean => scope.missions.length === axes.nodes.length && scope.difficulties.length === axes.difficulties.length;
-
 /** Toggle one value in a list, keeping the order of `all`. */
 export function toggled<T>(list: readonly T[], value: T, all: readonly T[]): T[] {
   const next = list.includes(value) ? list.filter((x) => x !== value) : [...list, value];

@@ -8,6 +8,7 @@ import { URSACHE } from '../../strings/ursache';
 import { IconButton } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Segmented } from '../../ui/Segmented';
+import { Select } from '../../ui/Select';
 
 export function UrsacheToolbar({ r, meta, navigate }: { r: Resolved; meta: LabMeta; navigate: (patch: RoutePatch) => void }) {
   const sel = r.selection;
@@ -19,13 +20,13 @@ export function UrsacheToolbar({ r, meta, navigate }: { r: Resolved; meta: LabMe
           <Icon name="back" />
         </IconButton>
         <label class="uc-select-wrap">
-          <select class="uc-select" aria-label={URSACHE.missionLabel} value={sel.mission} onChange={(e) => navigate({ mission: (e.currentTarget as HTMLSelectElement).value })}>
+          <Select variant="bare" class="uc-select" label={URSACHE.missionLabel} value={sel.mission} onChange={(mission) => navigate({ mission })}>
             {r.missions.map((m) => (
               <option key={m} value={m}>
                 {missionName(meta, m)}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
         <IconButton label={URSACHE.next} disabled={!r.next} onClick={() => r.next && navigate({ mission: r.next })}>
           <Icon name="next" />

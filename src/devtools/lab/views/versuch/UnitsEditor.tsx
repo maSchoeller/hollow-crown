@@ -8,6 +8,7 @@ import { VERSUCH } from '../../strings/versuch';
 import { ErrorState, LoadingState } from '../../ui/States';
 import { DIFFS, type MapEdit, type UnitEdit, type VariantState } from '../abKnobs';
 import { Field, TextInput } from './fields';
+import { Select } from '../../ui/Select';
 
 function UnitRow({ u, edit, onEdit }: { u: ContentUnit; edit: UnitEdit | undefined; onEdit: (e: UnitEdit) => void }) {
   const tags = edit?.difficulty ?? u.difficulty ?? [...DIFFS];
@@ -62,13 +63,13 @@ export function UnitsEditor({ v, setV, missions, initial }: { v: VariantState; s
       <label class="ve-field ve-field-inline">
         <span class="ve-label">{VERSUCH.unitsMission}</span>
         <span class="ve-control">
-          <select class="ve-input" value={node} onChange={(e) => setNode((e.target as HTMLSelectElement).value)}>
+          <Select class="ve-input" value={node} onChange={setNode}>
             {missions.map((n) => (
               <option key={n.id} value={n.id}>
                 {n.name}
               </option>
             ))}
-          </select>
+          </Select>
         </span>
       </label>
       {res.status === 'error' && !m && <ErrorState title={VERSUCH.unitsFailed} message={res.error ?? ''} onRetry={res.reload} />}

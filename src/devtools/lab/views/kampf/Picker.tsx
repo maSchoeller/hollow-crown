@@ -11,6 +11,7 @@ import { KAMPF } from '../../strings/kampf';
 import { DIFFICULTY_LABEL } from '../../strings/shared';
 import { ListRow } from '../../ui/ListRow';
 import './picker.css';
+import { Select } from '../../ui/Select';
 
 export interface PickerProps {
   exp: ExperimentResult;
@@ -30,9 +31,9 @@ function Field({ label, value, onChange, children }: { label: string; value: str
   return (
     <label class="kfield">
       <span class="kfield-label t-caption t-muted">{label}</span>
-      <select class="kselect" value={value} onChange={(e) => onChange((e.currentTarget as HTMLSelectElement).value)}>
+      <Select value={value} onChange={onChange}>
         {children}
-      </select>
+      </Select>
     </label>
   );
 }

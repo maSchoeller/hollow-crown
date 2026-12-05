@@ -41,26 +41,6 @@ export const GLOSSARY = {
   arrived: 'Angekommen: Läufe, in denen die Armee die Mission erreicht hat (bei der Kampagnen-Armee kann ein Lauf davor scheitern). Nur diese zählen für die Quoten.',
 } as const;
 
-/** The status words, in one place; colours and icons are in status.ts. */
-export const STATUS_WORDS = { ok: 'im Ziel', tooHard: 'zu schwer', tooEasy: 'zu leicht', unsure: 'unsicher', fewArrived: 'zu wenige angekommen', noData: 'keine Daten' } as const;
-
-export const STATUS_HELP = {
-  ok: 'Siegquote und Niedergestreckte liegen im Korridor.',
-  tooHard: 'Die Siegquote liegt unter dem Korridor oder es fallen zu viele Figuren.',
-  tooEasy: 'Die Siegquote liegt über dem Korridor oder es fällt kaum jemand.',
-  unsure: 'Im Korridor, aber das Unsicherheitsintervall der Siegquote schneidet eine Grenze: mehr Läufe nötig.',
-  fewArrived: 'Zu wenige Läufe haben die Mission erreicht (die Armee scheiterte vorher). Die Quote zählt nur die Überlebenden und sagt wenig über die Mission: keine Ampel.',
-  noData: 'Kein Lauf hat die Mission erreicht.',
-} as const;
-
-/** The criterion that decided a too hard / too easy verdict, in short words (appended to the status word). */
-export const REASON_WORDS = {
-  'win:low': 'niedrige Siegquote',
-  'downs:high': 'viele Niedergestreckte',
-  'win:high': 'hohe Siegquote',
-  'downs:low': 'kaum Niedergestreckte',
-} as const;
-
 /** Finding flags of a cell verdict in words. */
 export const FLAG_TEXT: Record<string, string> = {
   'win:low': 'Siegquote unter dem Korridor',

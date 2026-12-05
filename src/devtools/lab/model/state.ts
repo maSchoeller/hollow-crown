@@ -23,8 +23,6 @@ export interface StateInput {
   verdict: { corridor: { winMin?: number; winMax?: number }; flags: string[] };
 }
 
-export const STATE_KEYS: readonly StateKey[] = ['passt', 'zuLeicht', 'zuSchwer', 'unsicher', 'kaumErreicht', 'keineDaten'];
-
 /** Which side of the band the win rate lies on, or undefined when it is inside (or there is no band). */
 export function bandSide(c: StateInput): Lean | undefined {
   const { winMin, winMax } = c.verdict.corridor;

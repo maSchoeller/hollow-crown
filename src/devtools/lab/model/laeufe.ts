@@ -166,6 +166,3 @@ export function recomputeRequest(entry: Pick<ExperimentListEntry, 'id' | 'runs'>
   const input: ExperimentInput = { id: s.id, title: s.title, ...(s.note ? { note: s.note } : {}), seed: s.seed, runs: entry.runs, ...(matrixFits && m ? { matrix: m } : { cells: s.cells }) };
   return { input, runs: entry.runs, seed: s.seed, name: s.id, force: true };
 }
-
-/** True when `recomputeRequest` needs the stored experiment (the caller then loads it). */
-export const needsStoredSpec = (entry: Pick<ExperimentListEntry, 'id' | 'runs'>, meta: Pick<LabMeta, 'presets' | 'nodes'>): boolean => !recomputeRequest(entry, meta);
