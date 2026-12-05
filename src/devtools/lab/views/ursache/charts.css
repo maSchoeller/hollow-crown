@@ -1,0 +1,30 @@
+/* Small charts of the Ursache detail rows. Tokens only; colour: the accent for the measured value, the state wash for the target band. */
+.uc-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
+.uc-bars-row { display: grid; grid-template-columns: minmax(0, 160px) minmax(0, 1fr) 56px; align-items: center; gap: var(--space-2); min-height: var(--space-5); font-size: var(--fs-body); line-height: var(--lh-body); }
+.uc-bars-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uc-bars-track { height: var(--space-2); border-radius: var(--space-1); background: var(--fill); overflow: hidden; }
+.uc-bars-fill { display: block; height: 100%; border-radius: var(--space-1); background: var(--accent); }
+.uc-bars-value { text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+.uc-rounds, .uc-interval { display: block; width: 100%; max-width: 480px; height: auto; }
+.uc-level { display: block; width: 100%; max-width: 640px; height: auto; }
+
+.uc-svg-text { font: var(--fw-regular) var(--fs-caption) var(--font); fill: var(--text-2); font-variant-numeric: tabular-nums; }
+.uc-svg-axis { stroke: var(--sep); stroke-width: 1; }
+.uc-svg-grid { stroke: var(--sep); stroke-width: 1; }
+
+.uc-rounds-bar { fill: var(--fill-strong); }
+.uc-rounds-mark .uc-rounds-bar { fill: var(--accent); }
+.uc-rounds-mark .uc-rounds-x { fill: var(--text); font-weight: var(--fw-semibold); }
+
+.uc-interval-band { fill: var(--state-ok-wash); }
+.uc-interval-whisker { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; fill: none; }
+.uc-interval-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+
+.uc-level-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.uc-level-whisker { stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
+.uc-level-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.uc-level-dot-hollow { fill: var(--surface); stroke: var(--accent); }
+.uc-level-expected { stroke: var(--text-2); stroke-width: 1; stroke-dasharray: 4 4; }
+.uc-pt { outline: none; }
+.uc-pt:focus-visible .uc-level-dot { stroke: var(--focus); stroke-width: 3; }
