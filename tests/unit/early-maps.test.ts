@@ -87,14 +87,36 @@ describe('prologue', () => {
     expect(data.maps.prologue_paktnacht!.noDeath).toBe(true);
   });
 
-  it('hard is calibrated with weaker foes and late waves only on hard (calibration 2026-12-05)', () => {
+  it('hard is rebuilt on structure, not on the scalar (rebuild 2026-12-05)', () => {
     const m = data.maps.prologue_paktnacht!;
-    expect(m.enemyTuning?.hard?.statPercent).toBe(-13);
+    const hard = m.enemyTuning?.hard;
+    expect(hard?.levelOffset ?? 0).toBe(0);
+    expect(hard?.statPercent ?? 0).toBeGreaterThanOrEqual(0); // never weaker than normal
+    expect(hard?.statPercent ?? 0).toBeLessThanOrEqual(10);
     expect(m.enemyTuning?.easy?.statPercent ?? 0).toBe(0);
     expect(m.enemyTuning?.normal?.statPercent ?? 0).toBe(0);
-    const late = (m.reinforcements ?? []).filter((w) => (w.turn ?? 0) > 4);
-    expect(late.map((w) => w.turn)).toEqual([7, 10]);
-    for (const w of late) for (const u of w.units) expect(u.difficulty).toEqual(['hard']);
+    // no late waves any more: the only hard-only wave is the rear guard of round 5, in the south row (the goal), tagged hard
+    expect((m.reinforcements ?? []).map((w) => w.turn)).toEqual([4, 5]);
+    const guard = m.reinforcements!.find((w) => w.turn === 5)!;
+    expect(guard.units).toHaveLength(2);
+    for (const u of guard.units) {
+      expect(u.difficulty).toEqual(['hard']);
+      expect(u.at[1]).toBe(17);
+      expect(u.level).toBe(1);
+    }
+    // hard-only starters hold their posts at level 1 (tg11 at the gate: expected level + 1)
+    for (const id of ['tg3', 'tg9']) {
+      const u = m.units.find((x) => x.id === id)!;
+      expect(u.difficulty).toEqual(['hard']);
+      expect(u.level).toBe(1);
+      expect(u.ai).toEqual({ profile: 'hold' });
+    }
+    // counts nest: easy 8 <= normal 10 <= hard 16, at least twice the four player units
+    const count = (d: 'easy' | 'normal' | 'hard') => {
+      const on = (u: { difficulty?: string[] }) => !u.difficulty || u.difficulty.includes(d);
+      return m.units.filter((u) => u.team === 'enemy' && on(u)).length + (m.reinforcements ?? []).flatMap((w) => w.units).filter(on).length;
+    };
+    expect([count('easy'), count('normal'), count('hard')]).toEqual([8, 10, 16]);
   });
 
   const toRound3 = (s: BattleState): BattleState => {
