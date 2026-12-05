@@ -16,6 +16,7 @@
 # Nach dem Sieg (campaign.yaml, Knoten m1_6): Knotenwirkung setHome: castle; Szene scn.m1_6.outro mit Tafel, Gespräch „Eine Burg für Niemande“ und E4.
 # Kalibrierung 2026-12-05 (Balancing-Labor, Spielertypen average und novice, synthetische Armee Stufe 6 auf Leicht/Normal, Stufe 7 bis 8 auf Schwer):
 #   Leicht ⊂ Normal ⊂ Hard in den Schwierigkeits-Tags (die zwei Wölfe t1/t2 standen vorher auf Leicht und Schwer, nicht auf Normal; jetzt Normal und Schwer).
+#   Leicht: -10 % Werte (enemyTuning).
 #   Normal: -12 % Werte (enemyTuning, Integration 2026-12-05; ein Stufen-Abzug zeigte auf Normal niedrigere Stufen als auf Leicht), die zwei Zusatzschützen t14/k4 nur auf Schwer: Schützen auf den Posten waren die Hauptquelle der Niederlagen; Normal-Neuling von 2,2 auf unter 1 Niederlage je Lauf.
 #   Schwer: kein Stahl-Wolfsrudel (Stufe 6) mehr, sondern drei schwache Wölfe (Welle Runde 5, alle Stufe 2) plus ein Späher aus dem Osten; +15 % Werte (Integration). Sonst hätte die Westwelle den Fürsten fast allein erledigt.
 #   Welle Runde 8 kommt nicht mehr im Rücken der Truppe (Furten, y 39), sondern von Norden über den Ziegenpfad (x 28), sichtbar vor der Truppe; angekündigt.
