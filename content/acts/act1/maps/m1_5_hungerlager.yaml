@@ -7,17 +7,17 @@
 # Kinder des Lagers: Zivilisten, die kein Gegner angreift (`untargetable`, Story 9.6). Der Entwurf zeigt sie nicht; sie bleiben, weil Narrative „Elend, Kinder, Rauch“ und die Szenen sie tragen. Sie zählen nicht mit.
 # Abweichungen vom Entwurf: Vorratsmeister mit zwei Schlüsseln statt einem (zwei Truhen, eine Ladung je Schlüssel, ohne Fenn sonst nicht erreichbar). Nordsteg eine Reihe länger bis zur Insel ([9–10,7]): Grosk ist gepanzert und käme sonst nie durch den Sumpf.
 # Balancing 2026-11-05 [C]: Stufen wie im Entwurf; Normal Sieg 100 %, 0,82 Niedergestreckte, Leicht 100 %, 0,24.
-# Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 5): Zahl der Gegner bleibt (Leicht 19, Normal 24, Schwer 32 gegen 8 eigene, 2,4x/3x/4x).
+# Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 5): Zahl der Gegner bleibt für Leicht und Normal (19 und 24 gegen 8 eigene, 2,4x/3x); Schwer ist am 2026-12-05 neu gebaut (34 gegen 8, 4,3x).
 # Schwächer statt weniger: Hungernde führen Eisenaxt, nur Vorratsmeister, g1 und g6 die Handaxt (Reichweite 1-2: eine Masse davon wäre eine Masse Fernkämpfer, die auch Bogenschützen und Magier im Nahkampf kontern); höchstens zwei Schützen streifen (g3, Welle R5), der Schütze g4 hält seinen Posten im Lager (guard).
-# Schwer ohne die vier Stufen-4/5-Schützen und ohne Stahlklinge: die Inselbesetzung sind einfache Skirmisher/Brigands, nur g11/g12 (Stufe 3, Stahlaxt) sind Elite. Abstimmung (Integration 2026-12-05): enemyTuning Normal +7 %, Schwer Stufe +1 und +24 %.
-# Messung (16 Läufe, Stufe 5, Durchschnitt/Anfänger): Leicht 100/100 %, Normal 100/100 % (Niedergestreckte 0,3/0,6), Schwer 88/56 %; Stufe 4: Leicht 100/100, Normal 100/100, Schwer 100/38. Schwer bleibt für den Durchschnitt zu leicht, weil der Anfänger sonst unter die Untergrenze fällt.
+# Schwer neu gebaut 2026-12-05 (Produktinhaber: weniger tödliche Wellen, Druck statt Zahlen): enemyTuning Schwer Stufe +0 und +8 % (Normal +7 %, Schwer nie schwächer). Keine Elite mehr (g11/g12 Stufe 1 mit Eisenaxt statt Stufe 3 mit Stahlaxt); alle zehn Nur-Schwer-Figuren sind Stufe 1-2. Die Insel-Gegner g9-g12, g14 warten (trigger, wakeTurn 3/4/5) und kommen gestaffelt statt alle in Runde 2; g13 und g15 halten als Wachen den Nordsteg ([9,6], [10,6]) und bremsen das Lager. Zwei zusätzliche Nur-Schwer-Welle-Figuren (Stufe 1) in R5 aus dem Norden, die Nur-Schwer-Figur von R6 kommt jetzt ebenfalls aus dem Norden [7,0] statt aus dem Rücken der Truppe [0,16]. Schützen: weiter höchstens zwei streifende je Schwierigkeit.
+# Messung Schwer 2026-12-05 (16 Läufe, synthetisch Stufe 6/7, Durchschnitt/Anfänger): Sieg 69/69 % bzw. 88/94 %, Niedergestreckte 3,4/5,2 bzw. 2,3/4,1 (Tote 1,1/2,1 bzw. 0,8/1,6), Runde p50 9. Vorher (Stufe +1, +24 %): 56/25 % und 81/56 %, Niedergestreckte 6,1/9,8 und 4,0/7,9. Ziel Tote ≤ 0,4 und Niedergestreckte ≤ 1,5 ist NICHT erreicht: Normal kostet in derselben Messung 0,31, die Nur-Schwer-Figuren und der Rückgang auf +8 % senken die Verluste nur auf etwa 3.
 # Szenen: scn.m1_5.intro vor der Karte (Knoten pre), scn.m1_5.watchtower_hint (Hütte), scn.m1_5.outro nach Runde 8 (Grosk redet, Entscheidung E3).
 id: m1_5_hungerlager
 nameKey: map.m1_5_hungerlager.name
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 7 }
-  hard: { levelOffset: 1, statPercent: 24 }
+  hard: { levelOffset: 0, statPercent: 8 }
 size: [20, 25]
 fog: true
 legend:
@@ -120,14 +120,14 @@ units:
   - { id: g7, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 10], items: [{ def: iron_axe }], ai: { profile: aggressive } }
   - { id: g8, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [18, 13], items: [{ def: iron_sword }], ai: { profile: aggressive } }
   # Nur Schwer
-  - { id: g9, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [0, 8], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g10, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [19, 8], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g9, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [0, 8], items: [{ def: iron_sword }], ai: { profile: trigger, wakeTurn: 3, then: aggressive }, difficulty: [hard] }
+  - { id: g10, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 8], items: [{ def: iron_sword }], ai: { profile: trigger, wakeTurn: 3, then: aggressive }, difficulty: [hard] }
   # Balancing 2026-11-05: ohne sie hält die Truppe den Hügel immer
-  - { id: g11, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [1, 13], items: [{ def: steel_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g12, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [18, 12], items: [{ def: steel_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g13, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 12], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g14, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 13], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { id: g15, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [1, 11], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: g11, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [1, 13], items: [{ def: iron_axe }], ai: { profile: trigger, wakeTurn: 4, then: aggressive }, difficulty: [hard] }
+  - { id: g12, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [18, 12], items: [{ def: iron_axe }], ai: { profile: trigger, wakeTurn: 4, then: aggressive }, difficulty: [hard] }
+  - { id: g13, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 6], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: g14, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [17, 13], items: [{ def: iron_axe }], ai: { profile: trigger, wakeTurn: 5, then: aggressive }, difficulty: [hard] }
+  - { id: g15, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 6], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
 pairs: []
 reinforcements:
   - turn: 2
@@ -158,6 +158,8 @@ reinforcements:
       - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 0], items: [{ def: iron_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [14, 0], items: [{ def: iron_bow }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [6, 0], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [11, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
   - turn: 6
     phase: enemy
     announce: true
@@ -165,7 +167,7 @@ reinforcements:
       - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 12], items: [{ def: iron_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [19, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [0, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [7, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
   victory: { type: survive, turns: 8 }
   defeat:
@@ -205,5 +207,5 @@ design:
     - { at: [1, 16], label: N2, note: "Hütte eines alten Hungernden: erzählt vom Deserteur am Wachturm (N2 öffnet nach dem Sieg)." }
     - { at: [10, 22], label: K, note: "Schmugglerkiste im Bootswrack; Schlüssel beim Vorratsmeister im Lager oder Fenn." }
   notes:
-    - "Normal 24 Gegner (14 davon in Wellen R2–R6) gegen 8 eigene plus Grosk; Leicht 19, Schwer 27. Die drei Kinder zählen nicht mit."
+    - "Normal 24 Gegner (14 davon in Wellen R2–R6) gegen 8 eigene plus Grosk; Leicht 19, Schwer 34. Die drei Kinder zählen nicht mit."
     - "Sumpf: Fuß 3, Reiter 4, Gepanzerte gar nicht; Priele nur für Flieger."
