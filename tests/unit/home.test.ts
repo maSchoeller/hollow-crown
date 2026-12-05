@@ -1,3 +1,4 @@
+import { loseBattle } from '../fixtures/idleLoss';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import { validateContent } from '../../src/content/validate';
@@ -81,13 +82,7 @@ describe('node effects are applied when the mission is won (story 6.9)', () => {
   /** The player idles until the enemy wins (only hard allows it, like in campaign-commands.test.ts). */
   function lost(d: GameData, c: CampaignState) {
     const s0 = start(d, c);
-    let s = s0;
-    const log: Command[] = [];
-    for (let i = 0; i < 60 && !s.outcome; i++) {
-      const cmd: Command = { type: 'endPhase' };
-      s = applyCommand(d, s, cmd).state;
-      log.push(cmd);
-    }
+    const { state: s, log } = loseBattle(d, s0);
     expect(s.outcome).toBe('defeat');
     return { start: s0, log };
   }

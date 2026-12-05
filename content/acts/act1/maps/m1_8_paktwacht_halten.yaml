@@ -12,6 +12,11 @@
 id: m1_8_paktwacht_halten
 nameKey: map.m1_8_paktwacht_halten.name
 size: [30, 40]
+# Calibration scalar (2026-12-05, campaign army, see the GDD table): easy -8 % and normal -3 % on top of the global values (novice downs on normal were 1.75 at +3 %), hard stays at the global +15 % (an extra +8 % cut the average win from 43 % to 29 %).
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: -8 }
+  normal: { levelOffset: 0, statPercent: -3 }
+  hard: { levelOffset: 0, statPercent: 0 }
 legend:
   ".": plain
   ",": grass

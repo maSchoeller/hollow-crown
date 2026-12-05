@@ -1,3 +1,4 @@
+import { loseBattle } from '../fixtures/idleLoss';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import {
@@ -257,13 +258,7 @@ describe('finishMission with dialogue effects queued during the battle', () => {
   /** The player idles until the enemy wins. */
   function lost(c: CampaignState): { start: BattleState; log: Command[] } {
     const s0 = beginBattle(data, c, firstNode(data).id, c.roster.map((r) => r.id)).state;
-    let s = s0;
-    const log: Command[] = [];
-    for (let i = 0; i < 60 && !s.outcome; i++) {
-      const cmd: Command = { type: 'endPhase' };
-      s = applyCommand(data, s, cmd).state;
-      log.push(cmd);
-    }
+    const { state: s, log } = loseBattle(data, s0);
     expect(s.outcome).toBe('defeat');
     return { start: s0, log };
   }

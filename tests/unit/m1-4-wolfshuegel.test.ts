@@ -201,3 +201,30 @@ describe('content:check along the levels', () => {
     expect(problems((d) => (d.maps[MAP]!.reinforcements[0]!.unlessFlag = 'ghost_flag'))).toContainEqual(expect.stringContaining('ghost_flag'));
   });
 });
+
+/** Calibration 2026-12-05: more but weaker foes, one or two readable threats, difficulty tags that nest. */
+describe('m1_4 encounter shape', () => {
+  const foes = (difficulty: 'easy' | 'normal' | 'hard') => {
+    const map = data.maps[MAP]!;
+    const mine = (u: { difficulty?: string[]; team?: string; recruit?: unknown }) => u.team === 'enemy' && !u.recruit && (!u.difficulty || u.difficulty.includes(difficulty));
+    const start = map.units.filter(mine);
+    const waves = map.reinforcements.flatMap((w) => w.units.filter(mine));
+    return [...start, ...waves];
+  };
+  it('has at least twice as many foes as the deployed units on every difficulty, and the tags nest', () => {
+    const counts = (['easy', 'normal', 'hard'] as const).map((d) => foes(d).length);
+    for (const n of counts) expect(n).toBeGreaterThanOrEqual(14);
+    expect(counts[0]!).toBeLessThanOrEqual(counts[1]!);
+    expect(counts[1]!).toBeLessThanOrEqual(counts[2]!);
+    for (const u of data.maps[MAP]!.units) if (u.difficulty?.includes('easy') || u.difficulty?.includes('normal')) expect(u.difficulty).toContain('hard');
+  });
+  it('keeps the foes weak: nobody above level 4, at most two roaming archers, at most three riders', () => {
+    for (const d of ['easy', 'normal', 'hard'] as const) {
+      const all = foes(d);
+      expect(Math.max(...all.map((u) => u.level ?? 1))).toBeLessThanOrEqual(4);
+      const roamingArchers = all.filter((u) => u.class === 'marksman' && ['hunt', 'aggressive'].includes(u.ai?.profile ?? ''));
+      expect(roamingArchers.length).toBeLessThanOrEqual(2);
+      expect(all.filter((u) => u.class === 'wolf_rider').length).toBeLessThanOrEqual(3);
+    }
+  });
+});

@@ -19,6 +19,7 @@ import {
   firstNode,
 } from '../../src/core';
 import { exportSave, importSave, MAX_IMPORT_BYTES, SlotNotAllowedError, writeSave, closeSaveDb, createCampaign, type SaveRecord } from '../../src/persistence/save';
+import { loseBattle } from '../fixtures/idleLoss';
 import 'fake-indexeddb/auto';
 import { IDBFactory } from 'fake-indexeddb';
 import { readFileSync } from 'node:fs';
@@ -35,13 +36,7 @@ beforeAll(() => {
 /** Player idles until the enemy wins (or the cap); returns start and log. */
 function lostBattle(c: CampaignState): { start: BattleState; log: Command[]; state: BattleState } {
   const start = beginBattle(data, c, firstNode(data).id, c.roster.map((r) => r.id)).state;
-  let state = start;
-  const log: Command[] = [];
-  for (let i = 0; i < 60 && !state.outcome; i++) {
-    const cmd: Command = { type: 'endPhase' };
-    state = applyCommand(data, state, cmd).state;
-    log.push(cmd);
-  }
+  const { state, log } = loseBattle(data, start);
   return { start, log, state };
 }
 

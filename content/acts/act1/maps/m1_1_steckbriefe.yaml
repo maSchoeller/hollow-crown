@@ -11,12 +11,12 @@ id: m1_1_steckbriefe
 nameKey: map.m1_1_steckbriefe.name
 size: [16, 20]
 fog: false
-# Calibration scalar of the encounter (2026-12-04): per difficulty a level offset and a stat percent for every enemy of this map, on top of the difficulty values of balance.yaml.
-# Normal and hard stay at 0 until the rebuilt simulated player measures: the step between them is the stat percent of balance.yaml (0 / +15) plus count and waves.
+# Calibration scalar of the encounter (2026-12-05, lab, synthetic army at the expected level, 32 runs): per difficulty a level offset and a stat percent for every enemy of this map, on top of balance.yaml (-15 / 0 / +15).
+# Integrated values (the table of concept/21-gdd/gdd.md and its decision log hold the measurements): normal 0 % (the global value; +4 % raised the novice's deaths from 0.25 to 0.75 per run), hard +5 % on top of the +15 %. Level offsets stay 0, the roster is unchanged; the staggered wake turns (h11/h12 round 6, h13 round 7) keep the swarm from hitting the lord in one round.
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 0 }
-  hard: { levelOffset: 0, statPercent: 0 }
+  hard: { levelOffset: 0, statPercent: 5 }
 legend:
   ".": plain
   ",": grass
@@ -111,10 +111,10 @@ units:
   - { id: bh_leader, nameKey: unit.bounty_leader.name, team: enemy, class: brigand, sprite: brigand, level: 4, at: [7, 2], items: [{ def: steel_axe }, { def: vulnerary }], drops: [1], ai: { profile: trigger, radius: 3, then: aggressive, wakeTurn: 10 } }
   # Story 15.10 [C]: h10 und h11 jetzt ab Normal (vorher nur Schwer), Normal vorher 0,22 Niedergestreckte je Lauf
   - { id: h10, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 4], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 }, difficulty: [normal, hard] }
-  - { id: h11, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 8], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 }, difficulty: [normal, hard] }
+  - { id: h11, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [2, 8], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 6 }, difficulty: [normal, hard] }
   # Encounter redesign 2026-12-04: more bodies, plainer gear. easy 9 + 1 wave, normal adds h10-h12 + 1 wave unit, hard adds the second tower archer h9, h13 and 1 more wave unit. Fodder brigands carry the iron axe (the hand axe reaches 2 tiles and would add ranged chip damage); the market archer h10 became a brigand (archers on the open market killed the lord). Review fix: every trigger unit wakes in round 5 (the two tower archers in round 8) so the rout does not drag on chasing the last sleeper.
-  - { id: h12, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 8], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 }, difficulty: [normal, hard] }
-  - { id: h13, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [3, 5], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 5 }, difficulty: [hard] }
+  - { id: h12, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 8], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 6 }, difficulty: [normal, hard] }
+  - { id: h13, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [3, 5], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 7 }, difficulty: [hard] }
 pairs: []
 reinforcements:
   # Häscher aus der Vorstadt im Rücken

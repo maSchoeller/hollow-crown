@@ -1,3 +1,7 @@
+# Calibration 2026-12-05 (enemy side redone by the product owner's rules: more but weaker bodies, few readable threats, tags nest easy < normal < hard):
+# Generic foes are level 2 (hard hunters level 2, Ulvric 4, Dunn 4); the wolf riders are Ulvric, wr1 and (normal, hard) wr3 only, everything else of the waves are axes and swords that walk (announced at the caves, one wave per cave).
+# Ulvric holds the hill until someone comes within 2 fields (he killed Liora in round 2 before). Hard hunts {avatar} with wr2, w16, w17 (two archers) and brigand waves instead of level-5 riders; the first hunter wave is a walking brigand, not a rider.
+# Measured with the lab on a synthetic army of level 4 and 3, average and novice, 16 runs; enemyTuning below is the scalar that fixes the last few percent (integrated values: normal +4 %, hard +22 % on top of the +15 % of hard; measurements in the GDD decision log).
 # Mission 1-4 – Die Spur des Maklers (Knoten m1_4). Entwurf s1_1_4_wolfshuegel (abgenommen 2026-11-01), Missionsliste: M 22×26, boss Osric Dunn, 8 / 22, Leutnant Ulvric. Startwerte [C].
 # Wolfshügel: zwei Felskämme teilen die Karte in drei Stufen (Höhenstufen, GDD): Fuß Süd = 0, Mittelterrasse y 10–19 = 1, Oberterrasse und Höhlen y 0–9 = 2.
 # Die Kämme sind zwei Reihen dick: Die Lücken sind je ein Rampenfeld in der unteren Kammreihe (y 20 auf Stufe 0, y 10 auf Stufe 1), das Feld darüber (y 19, y 9) gehört schon zur höheren Stufe.
@@ -14,6 +18,11 @@
 id: m1_4_wolfslager
 nameKey: map.m1_4_wolfslager.name
 size: [22, 26]
+# Calibration scalar (see the note above): integrated values normal +4 %, hard +22 % (on top of hard's own +15 %).
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: 0 }
+  normal: { levelOffset: 0, statPercent: 4 }
+  hard: { levelOffset: 0, statPercent: 22 }
 legend:
   ".": plain
   ",": grass
@@ -105,63 +114,64 @@ haunts:
 # Osric Dunn: eigene Brettfigur osric seit Story 15.9; Halbfigur osric ist da, eine Büste fehlt (Klassenbild).
 units:
   # Höhle im Norden: Dunn (Boss) mit zwei Wachen
-  - { id: osric, nameKey: unit.osric.name, team: enemy, class: skirmisher, sprite: osric, level: 5, at: [10, 2], boss: true, items: [{ def: steel_sword }, { def: vulnerary }], drops: [1], ai: { profile: hold }, quote: scn.m1_4.dunn_battle }
-  - { id: w1, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [9, 3], items: [{ def: iron_axe }], ai: { profile: guard } }
-  - { id: w2, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 3, at: [12, 3], items: [{ def: iron_bow }], ai: { profile: hold } }
+  - { id: osric, nameKey: unit.osric.name, team: enemy, class: skirmisher, sprite: osric, level: 4, at: [10, 2], boss: true, items: [{ def: steel_sword }, { def: vulnerary }], drops: [1], ai: { profile: hold }, quote: scn.m1_4.dunn_battle }
+  - { id: w1, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 3], items: [{ def: iron_axe }], ai: { profile: guard } }
+  - { id: w2, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [12, 3], items: [{ def: iron_bow }], ai: { profile: hold } }
   # Westhöhle: Ysolde gefangen, Kerkermeister mit Schlüssel
   - { id: ysolde, char: ysolde, team: enemy, class: elementalist, level: 4, at: [1, 2], items: [], ai: { profile: hold }, ignoreForRout: true, recruit: { by: [avatar], dialogue: scn.m1_4.ysolde_talk } }
-  - { id: jailer, nameKey: unit.wolf_jailer.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [3, 3], items: [{ def: iron_axe }, { def: door_key }, { def: door_key }], drops: [1, 2], ai: { profile: guard } }   # zwei Schlüssel für zwei Truhen: Nach E2 „ausliefern“ fehlt Fenn, das Nebenziel bleibt erreichbar
+  - { id: jailer, nameKey: unit.wolf_jailer.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [3, 3], items: [{ def: iron_axe }, { def: door_key }, { def: door_key }], drops: [1, 2], ai: { profile: guard } }   # zwei Schlüssel für zwei Truhen: Nach E2 „ausliefern“ fehlt Fenn, das Nebenziel bleibt erreichbar
   # Oberterrasse: Schützen über dem Kamm, Lanzen an der Lücke im zweiten Kamm. g3 entfällt bei E2 „ausliefern“.
   - { id: g3, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [7, 7], items: [{ def: iron_bow }], ai: { profile: hold }, requires: [{ not: { flag: { e02: hand_over } } }] }
   - { id: w4, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [12, 8], items: [{ def: iron_bow }], ai: { profile: hold } }
   - { id: w5, nameKey: unit.wolf_bandit.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [4, 7], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive } }
   - { id: w6, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 7], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive } }
-  - { id: w7, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [10, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
-  - { id: w8, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [11, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
-  # Mittelterrasse: Ulvric auf der Anhöhe, Wolfsreiter, Äxte im Wald. wr3, wr4 und g4 entfallen bei E2 „ausliefern“ (der Ring zeigt den Hintereingang und die Wachwechsel).
-  - { id: ulvric, nameKey: unit.ulvric.name, team: enemy, class: wolf_rider, sprite: ulvric, portrait: ulvric, level: 5, at: [10, 14], lieutenant: ulvric, items: [{ def: iron_lance }], ai: { profile: trigger, radius: 4, then: aggressive } }
-  - { id: wr1, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [8, 13], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 5, then: aggressive } }
-  - { id: wr4, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [13, 13], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 5, then: aggressive }, requires: [{ not: { flag: { e02: hand_over } } }] }
-  - { id: wr3, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [9, 16], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 5, then: aggressive }, difficulty: [normal, hard], requires: [{ not: { flag: { e02: hand_over } } }] }
+  - { id: w7, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
+  - { id: w8, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [11, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
+  # Mittelterrasse: Ulvric auf der Anhöhe, Wolfsreiter (wr1, wr3), wr2 und wr4 sind Wolfsbanditen (Klasse brigand, die Kennung stammt aus einer früheren Fassung), Äxte im Wald. wr3, wr4 und g4 entfallen bei E2 „ausliefern“ (der Ring zeigt den Hintereingang und die Wachwechsel).
+  - { id: ulvric, nameKey: unit.ulvric.name, team: enemy, class: wolf_rider, sprite: ulvric, portrait: ulvric, level: 4, at: [10, 14], lieutenant: ulvric, items: [{ def: iron_lance }], ai: { profile: trigger, radius: 2, then: aggressive } }
+  - { id: wr1, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [8, 13], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive } }
+  - { id: wr4, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [13, 13], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, requires: [{ not: { flag: { e02: hand_over } } }] }
+  - { id: wr3, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [9, 16], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [normal, hard], requires: [{ not: { flag: { e02: hand_over } } }] }
   - { id: w12, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [4, 14], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive } }
   - { id: g4, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [16, 15], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive }, requires: [{ not: { flag: { e02: hand_over } } }] }
   # Erste Rampe
   - { id: w14, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 18], items: [{ def: iron_lance }], ai: { profile: guard } }
   # Nur Schwer
-  - { id: wr2, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 5, at: [12, 16], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
-  - { id: w16, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 5, at: [3, 18], items: [{ def: iron_bow }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
-  - { id: w17, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 5, at: [18, 18], items: [{ def: iron_bow }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+  - { id: wr2, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [12, 16], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+  - { id: w16, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [3, 18], items: [{ def: iron_bow }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+  - { id: w17, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [18, 18], items: [{ def: iron_bow }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
 pairs: []
 reinforcements:
-  # Osthöhle (fällt weg, wenn der Felsrutsch ausgelöst ist)
+  # Osthöhle (fällt weg, wenn der Felsrutsch ausgelöst ist): Äxte vorweg, ein Reiter dahinter erst ab Normal
   - turn: 3
     phase: enemy
     announce: true
     unlessFlag: m1_4_rockfall
     units:
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [21, 14], items: [{ def: iron_lance }], ai: { profile: aggressive } }
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [21, 15], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [21, 14], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [21, 15], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [normal, hard] }
   # Westhöhle
   - turn: 5
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [0, 14], items: [{ def: iron_lance }], ai: { profile: aggressive } }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 14], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [0, 15], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
   # Osthöhle, zweite Welle
   - turn: 6
     phase: enemy
     announce: true
     unlessFlag: m1_4_rockfall
     units:
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 3, at: [21, 14], items: [{ def: iron_lance }], ai: { profile: aggressive } }
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 5, at: [21, 15], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [21, 14], items: [{ def: iron_sword }], ai: { profile: aggressive } }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [21, 15], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
   # Nur Schwer: Ulvrics Jäger aus der Westhöhle, sie suchen {avatar} und Lucan (Balancing 2026-11-05 [C])
   - turn: 8
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 5, at: [0, 14], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 5, at: [0, 15], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 14], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 15], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
 objectives:
   victory: { type: boss, unit: osric }
   defeat:
@@ -206,6 +216,6 @@ design:
     - { at: [12, 8], label: S, note: "Schütze über der Mittelrampe: von oben Reichweite 2–3." }
     - { at: [1, 2], label: Y, note: "Ysolde gefangen; {avatar} spricht sie an. Der Kerkermeister trägt den Schlüssel für die Truhen." }
   notes:
-    - "Gegner mit Wellen (R3/R5/R6) und Ysolde: Leicht 20, Normal 22, Schwer 25, gegen 8 eigene. Bei E2 „ausliefern“ vier, auf Leicht drei weniger."
+    - "Gegner mit Wellen (R3/R5/R6/R8) und Ysolde: siehe `pnpm balance enemy m1_4` (Kalibrierung 2026-12-05), gegen 7 bis 8 eigene. Bei E2 „ausliefern“ entfallen wr3, wr4, g3, g4."
     - "Truhen: Fenn öffnet ohne Schlüssel, alle anderen brauchen den Schlüssel des Kerkermeisters (Regel aus Story 2.6)."
     - Dunns letzte Worte (Saat Stimme) und E2 davor stehen in den Szenen.

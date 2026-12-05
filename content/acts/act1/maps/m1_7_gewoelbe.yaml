@@ -8,9 +8,18 @@
 # Die Chronik ist kein Gegenstand: Die Truhe enthält nichts; das Flag wardens_chronicle setzt der Knoten m1_7 beim Sieg (campaign.yaml). Grabreliefs: Gelände `relief`, heilt nicht, [1,6] und [14,12] lösen je eine Szene aus.
 # Balancing 2026-11-05 [C]: Der Hauptgang bleibt leicht (Stufe 4–5, seit Story 15.10 3–5), sonst scheitert der Simulator-Spieler an der Frist; die Kammern und Spaltenwellen sind mit Stufe 4–6 und Radius 4 die Gefahr (Entwurf Stufe 3–4 gab 0,15 Niedergestreckte).
 # Story 15.10 [C]: drei Plünderer mehr aus den Seitenhallen (p12–p14, Normal und Schwer) und einer mehr in Runde 3; dafür p1, p9, p10 eine Stufe tiefer. Normal vorher 0,32 Niedergestreckte.
+# Kalibrierung 2026-12-05 [C] (Balancing-Labor, Heer Stufe 8 und 7, Profile average und novice): Gegner Stufe 3-6 gegen eine Truppe der Stufe 8, Leicht 10 + 2, Normal 14 + 4, Schwer 19 + 4 (Verhältnis 2,0 / 3,0 / 3,8 zu 6 eigenen Figuren), Tags verschachtelt (Leicht in Normal in Schwer).
+# Schwer: zwei schwache Plünderer mehr im Hauptgang (p17, p18), kein stärkerer Gegner; Härte über enemyTuning (+24 % Werte, gegen das Kampagnenheer gemessen), denn Stufen sind bei diesen Klassen kaum ein Hebel. Normal: +10 % Werte, keine Stufenverschiebung (sonst zeigte Normal höhere Stufen als Schwer).
+# Höchstens zwei umherziehende Schützen je Schwierigkeit (p14 hält jetzt seinen Posten); p11 zieht erst im Radius 3; die Welle in Runde 5 kommt im Osten vor die Truppe (13,6 / 12,8) statt in ihren Rücken (vorher 1,13 / 14,13).
+# Offen: Der Spieler-Typ novice verliert auf Schwer meist an Rhen oder der Rundenfrist; Durchschnitt 45-70 % und Novize >= 25 % lassen sich mit diesem Hebel nicht zugleich halten (siehe Bericht).
 id: m1_7_gewoelbe
 nameKey: map.m1_7_gewoelbe.name
 size: [16, 20]
+# Calibration scalar (2026-12-05, see the note at the top)
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: 0 }
+  normal: { levelOffset: 0, statPercent: 10 }
+  hard: { levelOffset: 0, statPercent: 24 }
 interior: true
 fog: true
 legend:
@@ -86,14 +95,17 @@ units:
   - { id: p9, nameKey: unit.looter.name, team: enemy, class: vanguard, sprite: soldier, level: 4, at: [7, 3], items: [{ def: iron_lance }, { def: door_key }], drops: [1], ai: { profile: guard } }
   - { id: p10, nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 5, at: [9, 1], items: [{ def: iron_bow }], ai: { profile: hold } }
   # Nur Schwer
-  - { id: p11, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, level: 4, at: [8, 8], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: p11, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, level: 4, at: [8, 8], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
   # Story 15.10 [C]: Plünderer aus den Seitenhallen (Normal, Schwer)
   - { id: p12, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 5, at: [2, 13], items: [{ def: iron_sword }, { def: door_key }], drops: [1], ai: { profile: aggressive }, difficulty: [normal, hard] }
   - { id: p13, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, level: 5, at: [13, 7], items: [{ def: iron_axe }, { def: door_key }], drops: [1], ai: { profile: aggressive }, difficulty: [normal, hard] }
-  - { id: p14, nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 4, at: [1, 7], items: [{ def: iron_bow }, { def: door_key }], drops: [1], ai: { profile: aggressive }, difficulty: [normal, hard] }
+  - { id: p14, nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 4, at: [1, 7], items: [{ def: iron_bow }, { def: door_key }], drops: [1], ai: { profile: hold }, difficulty: [normal, hard] }
   # Story 15.10 [C]: nur Schwer, zwei Wächter in der Königskammer (die Frist von 10 Runden machte Schwer sonst zu leicht)
   - { id: p15, nameKey: unit.looter.name, team: enemy, class: vanguard, sprite: soldier, level: 6, at: [8, 3], items: [{ def: iron_lance }, { def: door_key }], drops: [1], ai: { profile: guard }, difficulty: [hard] }
   - { id: p16, nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 5, at: [6, 1], items: [{ def: iron_bow }, { def: door_key }], drops: [1], ai: { profile: hold }, difficulty: [hard] }
+  # 2026-12-05: nur Schwer, zwei schwache Plünderer mehr im Hauptgang (mehr Körper statt stärkerer, Produktinhaber-Regel)
+  - { id: p17, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [8, 10], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
+  - { id: p18, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [7, 6], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
 pairs: []
 reinforcements:
   # aus Felsspalten
@@ -107,8 +119,8 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, level: 5, at: [1, 13], items: [{ def: iron_axe }], ai: { profile: aggressive } }
-      - { nameKey: unit.looter.name, team: enemy, class: scout, sprite: mercenary, level: 5, at: [14, 13], items: [{ def: iron_dagger }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, level: 5, at: [13, 6], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.looter.name, team: enemy, class: scout, sprite: mercenary, level: 5, at: [12, 8], items: [{ def: iron_dagger }], ai: { profile: aggressive }, difficulty: [normal, hard] }
 objectives:
   # treasure löst die Niederlage durch die Rundenfrist selbst aus (kein defeat turn_limit)
   victory: { type: treasure, chests: [c_chronicle], turns: 12 }
@@ -192,5 +204,5 @@ design:
     - { at: [12, 13], label: A, note: "Anführer der Plünderer mit Schlüssel." }
     - { at: [7, 1], label: C, note: "Versiegelte Chronik: Siegtruhe; Grabreliefs zeigen den Pakt (Saat Pakt)." }
   notes:
-    - "Normal 14 Gegner (3 davon R3/R5) gegen 6 eigene; Leicht 11, Schwer 15."
+    - "Normal 14 + 4 Gegner (R3/R5) gegen 6 eigene; Leicht 10 + 2, Schwer 19 + 4 (Kalibrierung 2026-12-05)."
     - "Verschüttete Truhen sind verloren; die Chronik selbst bleibt bis Runde 8 erreichbar."

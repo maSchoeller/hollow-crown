@@ -195,8 +195,8 @@ describe('balance lab: synthetic army', () => {
     expect(a.roster.every((u) => u.level >= 6)).toBe(true);
     expect(a.roster).toEqual(b.roster);
     expect(build(8, { kind: 'synthetic', level: 6 }).roster.map((u) => u.stats)).not.toEqual(a.roster.map((u) => u.stats));
-    // expected level + offset: m1_4 expects level 4
-    expect(Math.min(...build(7, { kind: 'synthetic', level: { expectedOffset: 2 } }).roster.map((u) => u.level))).toBe(6);
+    // expected level + offset: m1_4 expects level 5 (re-anchored 2026-12-05)
+    expect(Math.min(...build(7, { kind: 'synthetic', level: { expectedOffset: 2 } }).roster.map((u) => u.level))).toBe(7);
   });
 
   it('applies gear tiers and patches in order and rejects unknown ids and impossible equipment', () => {

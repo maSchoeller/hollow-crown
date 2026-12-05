@@ -16,102 +16,102 @@
    "state": "b96ae09187c810866dc2634c937a6bd1de7988d3c75075ee50b7c98d7317a1db"
   },
   "m1_1/standard/normal/s1": {
-   "outcome": "victory",
-   "turn": 13,
-   "commands": 57,
-   "log": "058eec55131b5bf72e7bda514717c7eef5f36841267b3b2ece89830c0bdcf33f",
-   "state": "00ff275092242f90d8587ff78b57c5b4d035336c1736db2d039fa5b1c5299f33"
+   "outcome": "defeat",
+   "turn": 10,
+   "commands": 46,
+   "log": "2522e7cd04edf34b864f2c0e44a654e3836efce3b0fa392baf38f1dec72eb008",
+   "state": "c926f09b0995f500a4935766b7ea3fc0ee30ba17c3e0d2ed6242730940e2e4b4"
   },
   "m1_1/standard/normal/s2": {
    "outcome": "defeat",
-   "turn": 13,
-   "commands": 51,
-   "log": "d424a40dea633a2fb242932e49e4fc085c83f56c006ee7ec3d5234d1a8da0b36",
-   "state": "cede2a43e329c1a27f495b56f973503b1c860f988e42b73a840b64d019fb05d8"
+   "turn": 9,
+   "commands": 40,
+   "log": "0bab5bf26ac4756e2df77a6fa2bedafc06d50fd60f3e1beec9053834d92bc974",
+   "state": "b22562751f27d5c0a9380d57cdbc851bbc6163242d5ededafc57857dd47c588a"
   },
   "m1_2/standard/normal/s1": {
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
-   "log": "cfd364f8173a2bdf728a4903bb03b692d03a9016abcd8b1afdbb682be0b643b6",
-   "state": "67da7ef3750e8e372b75114425e14ee7f4e35b144a98e7e4594d60aea15d7645"
+   "log": "0e778edacfd31fb3515ee5bfca5a4b14962effa2b1a133c2bcff56b0f102e1b1",
+   "state": "ab4f1799410f68b480ab45dc8ea13dad4e03c3d220576ec17402b9e882d57200"
   },
   "m1_2/standard/normal/s2": {
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
-   "log": "0790d9e41cf17562345201f73611445fb5be68ef21474fd24fe5bfdab2a29eab",
-   "state": "42ca71fb2a1683f89d82dcd66c674e0f8a62bb0a697d446b81abe91075aef2c9"
+   "log": "704268a9e5f53f924a2208c38f2bfe88950032e0161b6aa6f53c87f09e21375f",
+   "state": "738661eac5591a4b2c8dc79a27a6a987d5b300a8702d66115127f14630efcb48"
   },
   "m1_3/standard/normal/s1": {
    "outcome": "victory",
-   "turn": 11,
-   "commands": 71,
-   "log": "3e5b7bff29c51567160ec756783dee38677eca80a86a86627ffb76737ff070c0",
-   "state": "fc645f2ec6f054c06f26beba7fc44626e69d7a30a4c11a6a1b13f37e581fbc3f"
+   "turn": 9,
+   "commands": 57,
+   "log": "f87d01689f000d300a726b1dfbea18beb9061970c2da54b504c2c6f5677a5cb4",
+   "state": "7b2d1ff9cfebdab1bfd706e113eefd65628e985e533ab7459c40f4fefaf27186"
   },
   "m1_3/standard/normal/s2": {
    "outcome": "victory",
-   "turn": 9,
-   "commands": 57,
-   "log": "6255b666058d121a034b5c9d54ffdb250c9417e0b7598cdab76165491ee72a09",
-   "state": "54e71f09ccf36b1fef9807999f75dceb5a6db673960cfb000c2546cb9350c4d1"
+   "turn": 11,
+   "commands": 71,
+   "log": "d0fa2cce6e5967c10565585fc8c6dfd3a7fa30d0d8b560399fd9f963d6a5d05a",
+   "state": "3abd5089f52008d30b619761a30a2ff25b6c95116ce2d2abeaa32cb634fc6ef1"
   },
   "m1_4/standard/normal/s1": {
    "outcome": "victory",
-   "turn": 12,
-   "commands": 70,
-   "log": "147845398e25818da8b2c97c3f3165a6d784b99f38567cfa6a1893349b5b4926",
-   "state": "1ce9802a76ad3788ed762541c4a6404a5ad18f85aa78f885a6c30b0a3c39b3f7"
+   "turn": 7,
+   "commands": 49,
+   "log": "622d5f74c1688fdc0ec34b7d5d6da479bea622cf6e03bd1b42f825f603a8e6a3",
+   "state": "52f4cf503048c5389f57c2bdc6e53dba6892275249918b2581aced10bbcbeb6a"
   },
   "m1_4/standard/normal/s2": {
    "outcome": "victory",
-   "turn": 13,
-   "commands": 81,
-   "log": "fbe1048a49580a32d7bfe86dd5e05e33a2fff282bb8b5475be0c8907fa7196ac",
-   "state": "c9518e4e87f35aa2a09cb7919db1d2aa1fd18cc394871b22d6e6a4401297a7fb"
+   "turn": 7,
+   "commands": 48,
+   "log": "752f858114460903f6381b21a25fdd2de18b77e40483eecf1493212fb108607d",
+   "state": "cc93a4e4144fa97773788cd8947c3943d83d8edac40aaf98b7a17757c112dc21"
   },
   "m1_5/standard/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 72,
-   "log": "79f5477b7b49e1b3310d713bd2564afe72ad768c0a58def34c9d7e457b910a28",
-   "state": "a4daa84a781cd770ee0c6532bce06ba53adc5b91abe35fc710a04529570573dc"
+   "commands": 66,
+   "log": "545951954da446034e255f6d645e22c97f04dd3d1237c66f0b4c63624f72b92e",
+   "state": "0c32a6de1766fe228130a5a5545fb7912e280e8f2ee87f5a8482d4a864f6a1ca"
   },
   "m1_5/standard/normal/s2": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 65,
-   "log": "462a16f81cd3d484e98b1429599ac466130822524f4f0e38f0b535d010eff959",
-   "state": "9e9fd26b03b62f32b6003bd79640d26140cd8947e7f7228dcd3f21903bdc4e8f"
+   "commands": 72,
+   "log": "ac61e4126a600ebf2fb954cc64fbc1261988bb79ccb1043e18163ad659429377",
+   "state": "aaaf32cd1a4b6c19b67e0c32d001fb083951bcb672f1b2864ac75351ab5f6cab"
   },
   "m1_6/standard/normal/s1": {
    "outcome": "victory",
-   "turn": 25,
-   "commands": 186,
-   "log": "1570874291408b422b4704053e50b8391258987fabe86c4193a9af17fd63c8ad",
-   "state": "d12ced226d890a3e664f8ca1f2be2fcb4c03eef37ca913a436ee020c087b621c"
+   "turn": 17,
+   "commands": 162,
+   "log": "97eb06c612ecb7368388fee761facb8b6fbb141f8993d81e0d06ccf36ae900df",
+   "state": "8ed36cc7208c040ae175ac3d63ce7dfacaa4af2d71c54078dd6c22eabc0b8df8"
   },
   "m1_6/standard/normal/s2": {
    "outcome": "victory",
-   "turn": 22,
-   "commands": 194,
-   "log": "56f9ef6b88707a502a5066095c89597b4c8e224fcc3ed70cbc4418051d252bd2",
-   "state": "b2118bcc87850e9efc61abd0b5ff76fa37fa15edbb5587eca8eee0c8e7f6d4b9"
+   "turn": 17,
+   "commands": 162,
+   "log": "169ed0ff3fb45aad6108cfa283143a3af79fd78f3eca116c1e6d4058fa2cf5bc",
+   "state": "c88431811178e82cc1dd905f045dee0486698b6933954b51017f9d2c13c421cc"
   },
   "m1_7/standard/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 51,
-   "log": "4ba20bf91800960510d3536df9e97945e36c91dbde5146ff9753c99cf5f7d033",
-   "state": "1771da728913af55a744deda4a5c2f52c004089073f7202de46a858986a4c266"
+   "commands": 52,
+   "log": "21e3647b9051706f9709684a41d51eb1b7c31f884b8d000a7a54bf2d81b526c8",
+   "state": "0f7230fc60fc39ef35532f1ec281056f670cb13b8d60ca80b46a74aec424d2c5"
   },
   "m1_7/standard/normal/s2": {
-   "outcome": "defeat",
-   "turn": 6,
-   "commands": 42,
-   "log": "9877a41647a48c455c03a6b34dec3db57e1144124e79446e4fb5402b09fd28a5",
-   "state": "67f6259b2f830b04d755ba381006c7fbf337f44c2b0d345bec49496992066333"
+   "outcome": "victory",
+   "turn": 9,
+   "commands": 56,
+   "log": "cd883001cc0909166a44ca52fb3c422c30863504b0e6cf4ad6ab1380b6204dd4",
+   "state": "7dd4656fcd51e738a88f0c2b835f52f8bfdf95180b6fd9fee28106722b0bf498"
   },
   "m2_5/standard/normal/s1": {
    "outcome": "none",
@@ -157,101 +157,101 @@
   },
   "m1_1/cautious/normal/s1": {
    "outcome": "victory",
-   "turn": 21,
-   "commands": 89,
-   "log": "fe0cde8a5af59b7663af979a260cde35972b9df4de4f333e82762ea0ca09eca3",
-   "state": "9459fbe6c9985f22497992e15a7adf29780223574b07f59769a287b53ab7a2f4"
+   "turn": 17,
+   "commands": 72,
+   "log": "54cd781bacf746011a313efb5339ed75e6aa54fe70ad83bc266b2e66be55c3bc",
+   "state": "bd637631bbcf9ab7b52166ffce31000ff4db63e01d63a197f0f9f9e3ed2a9cc8"
   },
   "m1_1/cautious/normal/s2": {
    "outcome": "defeat",
-   "turn": 15,
-   "commands": 62,
-   "log": "50c4ffce56723253612263e45afcdc45ac4edb43b2dded79c9b00ff148581e29",
-   "state": "db6812a1a6899740e0a91ed265b263f8914d204f9b0eade31a91ccfd5cc26e52"
+   "turn": 14,
+   "commands": 56,
+   "log": "4de2677859bce0a39a509ba4b78818f3b0f5107c2f17fd4ebf8dc47f9b7d8601",
+   "state": "4ce508bb55e4acc072d59ff3a0c58d62b1704306fdf22b865c069a476e9490fd"
   },
   "m1_2/cautious/normal/s1": {
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
    "log": "205925437ac576546c7f005c67c15eb46b9f3dfb5eba8134ea7f7bf2badbab3d",
-   "state": "ca1471ac0257c1820e87f7b14e19717bc93ecf3b617b2a49601ad96de94074ec"
+   "state": "dabd97b3e2c6b07f51dd05914d567aceb2070987801bd5ed87754bfb763b0263"
   },
   "m1_2/cautious/normal/s2": {
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
-   "log": "5c8de257c351dd5ba8b32ccba2dd023374f8e650206310b143a13fd0e943ca72",
-   "state": "f29a68f0a66e1e071347a37099b7ca13e7f8b81a9e051cba60a1653c8b728e55"
+   "log": "280752089393c9da00e160f0dd316a951585a17234ef5c5f77cf7c71b53c01d3",
+   "state": "08919a1fec154cc63cd23d300c6f5f8e3a399b82e6940e452bec868237e60c3f"
   },
   "m1_3/cautious/normal/s1": {
    "outcome": "victory",
-   "turn": 10,
-   "commands": 61,
-   "log": "aef73b47fc2a857ab2d71b75ad64c23bff7d0c3be4515b224594f491d36397e8",
-   "state": "6dd5a3e12e2ef17a7289e0009a08de52eef9a6ef27e635407dc76895115931b4"
+   "turn": 9,
+   "commands": 57,
+   "log": "9fda0a4bd880241c099f58bb2ae6d2f3bf768169901564e8bfa4286865b9c6c6",
+   "state": "6cfd4bf5478bdab3981166824501034ac7c15b944c4e854916a4d2f4c98b5473"
   },
   "m1_3/cautious/normal/s2": {
    "outcome": "victory",
-   "turn": 17,
-   "commands": 108,
-   "log": "f75b2d1437c488e7fabfe6a5653104e644307e9a3c92701e58ba3cded2a2e751",
-   "state": "e60bc6c10b7050f8aaac9cb1c0a5383bfc601b1252fca74e72257de2cb8bf989"
+   "turn": 9,
+   "commands": 57,
+   "log": "95dc4b36b69588312ddbe7b20a8c5f4710c74db56014caff65e456f3106ebd75",
+   "state": "eca0b392510b0804a6ff41b993139ff6a652474dfdf4b43cc742a432ae64f6c1"
   },
   "m1_4/cautious/normal/s1": {
    "outcome": "victory",
-   "turn": 15,
-   "commands": 95,
-   "log": "81a051df71eafc721dfcafb024701478d41fc9890f546f8e0adf1929a5be22af",
-   "state": "4d41649c110c31ec173c46db7cdb82c073fbb1ec1fb7ad28f325b24f86289b1e"
+   "turn": 8,
+   "commands": 61,
+   "log": "b8ec91fe1ab35662c5df0d1aa3ec2922900e4610b3ab416b9c5057d564477c37",
+   "state": "e6920819414e012894d856437355ae8b5a0fa2af1446a8ab6a20ce7631586be4"
   },
   "m1_4/cautious/normal/s2": {
    "outcome": "victory",
-   "turn": 14,
-   "commands": 80,
-   "log": "0b5d79c6d073a60f214b1eff51caf3fe6bc49568291ca8f414902544bf21555e",
-   "state": "2d204dc66e519ca96f45774fa02ecce6817017572b986df40fd3e8d6e8688061"
+   "turn": 7,
+   "commands": 56,
+   "log": "4a6d2fd89398989e9df0083e628902050a6833b9d79728e8f18f88f3ca769d55",
+   "state": "ecb37ec64cd8057425873c7bc964959a6c50c272bda35acabfd3cca2f3831f32"
   },
   "m1_5/cautious/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 71,
-   "log": "57d7608cb6d5c98ac285ba10acb48a7ca89f6da6094c020dc18f1b08f11bc092",
-   "state": "429eca21a293c99bbdbc3c6cd86f932c5e63cc330ad904c74c697950b42d9f20"
+   "commands": 69,
+   "log": "d2dd93dd21c84d9c2f454aaff9619ebc8c2b233bb64774235a0fed01d115c251",
+   "state": "9118f18e3252accc96501fccffdcfe5799f344b961e9504f2539af39cc6da677"
   },
   "m1_5/cautious/normal/s2": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 68,
-   "log": "ad72309faa6198c6efdfa8c247e9f80939e2ec18b3f49580cf4b14b515240d65",
-   "state": "81455f5593398503c5fca9c2a639e9f368ba734697fb3970d3f2ff7b3b8b304e"
+   "commands": 71,
+   "log": "3a51082b5816091f75fca842225ab4fd6b1b39ed57dc406e6d98ed224ea71537",
+   "state": "569fe2aa2ff9b79fae806c7a9d5993e1cbfe61c4ed2d0f2dc952bec613ff6746"
   },
   "m1_6/cautious/normal/s1": {
    "outcome": "victory",
-   "turn": 24,
-   "commands": 216,
-   "log": "f0225d09e1599b477d930baff0a3bf32061a8d9f0fa140073e8c8936834964eb",
-   "state": "504537c3baad7d80e81bf721c27724cbfec1302c1fcb12111fe6ff3d7928c30b"
+   "turn": 17,
+   "commands": 162,
+   "log": "bafb256fe0a7e08a13e65a433e53a499567eac9e4eed1967a4b8b65fe66e3c1d",
+   "state": "dbf11dd42a4df213ad434fecdd66abd323f47056db735ac34bf5636f1d36d82e"
   },
   "m1_6/cautious/normal/s2": {
    "outcome": "victory",
-   "turn": 20,
-   "commands": 192,
-   "log": "aac624fc7a15242f6bc2b9b9cc163864985b0ab0407ad5c4d02a818e9ac0d585",
-   "state": "7dc0d2f5393e89c43c2aad79caacbf83c21f92c3eed607520b73fffbe49f8049"
+   "turn": 16,
+   "commands": 152,
+   "log": "b9fda81767638a569214bd38ffbe36675aa985496979edf820f70a06104db904",
+   "state": "02b12e0c5dbaf6f642820958aad28cd1559e828416b4b21a699a4d8e503278e2"
   },
   "m1_7/cautious/normal/s1": {
-   "outcome": "defeat",
-   "turn": 13,
-   "commands": 69,
-   "log": "62c81be9c4a15a41ae6e3ba40e329f23035688bdea85070528bb797be4f6f2ba",
-   "state": "e905b07196909c29734f47898dae34285dd600e656aae9b7281e93ca4faabd43"
+   "outcome": "victory",
+   "turn": 12,
+   "commands": 80,
+   "log": "4eae23e3fd4728f15bdedb545638382658bc4fa69a0ed09cc568a9178ff83214",
+   "state": "651802e146f5f57889caca49c48b73210a9b08d95d6e7dfe3072366cd8bdcf03"
   },
   "m1_7/cautious/normal/s2": {
    "outcome": "victory",
-   "turn": 11,
-   "commands": 62,
-   "log": "ae81e4157d40415fe2736ca362b8877d41a0ea8a7bba7bdafeb26bee605f5743",
-   "state": "ab801f2fdc38eb617618d6c8cfce55eb9dcbf809cb4a2fd93c261d960d713c1d"
+   "turn": 9,
+   "commands": 59,
+   "log": "1c376f6ea70707ed1b24baf0fcd3fdbe7a57bf110b74f32f4506ee7147184a83",
+   "state": "65f01604df3e71046fc497fda4c6d5fccbf224912758a271732e8d4816901588"
   },
   "m2_5/cautious/normal/s1": {
    "outcome": "victory",
@@ -312,86 +312,86 @@
   "m1_2/aggressive/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 53,
-   "log": "774715c2b7d6a91e59436362b72456a3bd0a2fd63bf8eac5e9a8e60b21b0dee8",
-   "state": "35d37040f07b96311716c4a5754057d19ecc384ae8a41977903274d2cf28d887"
+   "commands": 50,
+   "log": "bf063efc0f80c945916ca438a445ec0c78132342f56a11f93ef12267b042f36a",
+   "state": "1a1a0c9df8a003759c3ba1aceb97a9089d6b9baa9ea5b125e3e7b38ff1f40e0c"
   },
   "m1_2/aggressive/normal/s2": {
    "outcome": "victory",
    "turn": 9,
    "commands": 51,
-   "log": "7eea96e54210eeb8462d8b74411fc5b1bfc911eb0f64d15c59496763c373028b",
-   "state": "bccf0b130776b35e14dd0c9b1906cc34306b103fc4bcdeb6cda4507f80363721"
+   "log": "59e79f467e384972bbd0c09ebe07c5fb8e33d2b146678f9886610a0ad4d77e6e",
+   "state": "ac582ca4212d383afd0387fe4e263f8f8a32d40810665d70a26286c94c0e4cd3"
   },
   "m1_3/aggressive/normal/s1": {
    "outcome": "victory",
-   "turn": 10,
-   "commands": 59,
-   "log": "79fa1f53cb51c4a74172fa7f06b67d41f2c7759a6119189d918308db73c33840",
-   "state": "bc0f64926728cf57d9340e40b3d47d0f19a9465e30009203b48ac3b294c3b706"
+   "turn": 9,
+   "commands": 57,
+   "log": "dbdee0095ca576530aa36073ed05169779e80ce7b4779a69a1ff667a0f462b99",
+   "state": "9737bb768f600e2edf67136cf3e441a4468917707526b11800490f274e69c25e"
   },
   "m1_3/aggressive/normal/s2": {
    "outcome": "victory",
-   "turn": 9,
-   "commands": 57,
-   "log": "2adff090797b352fd0299b22d61edc94050b3366154df3de9859011c1f5256ed",
-   "state": "def8b8006f31f72b10bb621bbc6cd440fbdd9f47344dfe61b0d96259dfd56096"
+   "turn": 11,
+   "commands": 71,
+   "log": "d0fa2cce6e5967c10565585fc8c6dfd3a7fa30d0d8b560399fd9f963d6a5d05a",
+   "state": "3abd5089f52008d30b619761a30a2ff25b6c95116ce2d2abeaa32cb634fc6ef1"
   },
   "m1_4/aggressive/normal/s1": {
    "outcome": "victory",
-   "turn": 8,
-   "commands": 55,
-   "log": "61a5aa6253eb5312b5529b2b5b6a1a0c7d731f363a3d4f6845092ac88bada0fb",
-   "state": "c19c3d64ba588ab78f3f05e1bda99ed3a1bae8ba2b8fa593793c7c4d251c20ca"
+   "turn": 7,
+   "commands": 50,
+   "log": "0eb4c8e4ab60dc60f6b54eb06c84545e1eceb7843849dc00491ce6be45674114",
+   "state": "a892337ffa39fd3adaab38acf1d0d6b037e32c84e46a9a9ebdb01887f019af28"
   },
   "m1_4/aggressive/normal/s2": {
    "outcome": "defeat",
-   "turn": 9,
-   "commands": 59,
-   "log": "d5b572ee815013ee87b253b53dee64c101eb8b99c476f2096127f196e88399d9",
-   "state": "96c7b835f241f5eb509e4aa511d0975b599d16cbdf29aef3419df4bab08ebcb8"
+   "turn": 7,
+   "commands": 51,
+   "log": "2134dc1e53bfef10be3c97e146135225e476bb0f9b4998fe28f39a67495dd8ff",
+   "state": "9a83551e4a051b71bdcc05502346b2010733a1e0d1ca09cd1dbc9fc4d176248b"
   },
   "m1_5/aggressive/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 61,
-   "log": "9f6374144eca5733aabfb0f103ec5cbbf91c6209a2b66c50ffaaca214d47ac9c",
-   "state": "cff3bfaf90a2522b1b32e66b44283c14ee0022c39e176f49fd8e4ee82d4287df"
+   "commands": 60,
+   "log": "cc4903c2865ec8701a3bb02fac2720396c2beb99f783823933c1e1cc93264672",
+   "state": "62575a54922d37cb55aa7c01fa76f5733dfc93259b924eb1d9d6a436eea43623"
   },
   "m1_5/aggressive/normal/s2": {
-   "outcome": "defeat",
-   "turn": 8,
-   "commands": 58,
-   "log": "02da7392ac780a4eab8f105fa37a57748a796e1644109d334f9c60680491d7e6",
-   "state": "c08525f8d42f6dba25f44bbb19f41f800ab9c1bca35f3609d9ad4a7cbef85643"
+   "outcome": "victory",
+   "turn": 9,
+   "commands": 64,
+   "log": "d117398c99041536afdfbf199bee3b530aa8a26deb7567eb58f45f90c4b213dd",
+   "state": "92a0f7e4237b3ba289dd5a3bf107bb34bb6772dec354dfbd7f97facaf7b3ae51"
   },
   "m1_6/aggressive/normal/s1": {
    "outcome": "victory",
-   "turn": 20,
-   "commands": 159,
-   "log": "8a3b27bf7813b99b6738aeb1055784e54e94ecfad62ab7d3e176a7f8ab0558cd",
-   "state": "7fbad6cfd4085ce10af224c7d6532a8318bfd1e6b59cfc5eec1d578d3f2e7acf"
+   "turn": 17,
+   "commands": 154,
+   "log": "fa3d1da9f45522c16fe1cbbe2ec1c60b9b374349bd4b3996675f0a3e38821fb3",
+   "state": "e0238d32de7673c01a070c8d33c4e5835c7fccfe6c83565574d55031e926e8ac"
   },
   "m1_6/aggressive/normal/s2": {
    "outcome": "victory",
-   "turn": 17,
-   "commands": 159,
-   "log": "6ee5e9e4f3bbf5cd8399dd1481544ad3b35f1b7df01a3a3c0c6d8681839f27d5",
-   "state": "bcf0e0c87df950832a5811be0a7a33dfee642fd0b89caf669427d0399595e0ff"
+   "turn": 16,
+   "commands": 152,
+   "log": "7cb79158ccc1782fe5b3f8047da303bcb1779d68e58159003da3ff86b1ba2c0d",
+   "state": "96f7f366388c63513df8c61331181abdaabd13fb99c3a7e0cbe0ceb4bd01edcc"
   },
   "m1_7/aggressive/normal/s1": {
    "outcome": "victory",
    "turn": 9,
    "commands": 56,
-   "log": "2ad26448a5683be8e5050f68cf3d52feaa4b55dda73f194a25ac79fa241749b9",
-   "state": "5920b517cd104a874956afcb1cffdbed4af38600c53ae110bca9a5961958e982"
+   "log": "bc786a9030e6aa7ef302ba46ce80ec334d8ec2eacf5184d09d604b8838b49750",
+   "state": "ddde5f7120a06e77c252d34a6d06d7ac5e98ef9a64fdeefda647df0757a2e28c"
   },
   "m1_7/aggressive/normal/s2": {
    "outcome": "victory",
    "turn": 9,
    "commands": 56,
-   "log": "ad3f8f57df30932630523b866175512cb071b274ef3dccbdead8972b2fefa1de",
-   "state": "f5e43e4a85f838eac4316c5fe3adeb4eb817dea613f1912d39c20baa25ab1d80"
+   "log": "be777aa75620090ec1d27ed6b49a8c7a9515754953e417fd74c5afa57d63d55a",
+   "state": "dcd59d79e45cf58607198b0796e0bf9bf417895bd94cacd56333c04d51cce1ce"
   },
   "m2_5/aggressive/normal/s1": {
    "outcome": "victory",
@@ -436,11 +436,11 @@
    "state": "b96ae09187c810866dc2634c937a6bd1de7988d3c75075ee50b7c98d7317a1db"
   },
   "m1_1/collector/normal/s1": {
-   "outcome": "defeat",
-   "turn": 9,
-   "commands": 45,
-   "log": "0adf5baadeea14027f719b46c87ecc1a7cd3f342c5caf9a7653ec358f90fc1ee",
-   "state": "f05371ae9c8eec65e6de2bc80a56b029f54a49e2c7ff1257ed945778158896f4"
+   "outcome": "victory",
+   "turn": 12,
+   "commands": 53,
+   "log": "c183ee093f7c9bde3e5724ae062e03a43f9555d373cb70ceae07b2c0990202de",
+   "state": "5c1e76a07698699ed11d42eb1bf7322657da604c9517af03528146383b906ef7"
   },
   "m1_1/collector/normal/s2": {
    "outcome": "defeat",
@@ -453,85 +453,85 @@
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
-   "log": "cfd364f8173a2bdf728a4903bb03b692d03a9016abcd8b1afdbb682be0b643b6",
-   "state": "67da7ef3750e8e372b75114425e14ee7f4e35b144a98e7e4594d60aea15d7645"
+   "log": "0e778edacfd31fb3515ee5bfca5a4b14962effa2b1a133c2bcff56b0f102e1b1",
+   "state": "ab4f1799410f68b480ab45dc8ea13dad4e03c3d220576ec17402b9e882d57200"
   },
   "m1_2/collector/normal/s2": {
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
-   "log": "0790d9e41cf17562345201f73611445fb5be68ef21474fd24fe5bfdab2a29eab",
-   "state": "42ca71fb2a1683f89d82dcd66c674e0f8a62bb0a697d446b81abe91075aef2c9"
+   "log": "704268a9e5f53f924a2208c38f2bfe88950032e0161b6aa6f53c87f09e21375f",
+   "state": "738661eac5591a4b2c8dc79a27a6a987d5b300a8702d66115127f14630efcb48"
   },
   "m1_3/collector/normal/s1": {
    "outcome": "victory",
-   "turn": 15,
-   "commands": 88,
-   "log": "081a771323003e86f8752f67b758f62bad62dd708ffd46224d13078ecf6a0203",
-   "state": "a4e596d3261676b63e000b39d0c291e2b6a1bf7a12437c0c43aaeacf8c36cb6a"
+   "turn": 9,
+   "commands": 52,
+   "log": "89c6e4a3e10a9895ecd844d72081de36343b632fe92c97790b7e7ac0bb1676f2",
+   "state": "e654125dc7021df5cbbf90cf20de5a9c468392cfbd50bd915438e43e570542ac"
   },
   "m1_3/collector/normal/s2": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 51,
-   "log": "4223b9fe173a42111d77f78d0a058e139535bacf4cbf078a7cc093c7d8fe325f",
-   "state": "b82be114b01136a3790bd033beb7315a04ab3794096aaeb6418bbde31cbbd5d4"
+   "commands": 57,
+   "log": "5e2b91566c097691e5ff25fc9d28ca105714135193ceedfa1eb0dd9321d23980",
+   "state": "9e12b17fa502fcb3e2ca3be1733436db67e7ea3f715b16275d60d83b4abcc464"
   },
   "m1_4/collector/normal/s1": {
    "outcome": "victory",
-   "turn": 11,
-   "commands": 67,
-   "log": "508c92871b53a6a9af02649463f2963c2bfb387c04ecf5702250baea7fb1a506",
-   "state": "a9b4c0aaee9fd846e3149edb41a09167c2800bc7a0652951f1ab79feadcc5da7"
+   "turn": 7,
+   "commands": 49,
+   "log": "e5cfb4278ef22fcd00643d242dca58f0a36343891983cb2ddc2909e58dc417fc",
+   "state": "ca84736acf83fb84a19c5942b22b2054ee00eb0bc3c8fde517152d5746fac44e"
   },
   "m1_4/collector/normal/s2": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 60,
-   "log": "6a8051c312a1a68e7197f79714b84d0e71b9802371189155a62e1d54b0a0c79e",
-   "state": "2dd431f69e8511742be46cb06a85bc0014026a5e07c4e1171459d114642e8e79"
+   "commands": 70,
+   "log": "3e86fdc88ae3c70adf7a1cd860d7c35e3cfe3b2f819667f40a7e376d8c3a5d7c",
+   "state": "311f4a6d24519e0b6a8aea721609be988c4297d169c1a36ee6fa844b6273035e"
   },
   "m1_5/collector/normal/s1": {
    "outcome": "victory",
    "turn": 9,
    "commands": 72,
-   "log": "9762de8424ac386a754652ce5dd9e0ea05de9c674b365bd644334ca98f75c5c8",
-   "state": "506b660627e089931a0130cccf368579c53c01ca3bdf4a9bf2a2cab4ede66586"
+   "log": "b9d4d440237b6e397c5eec02549c34a6d3d7304e50da88142507c398534e2716",
+   "state": "7ccce2e70c47eafb61d63c74d11532a5d1ccaf1d49d79f41f709af593e981194"
   },
   "m1_5/collector/normal/s2": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 72,
-   "log": "0af199a9889ef4f3a4309d76ec33d451f30535289065a8dd80ec8e5ea73f4c15",
-   "state": "4421d9f90cbfdb2fdd18c4da2b34c2b66dc9d39555bf2b598a5611c696abce5d"
+   "commands": 71,
+   "log": "41ce4b84c8adb05b6f452ffdb6694a850bc19c0a521d0129988330455cb092be",
+   "state": "5cec1534c107b7bc133c3b4b2892d49110398397a1cf4b14ca0e82c07a427c13"
   },
   "m1_6/collector/normal/s1": {
    "outcome": "victory",
-   "turn": 19,
-   "commands": 158,
-   "log": "99c7171071941334de14fa3b5e7133e6ce74840711dd562757614c7311405c37",
-   "state": "b90ee0e2d6e26a81655ac28d2d70651752fc4b7a64ea0b0b5f3e5365139d73a0"
+   "turn": 16,
+   "commands": 152,
+   "log": "00b518aee9afd6ca9f5d9b2d46b97d1e0baab3100ad7952c846558cfbb2e34db",
+   "state": "688ccbf40af83e9c3ad0b0ba2b1db98ab3e39d4017ccd39162615154841339ab"
   },
   "m1_6/collector/normal/s2": {
    "outcome": "victory",
-   "turn": 19,
-   "commands": 164,
-   "log": "915c30d8cb183940e54bdc2e50aefa844e81ca97d2f397165eaedc29bfa9b852",
-   "state": "50b5e637fc47ee601c5558319ea64829bed148ca9c3c11be41743c6041b87558"
+   "turn": 16,
+   "commands": 152,
+   "log": "a61849518d532714bc749eb981c3bde35d8f298697c60603ba6a8323ad8292ad",
+   "state": "6ac62aa99552c4c4cc2b6d91c35e89bcec7488d2b3aaf802a3d13acc68c0805a"
   },
   "m1_7/collector/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 51,
-   "log": "4ba20bf91800960510d3536df9e97945e36c91dbde5146ff9753c99cf5f7d033",
-   "state": "1771da728913af55a744deda4a5c2f52c004089073f7202de46a858986a4c266"
+   "commands": 52,
+   "log": "d88e1b1025d02abd98dff7d9e4a403c0a730b9b4aaa79f98025e07f6499182b8",
+   "state": "cd79dde0a2f24442159018dcc3bd713588ebabe70c3c354aa2b19b30fa394619"
   },
   "m1_7/collector/normal/s2": {
-   "outcome": "defeat",
-   "turn": 6,
-   "commands": 42,
-   "log": "9877a41647a48c455c03a6b34dec3db57e1144124e79446e4fb5402b09fd28a5",
-   "state": "67f6259b2f830b04d755ba381006c7fbf337f44c2b0d345bec49496992066333"
+   "outcome": "victory",
+   "turn": 9,
+   "commands": 56,
+   "log": "cd883001cc0909166a44ca52fb3c422c30863504b0e6cf4ad6ab1380b6204dd4",
+   "state": "7dd4656fcd51e738a88f0c2b835f52f8bfdf95180b6fd9fee28106722b0bf498"
   },
   "m2_5/collector/normal/s1": {
    "outcome": "none",
@@ -586,36 +586,36 @@
    "outcome": "victory",
    "turn": 8,
    "commands": 50,
-   "log": "b3e16a8708c2c7fe4372f66236f7645925635491e7fda039e8d0681bb1f823a4",
-   "state": "8fafb3da97146f63c30966bbaa879a80262768b857681914f9ec183f2272f0b6"
+   "log": "a4b2b461506c191f8fbe0a2d9caecd7597e1da872339972884ac923f188f7cf6",
+   "state": "f02e2fe28e0a5e895abfccf7c10a0799cec2e51a03fd29091a3d37f714f28eb7"
   },
   "m1_4/standard/easy/s1": {
    "outcome": "victory",
-   "turn": 7,
-   "commands": 57,
-   "log": "7fda37ce238acce1b1ae4e80a078937bd1d8f536a4aed7bcbf79ca291ad00451",
-   "state": "b76b1e164fbf421e509467beca7086f575136c8160f773732609a8e8e45dd5f3"
+   "turn": 6,
+   "commands": 47,
+   "log": "90d89da8de16c6423e0fd3f1c21d12129594c3234a3542271b4c44ef13aa4233",
+   "state": "a04841f9851ebc6d0c3050114d3a48224495de36e9cc46a7f41c68dd6fc8f091"
   },
   "m1_5/standard/easy/s1": {
    "outcome": "victory",
-   "turn": 8,
-   "commands": 67,
-   "log": "7e71c19cf7c4369f208443d50b8195109fe0a1ad19fbc911969a1fc5aeb782d0",
-   "state": "bc8690f95280032b9379f0fa82102ed40a46c07be7ad320f1c73bb85ce60dbee"
+   "turn": 7,
+   "commands": 63,
+   "log": "16e5422bef609d3975a05b9b9d69de30b4b5edb51676e25565b2116e0af10878",
+   "state": "12034a3b136225024a4d1e01b3007fd595e32acabb4dad83d14674b16e6c9c5d"
   },
   "m1_6/standard/easy/s1": {
    "outcome": "victory",
-   "turn": 19,
+   "turn": 17,
    "commands": 162,
-   "log": "720ed0f9bfd41743ab8af33e48f58bbd2326abb684a92174e2a09a137ba4324a",
-   "state": "b0f98a3c45f818eabc69af6500f242a07c040389a6416613310f6419c98cfc0a"
+   "log": "37abb4537ad98ac46d7a15904fb631ab8a06fd9969caf876fa72fe3c180506de",
+   "state": "74dd099bac4407cd8d41f2ee17a438a69ca7d0fbedf7a70a3fca82e71dd6aee7"
   },
   "m1_7/standard/easy/s1": {
    "outcome": "victory",
-   "turn": 9,
-   "commands": 56,
-   "log": "d3ddd5217a954c44c63935b71d1147f8d4c7127749ecf4a02251cfee7c874224",
-   "state": "03ea5e91fbb77bdb6560f81df24d6b2f1c2c67a4a876184398413df8f8d0ce61"
+   "turn": 10,
+   "commands": 63,
+   "log": "f208f0fb0d4d7a9a388ccb93182d5b09a5089f2c60e2eabb98880ee2afec914a",
+   "state": "1f7df03906b61fb6d265535c36d733a00bd93d64e8c98777e15f03b679ffb5f4"
   },
   "m2_5/standard/easy/s1": {
    "outcome": "victory",
@@ -633,59 +633,59 @@
   },
   "prologue/standard/hard/s1": {
    "outcome": "defeat",
-   "turn": 9,
-   "commands": 45,
-   "log": "fa7588c7883dd1b266a06e8ff39712dd7ec7d88893b73f2a52634bb28dac2620",
-   "state": "6f1812c9849f6c6e368b53daed4543613f5f760bf6c46e06b828e586fa320475"
+   "turn": 8,
+   "commands": 40,
+   "log": "f8fd4857c52a5ea243aae0831d1830e6e45e785f42c4d681d11adfbbe09ca0c7",
+   "state": "32b8350d9f8af06375d2d7417b6b92ca465272f58f3c64cf6c8676481db28926"
   },
   "m1_1/standard/hard/s1": {
-   "outcome": "none",
-   "turn": 41,
-   "commands": 165,
-   "log": "f6a1c047a14843aea9e4b65669e87a85e91cfc87ea71efcabb27034cd5479a4d",
-   "state": "ce2a9dcd225eac305e08c8059677d9a4b5fedc677b97bc3661babbc9a0f19190"
+   "outcome": "defeat",
+   "turn": 7,
+   "commands": 31,
+   "log": "b1033ff44fcf3c555228544ba8fcf9d6e488f19b5c8858092b9392104234495a",
+   "state": "573ff00b212277e292fdf1da49f7081cad6927285cbf1b89c2facbeeb23a9894"
   },
   "m1_2/standard/hard/s1": {
-   "outcome": "victory",
-   "turn": 9,
+   "outcome": "defeat",
+   "turn": 8,
    "commands": 53,
-   "log": "ef6726f8904c407650809b1fd7ac22d051bb41bb899dc428b402bc2a779abe24",
-   "state": "6e7e79c43f1adfa4574473b05d23e2c91d41f9024bcaa7c1542f42343b7c3546"
+   "log": "20b3e5cc9929dafeb750348bccabeca705a2f71749854a843e74e2996bdcb3ac",
+   "state": "35f2534b3faae3b4069beefc8f457ac08619bcfd4d9cbe91ee7bfe25b8a4bca4"
   },
   "m1_3/standard/hard/s1": {
    "outcome": "defeat",
-   "turn": 11,
-   "commands": 61,
-   "log": "b8c7a956665737569addb77bd16db4ab0a9671c84b9ca58ddb187ea95e74c199",
-   "state": "de1c6dadfbb0021d05d33c6dc302bf9524feb1f22278f975c5e0e8cf210a8eaf"
-  },
-  "m1_4/standard/hard/s1": {
-   "outcome": "defeat",
-   "turn": 4,
-   "commands": 31,
-   "log": "720cfe99e46adf0cf4deb34834ce69b1766ddd16504dcc04ffba26e37fd57efe",
-   "state": "80d1833d06bea86043fcda910befd42cadfb81e957bbf2e5c8155c52bbc76ed7"
-  },
-  "m1_5/standard/hard/s1": {
-   "outcome": "victory",
    "turn": 9,
    "commands": 54,
-   "log": "48ca8a90077349bbcdd899fe966d3b69bed421639af198268b39ece2b0a7b025",
-   "state": "02b4d6598fd599ebbb9a01ccc7b143f5544bbe381e607b879f50e05de55fff68"
+   "log": "81034f83152c2b6a7fb2d59ad52b3d2c146795851c244b130ba78d13e0521a88",
+   "state": "1cc2f0fe1cd639d547f543cc01b2b352f116a0bf5e323da1b8c237625c00efd6"
+  },
+  "m1_4/standard/hard/s1": {
+   "outcome": "none",
+   "turn": 41,
+   "commands": 160,
+   "log": "ae5fbdc14dd4293d72d655b3d9842024a64ee94f058ac22b77e5342f90a4f271",
+   "state": "4dd044f63c22890dfcb5a22f7c811a7054202aa07f6294e04f52bb1b5bebb57f"
+  },
+  "m1_5/standard/hard/s1": {
+   "outcome": "defeat",
+   "turn": 8,
+   "commands": 57,
+   "log": "87d1ac272d0ca5276c4b0987dddb1d1a29850440e5d261905535c54495ac40b4",
+   "state": "366b821523fdc6e56df9516d28906303794f24cfe146c9bf9397b5416911db46"
   },
   "m1_6/standard/hard/s1": {
    "outcome": "defeat",
-   "turn": 7,
-   "commands": 65,
-   "log": "9452036ade00c1a31601214fe82fc6000dc9d4d65aebab0e7a6319a9db3c92ec",
-   "state": "4a857a7c9f36e26e5bb7a6f84b4165b348bb1040ed17fbc8ed8d0d5b4bd45fc4"
+   "turn": 9,
+   "commands": 81,
+   "log": "8b532588f46d9acca3a9eb8634b79d546027fc54abb7d1e3d0ec98a93502779f",
+   "state": "cfc64c0b4d2190e360298d96ad82f5267c886e68af9634d6516e8d369712dd39"
   },
   "m1_7/standard/hard/s1": {
    "outcome": "defeat",
-   "turn": 13,
-   "commands": 76,
-   "log": "b9535f903c182e83d140a62c78a1bf7033ea14ffab142d57917bf48baa3a19be",
-   "state": "4092a3825777a528e0830a58834c3a832cb925aa0e53b739a817eeb28fe3690a"
+   "turn": 7,
+   "commands": 42,
+   "log": "12e161f4c5ca981ba20ba61a1c14702a18223cd82dac42cb3062bd8125f9da09",
+   "state": "977d5467b3d874b8b6a8411dc97adbc641f9877dc2661d70d5a6eb196e1ab0f6"
   },
   "m2_5/standard/hard/s1": {
    "outcome": "victory",
@@ -710,17 +710,17 @@
   },
   "m1_4/aggressive/hard/s1": {
    "outcome": "defeat",
-   "turn": 4,
-   "commands": 29,
-   "log": "4f83140461b692a41f933b7c9c5da051fd121d8155ccd4768b9703169c2525e9",
-   "state": "6e6f5eb28ba6a21f8ab57b7e26fbdd1aebd917309a6a30a3f8435db68570a17b"
+   "turn": 6,
+   "commands": 42,
+   "log": "bbe62e30001fc0417274897644f6f56878cb2ceeb5ccd284d430ee7535eaed88",
+   "state": "35a4823dd6264c016bb7f74b5d053357d48e84adc14c388b9e41db25c3c62613"
   },
   "m1_5/standard/hard/s2": {
    "outcome": "defeat",
-   "turn": 4,
-   "commands": 32,
-   "log": "b109a227ed8e8a4b2c753ddd06b1e818d794e6fb51531da526b256a5a341f605",
-   "state": "374c048651580ab42f8ff08090efd2611ed3e97ed5cf8e2c21bfa00ac03f3c13"
+   "turn": 6,
+   "commands": 42,
+   "log": "685e8014472a18d08c5d4196217d20f04217cf7d8b8b8cb31cc9bad93eefd068",
+   "state": "2730479123674a2e2ff56cdb6d24efcdcc38d2895413f7135c8d4d1ae4afbef2"
   },
   "prologue/average+off/normal/s1": {
    "outcome": "victory",
@@ -733,29 +733,29 @@
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
-   "log": "cfd364f8173a2bdf728a4903bb03b692d03a9016abcd8b1afdbb682be0b643b6",
-   "state": "67da7ef3750e8e372b75114425e14ee7f4e35b144a98e7e4594d60aea15d7645"
+   "log": "0e778edacfd31fb3515ee5bfca5a4b14962effa2b1a133c2bcff56b0f102e1b1",
+   "state": "ab4f1799410f68b480ab45dc8ea13dad4e03c3d220576ec17402b9e882d57200"
   },
   "m1_3/average+off/normal/s1": {
    "outcome": "victory",
-   "turn": 11,
-   "commands": 71,
-   "log": "3e5b7bff29c51567160ec756783dee38677eca80a86a86627ffb76737ff070c0",
-   "state": "fc645f2ec6f054c06f26beba7fc44626e69d7a30a4c11a6a1b13f37e581fbc3f"
+   "turn": 9,
+   "commands": 57,
+   "log": "f87d01689f000d300a726b1dfbea18beb9061970c2da54b504c2c6f5677a5cb4",
+   "state": "7b2d1ff9cfebdab1bfd706e113eefd65628e985e533ab7459c40f4fefaf27186"
   },
   "m1_4/average+off/normal/s1": {
    "outcome": "victory",
-   "turn": 12,
-   "commands": 70,
-   "log": "147845398e25818da8b2c97c3f3165a6d784b99f38567cfa6a1893349b5b4926",
-   "state": "1ce9802a76ad3788ed762541c4a6404a5ad18f85aa78f885a6c30b0a3c39b3f7"
+   "turn": 7,
+   "commands": 49,
+   "log": "622d5f74c1688fdc0ec34b7d5d6da479bea622cf6e03bd1b42f825f603a8e6a3",
+   "state": "52f4cf503048c5389f57c2bdc6e53dba6892275249918b2581aced10bbcbeb6a"
   },
   "m1_7/average+off/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 51,
-   "log": "4ba20bf91800960510d3536df9e97945e36c91dbde5146ff9753c99cf5f7d033",
-   "state": "1771da728913af55a744deda4a5c2f52c004089073f7202de46a858986a4c266"
+   "commands": 52,
+   "log": "21e3647b9051706f9709684a41d51eb1b7c31f884b8d000a7a54bf2d81b526c8",
+   "state": "0f7230fc60fc39ef35532f1ec281056f670cb13b8d60ca80b46a74aec424d2c5"
   },
   "m2_5/average+off/normal/s1": {
    "outcome": "none",
@@ -776,28 +776,28 @@
    "turn": 9,
    "commands": 53,
    "log": "277f7d056c0c3ca1212e5208c94c51663c847867f62e1beb5fe5fa4244855f85",
-   "state": "130aaf3d3edb10d4c1396d03dce32f02bff7edb0ba1c90138a5cf12391a7f307"
+   "state": "7a1d8882ee054098ca0ae5ffcde543b6b4d834d854c327db02b8c3cdd3ab1f4f"
   },
   "m1_3/novice+off/normal/s1": {
    "outcome": "victory",
-   "turn": 12,
-   "commands": 69,
-   "log": "b7b0dcefad16aeb9bdbd24e32b1c56bf4f78dddaf6f48ff257b66670edf7702e",
-   "state": "5139e3d131f3ce60dc1afdd0f2b43a3a7f9d97062ce6c5748423840af1ee5b89"
+   "turn": 11,
+   "commands": 71,
+   "log": "86339ac27c0f9fa129660720a3f810eedbffd32b33021aa4e16e52be6880609e",
+   "state": "5edd2539cc974d93d46773c962ea82caf53bb93ab2b8a418772f66ba32794419"
   },
   "m1_4/novice+off/normal/s1": {
    "outcome": "victory",
-   "turn": 12,
-   "commands": 76,
-   "log": "0cfbd84d7158d487ecfcba472ebdde037acddd6a8fc71acd10cd54897933b69f",
-   "state": "3d8f07813f5b85726c5d1494b99d70cd7a090f6a3ea541b88807644c0069cb71"
+   "turn": 11,
+   "commands": 73,
+   "log": "5c9d1bf81e04e6cf3e08ed35e13a3737d163d31ca88b2c536d0bfe36c79d59b2",
+   "state": "c7f39831ce790179004b8e5946b4abe26172fc162bf17ddcd81dae63712489c1"
   },
   "m1_7/novice+off/normal/s1": {
    "outcome": "victory",
-   "turn": 9,
-   "commands": 50,
-   "log": "4c895a64ecb295b456d1bf5d75839e414691f72a8ad759b0af3f3845e28a9dcc",
-   "state": "b3032f0060a54935108e3e4064c1ebff18574b0982c31eafcda739fb796c238d"
+   "turn": 10,
+   "commands": 63,
+   "log": "8e3dfd635f8c9caad727b67e060f59a31d2f5e8cd789663439d52a4e916ae663",
+   "state": "ae460053365f44cb195c4414c119d57c81a182e5a8aa2c155cefc92736ef4135"
   },
   "m2_5/novice+off/normal/s1": {
    "outcome": "victory",
@@ -817,29 +817,29 @@
    "outcome": "victory",
    "turn": 9,
    "commands": 53,
-   "log": "cfd364f8173a2bdf728a4903bb03b692d03a9016abcd8b1afdbb682be0b643b6",
-   "state": "67da7ef3750e8e372b75114425e14ee7f4e35b144a98e7e4594d60aea15d7645"
+   "log": "0e778edacfd31fb3515ee5bfca5a4b14962effa2b1a133c2bcff56b0f102e1b1",
+   "state": "ab4f1799410f68b480ab45dc8ea13dad4e03c3d220576ec17402b9e882d57200"
   },
   "m1_3/optimizer+off/normal/s1": {
    "outcome": "victory",
-   "turn": 11,
-   "commands": 71,
-   "log": "3e5b7bff29c51567160ec756783dee38677eca80a86a86627ffb76737ff070c0",
-   "state": "fc645f2ec6f054c06f26beba7fc44626e69d7a30a4c11a6a1b13f37e581fbc3f"
+   "turn": 9,
+   "commands": 57,
+   "log": "f87d01689f000d300a726b1dfbea18beb9061970c2da54b504c2c6f5677a5cb4",
+   "state": "7b2d1ff9cfebdab1bfd706e113eefd65628e985e533ab7459c40f4fefaf27186"
   },
   "m1_4/optimizer+off/normal/s1": {
    "outcome": "victory",
-   "turn": 12,
-   "commands": 70,
-   "log": "147845398e25818da8b2c97c3f3165a6d784b99f38567cfa6a1893349b5b4926",
-   "state": "1ce9802a76ad3788ed762541c4a6404a5ad18f85aa78f885a6c30b0a3c39b3f7"
+   "turn": 7,
+   "commands": 49,
+   "log": "622d5f74c1688fdc0ec34b7d5d6da479bea622cf6e03bd1b42f825f603a8e6a3",
+   "state": "52f4cf503048c5389f57c2bdc6e53dba6892275249918b2581aced10bbcbeb6a"
   },
   "m1_7/optimizer+off/normal/s1": {
    "outcome": "victory",
    "turn": 9,
-   "commands": 51,
-   "log": "4ba20bf91800960510d3536df9e97945e36c91dbde5146ff9753c99cf5f7d033",
-   "state": "1771da728913af55a744deda4a5c2f52c004089073f7202de46a858986a4c266"
+   "commands": 52,
+   "log": "21e3647b9051706f9709684a41d51eb1b7c31f884b8d000a7a54bf2d81b526c8",
+   "state": "0f7230fc60fc39ef35532f1ec281056f670cb13b8d60ca80b46a74aec424d2c5"
   },
   "m2_5/optimizer+off/normal/s1": {
    "outcome": "none",
@@ -851,16 +851,16 @@
   "campaign/act1/standard/s1": {
    "outcome": "4 missions",
    "turn": 0,
-   "commands": 172,
-   "log": "18bf33d56e7d0b9a87bf9b55de74743e33418721b1c1b562d4ddfb6fb786a614",
-   "state": "4b904a1704e98847c297b452bc1bf837eb3841d3653363276f5365d65a4779bb"
+   "commands": 180,
+   "log": "ba084f1546f01e3442ab07aba6de15e5881f32fa9b2fb4dad1f867f8acac21b8",
+   "state": "490aeb64e1b20cf0e4d797fef6383bbeb51c2c4a326f9826193da4a8e7570703"
   },
   "campaign/act1/novice/s1": {
    "outcome": "4 missions",
    "turn": 0,
-   "commands": 152,
-   "log": "80335f9b0fff94dea73b185fc5aa0cfbf19a9147bc381db0b3dbdc71d3f3cc73",
-   "state": "135361a4f80abd5605a051313f62a760b2a4bd4fe1a7f1f4bf254e1cf3be7b11"
+   "commands": 167,
+   "log": "3e29a6d832824807d563f219fe49b0ba6e84530b00cbbd6c3bf39797b5145e19",
+   "state": "975227f07a3595f3128d37741cc4791b71a7338d95ec74fd3a4aa3f2e7219da6"
   }
  }
 }

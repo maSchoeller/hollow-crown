@@ -34,17 +34,30 @@ beforeAll(() => {
 });
 
 describe('map m1_6_paktwacht', () => {
-  it('is the large map of the act: 30 × 40, 12 places, seize the throne, Hask and Ulvric, 28 / 31 / 43 foes, never haunted', () => {
-    // balancing 2026-11-05: normal without the two wolf riders at the forest edge, hard with three strong wolves in the turn-5 wave
+  it('is the large map of the act: 30 × 40, 12 places, seize the throne, Hask and Ulvric, 26 / 32 / 42 foes, never haunted', () => {
+    // calibration 2026-12-05: more but weaker foes, tags nest (easy in normal in hard), no strong wolf pack, no wave in the squad's back
     const m = data.maps[MAP]!;
     expect(m.size).toEqual([30, 40]);
     expect(m.deploy.max).toBe(12);
     expect(m.objectives.victory).toEqual({ type: 'seize', area: { rect: [15, 5, 15, 5] } });
     const all = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy');
     const count = (d: 'easy' | 'normal' | 'hard') => all.filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
-    expect([count('easy'), count('normal'), count('hard')]).toEqual([28, 31, 43]);
+    expect([count('easy'), count('normal'), count('hard')]).toEqual([26, 32, 42]);
     expect(all.filter((u) => u.lieutenant).map((u) => u.lieutenant).sort()).toEqual(['hask', 'ulvric']);
     expect([m.noHaunts, m.haunts]).toEqual([true, undefined]);
+  });
+
+  it('nests the difficulty tags, keeps at least twice as many foes as the nine of the company and brings no wave into the back of the squad', () => {
+    const m = data.maps[MAP]!;
+    const all = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy');
+    const ids = (d: 'easy' | 'normal' | 'hard') => all.filter((u) => !u.difficulty || u.difficulty.includes(d));
+    const key = (u: (typeof all)[number]) => `${u.id ?? ''}${u.at}${u.class ?? ''}`;
+    const [easy, normal, hard] = (['easy', 'normal', 'hard'] as const).map((d) => new Set(ids(d).map(key)));
+    for (const k of easy!) expect(normal!.has(k)).toBe(true);
+    for (const k of normal!) expect(hard!.has(k)).toBe(true);
+    expect(easy!.size).toBeGreaterThanOrEqual(18);
+    for (const w of m.reinforcements) for (const u of w.units) expect(u.at[1]).toBeLessThan(31); // the squad starts at y 38 and 39
+    expect(m.enemyTuning).toEqual({ easy: { levelOffset: 0, statPercent: -10 }, normal: { levelOffset: 0, statPercent: -12 }, hard: { levelOffset: 0, statPercent: 15 } });
   });
 
   it('has the levels the owner set: fields 0, terraces and courtyards 1, wall walks and corner towers 2', () => {
