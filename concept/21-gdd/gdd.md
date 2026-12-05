@@ -365,7 +365,7 @@ Jede Interaktion braucht höchstens 2 Taps; kein Raum ist Pflicht.
 | 1-4 | 7,8 | 19 (16+3) / 2,4 / 0 St, 0 % | 22 (17+5) / 2,8 / 0 St, +4 % | 30 (22+8) / 3,8 / 0 St, 0 % |
 | 1-5 | 7,9 | 19 (9+10) / 2,4 / 0 St, 0 % | 24 (10+14) / 3,0 / 0 St, +7 % | 29 (10+19) / 3,6 / 0 St, +8 % |
 | 1-6 | 9 | 26 (23+3) / 2,9 / 0 St, -10 % | 32 (28+4) / 3,6 / 0 St, -12 % | 42 (35+7) / 4,7 / 0 St, -10 %, Frist Runde 20 |
-| 1-7 | 6 | 12 (10+2) / 2,0 / 0 St, 0 % | 18 (14+4) / 3,0 / 0 St, +10 % | 27 (23+4) / 4,5 / 0 St, +10 % |
+| 1-7 | 6 | 12 (10+2) / 2,0 / 0 St, 0 % | 18 (14+4) / 3,0 / 0 St, +10 % | 27 (23+4) / 4,5 / 0 St, +10 %, Chronik in 10 statt 12 Runden |
 | 1-8 | 9,8 | 26 (13+13) / 2,7 / 0 St, -8 % | 36 (16+20) / 3,7 / 0 St, -3 % | 44 (19+25) / 4,5 / 0 St, 0 % |
 
 - **Schwer Akt 1 (Stand 2026-12-05, Integration):** Die Schwer-Spalte oben gilt nach dem Umbau über Aufbau (weniger tödliche Wellen, Wachen vor dem Ziel, gestaffelte Auslöser) und der Anpassung nach der Kampagnenmessung; `enemyTuning.hard.statPercent` bleibt im Band −10 bis +10, Stufenversatz 0. Gemessen (Kampagnen-Armee, Durchschnitt, 24 Läufe): Sieg 58–100 %, Tote 0,16–1,11 je Kampf; das Ziel Sieg 45–70 % und Tote ≤ 0,3 ist nur teilweise erreicht (zweite Runde folgt) (Details im Entscheidungslog 2026-12-05).
