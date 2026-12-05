@@ -1,6 +1,6 @@
 # Schwer (Runde 2, 2026-12-05, Ziel Durchschnittsspieler mit Kampagnenarmee 45-70 % Sieg, höchstens 1,5 Niedergestreckte und 0,3 Tote je Kampf): Verlieren soll an der Zeit liegen, nicht am Aufreiben der Truppe.
 # Frist Runde 9 (`objectiveTuning`): vorher 100 % Sieg ohne Druck. Ulvric ist auf Schwer ein eigener Eintrag (gleiche Kennung, nur Schwer): Radius 1 statt 2 und zwei Felder weiter zurück [10, 12], so wecken ihn Fernkämpfer nicht und er schlägt nicht in Runde 2-3 allein auf Liora oder Edda ein (vorher 2,3 Niedergestreckte, 0,44 Tote).
-# Messung (Labor, Durchschnitt, Kampagnenarmee, 24 Läufe, Seed 1): 63 % Sieg, 0,63 Niedergestreckte, 0,06 Tote, Runden p50 9 (Normal 7). Das Nebenziel Truhen wird nur selten erreicht (6 %), Ysolde 13 %.
+# Messung (Labor, Durchschnitt, Kampagnenarmee, 40 Läufe, Seed 1, 2026-12-06 nach den Anpassungen der Nachbarkarten): 59 % Sieg, 0,88 Niedergestreckte, 0,09 Tote, Runden p50 8 (Normal 7); 24 Läufe: 60 % / 0,70 / 0,05. Alle Niederlagen durch die Frist. Das Nebenziel Truhen wird nur selten erreicht (6 %), Ysolde 13 %.
 # Kalibrierung 2026-12-05 (Gegnerseite nach den Regeln des Produktinhabers: mehr, aber schwächere Körper, wenige lesbare Gefahren, Schwierigkeits-Tags verschachtelt leicht < normal < schwer):
 # Gewöhnliche Gegner sind Stufe 2, Ulvric und Dunn Stufe 4; Wolfsreiter sind nur Ulvric, wr1 und (normal, schwer) wr3, alles in den Wellen sind Äxte und Schwerter zu Fuß (angekündigt an den Höhlen, eine Welle je Höhle).
 # Ulvric hält die Anhöhe, bis jemand auf 2 Felder herankommt.
