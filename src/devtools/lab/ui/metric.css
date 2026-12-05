@@ -1,0 +1,12 @@
+.metrics { display: grid; border-top: 1px solid var(--sep); }
+.metrics-grid { grid-template-columns: 1fr 1fr; }
+.metrics-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--sep); }
+.metric { display: flex; flex-direction: column; padding: var(--space-4) 0; border-bottom: 1px solid var(--sep); min-width: 0; }
+.metrics-grid .metric:nth-child(even) { padding-left: var(--space-4); border-left: 1px solid var(--sep); }
+.metrics-strip .metric { padding: var(--space-5) var(--space-4); border-bottom: 0; }
+.metrics-strip .metric:first-child { padding-left: 0; }
+.metrics-strip .metric + .metric { border-left: 1px solid var(--sep); }
+.metric-value { font-size: var(--fs-large); line-height: 32px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.metrics-strip .metric-value { font-size: var(--fs-large); line-height: var(--lh-large); }
+.metric-label { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
+.metric-note { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }

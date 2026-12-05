@@ -1,6 +1,5 @@
 /** Entry of the balancing lab page (lab.html, dev server only). */
 import { render } from 'preact';
-import { LabShell } from './LabShell';
-import './lab.css';
+import { LabApp } from './shell/LabApp';
 
-render(<LabShell />, document.getElementById('lab')!);
+render(<LabApp />, document.getElementById('lab')!);

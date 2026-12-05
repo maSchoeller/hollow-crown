@@ -1,0 +1,13 @@
+.kins { display: flex; flex-direction: column; gap: var(--space-5); }
+.kins-block { display: flex; flex-direction: column; gap: var(--space-2); }
+.kins-block > .metrics { margin-top: var(--space-2); }
+.kins-hint { margin-top: var(--space-2); }
+.kins-reason { margin: 0; }
+.kins-more { display: flex; flex-direction: column; border-bottom: 1px solid var(--sep); }
+.kins-more .disc-body { padding-left: var(--space-2); }
+.kins-more h3 { margin: var(--space-3) 0 var(--space-1); font-weight: var(--fw-regular); }
+.kins-list, .kins-lines, .kins-parts { list-style: none; padding: 0; margin: 0; }
+.kins-lines li { padding: var(--space-1) 0; }
+.kins-parts li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--sep); font-variant-numeric: tabular-nums; }
+.kins-glyph { display: inline-block; min-width: var(--space-4); margin-right: var(--space-2); text-align: center; color: var(--text-2); }
+.kins-list .row { padding-left: 0; padding-right: 0; }

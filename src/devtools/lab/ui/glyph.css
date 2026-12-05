@@ -1,0 +1,11 @@
+.glyph { flex: none; display: inline-block; vertical-align: middle; --g: var(--state-neutral); }
+.glyph-ok { --g: var(--state-ok); }
+.glyph-easy { --g: var(--state-easy); }
+.glyph-hard { --g: var(--state-hard); }
+.glyph-neutral { --g: var(--state-neutral); }
+.glyph-body { fill: var(--g); stroke: var(--g); stroke-width: 1.6; stroke-linejoin: round; }
+.glyph-mark { fill: none; stroke: var(--on-state); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.glyph-outline .glyph-body { fill: var(--surface); }
+.glyph-outline .glyph-mark { stroke: var(--g); }
+.glyph-dash { fill: none; stroke: var(--state-neutral); stroke-width: 2; stroke-linecap: round; }
+.glyph-attr { fill: var(--text-2); stroke: var(--surface); stroke-width: 1.2; }

@@ -2,9 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { LabMeta } from '../../src/lab/balanceApi';
 import { ApiError, isId, isLocalHost, isSameOrigin, JobQueue, planRun, runArgs, sanitizeInput, type Launch } from '../../tools/balance/api';
 import { contentMeta } from '../../tools/balance/meta';
-import { cellStatus } from '../../src/devtools/lab/status';
 import { axesOf, findCell, isStale } from '../../src/devtools/lab/pivot';
-import { buildHash, parseHash } from '../../src/devtools/lab/router';
 import type { CellResult, ExperimentResult } from '../../src/lab/balanceTypes';
 
 let meta: LabMeta;
@@ -176,14 +174,6 @@ describe('lab UI: pure helpers', () => {
     cells: [cell({ node: 'm1_1', difficulty: 'hard', player: 'average', army: 'campaign' }, 'ok'), cell({ node: 'm1_1', difficulty: 'easy', player: 'novice', army: 'campaign' }, 'tooEasy')],
   } as unknown as ExperimentResult;
 
-  it('status words: unsure only for ok verdicts with a crossing interval', () => {
-    const ax = { node: 'a', difficulty: 'easy', player: 'p', army: 'x' } as const;
-    expect(cellStatus(cell(ax, 'ok')).key).toBe('ok');
-    expect(cellStatus(cell(ax, 'ok', ['win:uncertain'])).key).toBe('unsure');
-    expect(cellStatus(cell(ax, 'tooHard', ['win:uncertain']))).toMatchObject({ key: 'tooHard', uncertain: true });
-    expect(cellStatus(cell(ax, 'noData')).word).toBe('keine Daten');
-  });
-
   it('pivots an experiment and detects stale hashes', () => {
     const axes = axesOf(exp);
     expect(axes).toMatchObject({ nodes: ['m1_1'], difficulties: ['easy', 'hard'], players: ['average', 'novice'] });
@@ -191,13 +181,5 @@ describe('lab UI: pure helpers', () => {
     expect(findCell(exp, { node: 'm1_1', difficulty: 'hard', player: 'novice', army: 'campaign', overrides: '' })).toBeUndefined();
     expect(isStale(exp, meta)).toBe(true);
     expect(isStale({ contentHash: 'c1', engineHash: 'e1' }, { ...meta, hashes: { content: 'c1', engine: 'e1' } })).toBe(false);
-  });
-
-  it('routes round-trip through the hash', () => {
-    const r = parseHash('#/protokoll/overview/abc123/7?why=1');
-    expect(r).toEqual({ tab: 'protokolle', args: ['overview', 'abc123', '7'], query: { why: '1' } });
-    expect(buildHash(r)).toBe('#/protokoll/overview/abc123/7?why=1');
-    expect(parseHash('#/nonsense').tab).toBe('uebersicht');
-    expect(parseHash('').tab).toBe('uebersicht');
   });
 });

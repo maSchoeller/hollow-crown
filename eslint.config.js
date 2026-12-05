@@ -44,22 +44,30 @@ export default tseslint.config(
     files: ['src/app/**/*.{ts,tsx}', 'src/input/**/*.{ts,tsx}', 'src/i18n/**/*.{ts,tsx}', 'src/platform/**/*.{ts,tsx}', 'src/main.tsx'],
     rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['**/devtools/**', '**/devtools'], message: 'the game must not import dev tools (src/devtools is dev-only, not part of the build)' }] }] },
   },
-  // src/devtools: may import preact, src/lab and (types only) src/core; nothing of the game itself
-  {
-    files: ['src/devtools/**/*.{ts,tsx}'],
+  // src/devtools: may import preact, src/lab and (types only) src/core; nothing of the game itself.
+  // 'ui' is not in the list: the lab has its own src/devtools/lab/ui (shared components). The game's src/ui is fenced per file depth:
+  // from a file `depth` folders below src/devtools/lab, the relative path to src/ui climbs `depth + 2` levels.
+  // Every devtools folder gets the fence below; the lab has its own `ui`, so there the game's `src/ui` is fenced per file depth (0 to 8),
+  // any other folder under src/devtools may not import a `ui` at all.
+  ...[null, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((depth) => ({
+    files: depth === null ? ['src/devtools/**/*.{ts,tsx}'] : [`src/devtools/lab/${'*/'.repeat(depth)}*.{ts,tsx}`],
+    ...(depth === null ? { ignores: ['src/devtools/lab/**'] } : {}),
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
         {
           patterns: [
-            ...['content', 'render', 'ui', 'app', 'input', 'persistence', 'packs', 'i18n', 'worker', 'platform'].map((f) => ({ group: [`**/${f}/**`, `**/${f}`], message: `devtools must not import ${f}` })),
+            ...['content', 'render', 'app', 'input', 'persistence', 'packs', 'i18n', 'worker', 'platform'].map((f) => ({ group: [`**/${f}/**`, `**/${f}`], message: `devtools must not import ${f}` })),
+            depth === null
+              ? { group: ['**/ui', '**/ui/**'], message: 'devtools must not import ui (the game)' }
+              : { group: [`${'../'.repeat(depth + 2)}ui`, `${'../'.repeat(depth + 2)}ui/**`], message: 'devtools must not import ui (the game); use the own ui folder of the lab' },
             { group: ['@babylonjs/*', '@babylonjs/**'], message: 'devtools: no Babylon' },
             { group: ['**/core/**', '**/core'], allowTypeImports: true, message: 'devtools may import types only from src/core' },
           ],
         },
       ],
     },
-  },
+  })),
   {
     files: ['src/core/**/*.ts'],
     rules: {

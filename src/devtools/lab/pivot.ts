@@ -39,14 +39,6 @@ export const findCell = (exp: ExperimentResult, p: Pick): CellResult | undefined
 /** The player the traffic light follows: the reference profile when the experiment has it, else the first player. */
 export const referencePlayer = (axes: Axes, meta: LabMeta | undefined): string => (meta && axes.players.includes(meta.referenceProfile) ? meta.referenceProfile : axes.players[0] ?? '');
 
-/** Missions in the experiment's own order, story missions first as the content lists them (side nodes keep their place). */
-export function missionRows(axes: Axes, meta: LabMeta | undefined): Array<{ id: string; name: string; side: boolean; expectedLevel?: number }> {
-  return axes.nodes.map((id) => {
-    const n = meta?.nodes.find((x) => x.id === id);
-    return { id, name: n?.name ?? id, side: n?.kind === 'side', ...(n ? { expectedLevel: n.expectedLevel } : {}) };
-  });
-}
-
 export const playerLabel = (meta: LabMeta | undefined, id: string): string => meta?.profiles.find((p) => p.id === id)?.label ?? id;
 
 /** Stale: the experiment was simulated with other content or engine code than the server has now. */

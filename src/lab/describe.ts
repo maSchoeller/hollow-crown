@@ -16,7 +16,7 @@ export { isMistake };
 
 export const SENTENCES = {
   // events
-  moved: '{u} zieht nach {to} ({n} Felder)',
+  moved: '{u} zieht nach {to} ({n} {fields})',
   movedStay: '{u} bleibt auf {to}',
   ambush: '{u} läuft bei {at} in einen Hinterhalt von {by}; der Zug ist vorbei',
   combat: '{a} greift {d} an{weapon}',
@@ -344,7 +344,7 @@ export function describeEvent(e: GameEvent, ctx: DescribeContext): string | null
   switch (e.t) {
     case 'moved': {
       const to = e.path[e.path.length - 1];
-      return !to || e.path.length < 2 ? fill('movedStay', { u: u(e.unit), to: to ? pos(to) : '?' }) : fill('moved', { u: u(e.unit), to: pos(to), n: e.path.length - 1 });
+      return !to || e.path.length < 2 ? fill('movedStay', { u: u(e.unit), to: to ? pos(to) : '?' }) : fill('moved', { u: u(e.unit), to: pos(to), n: e.path.length - 1, fields: e.path.length === 2 ? 'Feld' : 'Felder' });
     }
     case 'ambush':
       return fill('ambush', { u: u(e.unit), at: pos(e.at), by: u(e.by) });

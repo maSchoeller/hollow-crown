@@ -1,0 +1,11 @@
+/* Inspector of the Versuch view. */
+.vi { display: flex; flex-direction: column; gap: var(--space-4); }
+.vi-head { display: flex; flex-direction: column; }
+.vi-states { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--sep); border-bottom: 1px solid var(--sep); }
+.vi-state { display: flex; align-items: center; gap: var(--space-2); }
+.vi-state-text { display: flex; flex-direction: column; }
+.vi-word { font-weight: var(--fw-semibold); }
+.vi-table { width: 100%; border-collapse: collapse; }
+.vi-table th, .vi-table td { padding: var(--space-2) 0; border-top: 1px solid var(--sep); text-align: right; font-weight: var(--fw-regular); font-variant-numeric: tabular-nums; }
+.vi-table th[scope='row'] { text-align: left; color: var(--text-2); }
+.vi-table thead th, .vi-table thead td { border-top: 0; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }

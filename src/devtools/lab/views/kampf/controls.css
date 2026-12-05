@@ -1,0 +1,11 @@
+.kc { display: flex; flex-direction: column; gap: var(--space-1); }
+.kc-row { display: flex; align-items: center; gap: var(--space-4); }
+.kc-buttons { display: flex; align-items: center; gap: var(--space-1); }
+.kc-buttons .icon-button:disabled { opacity: 0.35; cursor: default; }
+.kc-readout { flex: 1; min-width: 0; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.kc-scrub { position: relative; padding: 0 var(--space-2); }
+.kc-range { display: block; width: 100%; height: var(--hit); margin: 0; accent-color: var(--accent); cursor: pointer; }
+.kc-range:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-s); }
+.kc-marks { position: relative; height: var(--space-4); margin: 0 var(--space-2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.kc-mark { position: absolute; top: 0; transform: translateX(-50%); }
+.kc-keys { margin-top: var(--space-1); }

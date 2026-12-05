@@ -1,0 +1,12 @@
+.insp { display: flex; flex-direction: column; }
+.insp-hint { margin-top: var(--space-2); }
+.insp-state { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.insp-state b { font-weight: var(--fw-semibold); }
+.insp-tone-ok b { color: var(--state-ok-text); }
+.insp-tone-easy b { color: var(--state-easy-text); }
+.insp-tone-hard b { color: var(--state-hard-text); }
+.insp-tone-neutral b { color: var(--state-neutral-text); }
+.insp-reason { margin-top: var(--space-2); margin-bottom: var(--space-5); }
+.insp-action { margin-top: var(--space-4); }
+.insp-list { margin-top: var(--space-6); }
+.insp-h { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--text-2); margin-bottom: var(--space-1); }
