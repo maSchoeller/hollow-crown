@@ -10,8 +10,8 @@
 # Sable ohne Waffe auf einer Lichtung aus plain (F4), a0 mit Truhenschlüssel, Feuerfront (F1), Chronik a2_brandhang (F6), Gold 2 500 (F5), zwei Heimsuchungs-Anker.
 # Balancing [C] siehe Abschnitt „Übernahme Story 11.15“ der Abnahme-Datei (pnpm sim m2_4_brandschneise --campaign act2 --start expected, P = 15).
 # Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 15 und 16, Spielertypen average und novice, 16 Läufe; vorher Normal Neuling 3,2-4,2 Niedergestreckte je Kampf, durchschnittlich 3,7):
-#   Leicht und Normal haben dieselben 23 Gegner (Start 13 + Wellen 10 von Runde 3, 5 und 6), Schwer unverändert 44. Die Wellen der Runden 8, 9 und 10 (6 Mann, im Rücken der Truppe) und
-#   die Schützen der Wellen Runde 3 und 5 sowie die Plünderer r2/r6 gibt es nur noch auf Schwer; Leicht ⊂ Normal ⊂ Schwer bleibt. enemyTuning Leicht -4 %, Normal -15 %.
+#   Leicht hat 23 Gegner (Start 13 + Wellen 10 von Runde 3, 5 und 6), Normal 25 (dazu die zwei schwachen Plünderer r2 und r6, Stufe -3, mit Aufruf des Produktinhabers „lieber mehr, aber schwächer“), Schwer unverändert 44. Die Wellen der Runden 8, 9 und 10 (6 Mann, im Rücken der Truppe) und
+#   die Schützen der Wellen Runde 3 und 5 gibt es nur noch auf Schwer; Leicht ⊂ Normal ⊂ Schwer bleibt. enemyTuning Leicht -8 % (bei -4 % maß der Durchschnitt 0,62 Niedergestreckte, Ziel höchstens 0,5), Normal -15 %.
 #   Die Feuerfront bleibt (Trigger kennen keine Schwierigkeit). Ergebnis Normal: Neuling 0,6-1,2 Niedergestreckte, Durchschnitt 1,4-1,5, Siege 100 %.
 # Szenen: scn.m2_4.intro (Knoten pre), scn.m2_4.brann_break_west (R3), scn.m2_4.grell_battle (R6, Gegnerphase), scn.m2_4.brann_break_east (R6),
 # scn.m2_4.sable_watches (R7), scn.m2_4.page (Köhlertruhe), scn.m2_4.outro mit E7 (Knoten post).
@@ -20,7 +20,7 @@ nameKey: map.m2_4_brandschneise.name
 size: [30, 40]
 # Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 15/16, Spielertypen average und novice): enemyTuning.
 enemyTuning:
-  easy: { levelOffset: 0, statPercent: -4 }
+  easy: { levelOffset: 0, statPercent: -8 }
   normal: { levelOffset: 0, statPercent: -15 }
   hard: { levelOffset: 0, statPercent: 0 }
 legend:
@@ -122,11 +122,11 @@ units:
   # Plünderer in den Flanken: gehen auf die Häuser, nicht auf die Truppe
   - { id: r0, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [3, 19], items: [{ def: iron_axe }], ai: { profile: raider } }
   - { id: r1, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [3, 21], items: [{ def: iron_sword }], ai: { profile: raider } }
-  - { id: r2, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [4, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [hard] }
+  - { id: r2, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [4, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [normal, hard] }
   - { id: r3, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [3, 26], items: [{ def: iron_sword }], ai: { profile: raider } }
   - { id: r4, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [26, 23], items: [{ def: iron_axe }], ai: { profile: raider } }
   - { id: r5, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [26, 25], items: [{ def: iron_sword }], ai: { profile: raider } }
-  - { id: r6, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [25, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [hard] }
+  - { id: r6, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [25, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [normal, hard] }
   - { id: r7, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [26, 26], items: [{ def: iron_sword }], ai: { profile: raider } }
   # Süden: Grells Fußvolk kommt die Straße herauf
   - { id: s0, nameKey: unit.looter.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [8, 33], items: [{ def: iron_lance }], ai: { profile: aggressive } }
@@ -331,7 +331,7 @@ design:
     - { at: [14, 17], label: R, note: "Rampen der Oberkante bei x 6, 14, 15, 23; Unterkante ebenso, dazu Treppen bei x 10, 19." }
   notes:
     - "Stufen über levelOffset (Produktinhaber 2026-11-05: Start P−3, Wellen P−2, Elite P−1, Leutnants P+1, Boss P+2); 2-4 kommt immer nach drei Story-Missionen, P = 15."
-    - "Normal 33 Gegner (16 davon in Wellen), P−3 bis P−1 (P = 15, Stufe 12–14), Leutnants P+1 bis P+2, gegen 12 eigene; Leicht 29, Schwer 44 (Story 11.27: a1, a3, n4 und die Schützen von R6/R9 nur Schwer, die übrigen Wellen-Schützen nicht auf Leicht). Die Gegnerstufen sind per pnpm sim abzustimmen."
+    - "Normal 25 Gegner (10 davon in Wellen), P−3 bis P−1 (P = 15, Stufe 12–14), Leutnants P+1 bis P+2, gegen 12 eigene; Leicht 23, Normal 25, Schwer 44 (Story 11.27: a1, a3, n4 und die Schützen von R6/R9 nur Schwer, die übrigen Wellen-Schützen nicht auf Leicht). Die Gegnerstufen sind per pnpm sim abzustimmen."
     - "Plünderer (AI raider) zerstören Besuchshäuser; ohne Einsatz geht das Nebenziel Häuser verloren."
     - "Feuer: Wald, Gras und Feld brennen; feste Feuerfront über ignite-Trigger (Story 11.15, F1 = A vorläufig), dazu die Ausbreitung der Regel. Asche, Straße, Rampen und die Lichtung (plain) brennen nicht. Die Schneise liegt auf y 17."
     - "Modell Getreideterrasse, Rampe, Stützmauer laut Matrix fehlend; Boden Herbst ausstehend."

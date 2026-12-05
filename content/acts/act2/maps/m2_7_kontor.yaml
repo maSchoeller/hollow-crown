@@ -220,6 +220,6 @@ design:
     - { at: [16, 6], label: Z, note: "Zahlmeister mit Türschlüssel. Fenn öffnet ohne." }
   notes:
     - "Stufen über levelOffset (Produktinhaber 2026-11-05: Start P−3, Wellen P−2, Elite P−1, Leutnants P+1, Boss P+2)."
-    - "Normal 26 Gegner (6 davon R3/R5/R7) gegen 10 eigene; Leicht 22, Schwer 30."
+    - "Normal 24 Gegner (4 davon R3/R5) gegen 10 eigene; Leicht 20, Schwer 30."
     - "Formatwunsch: Modelle Kai, Lagerhaus, Kran, Schiff, Boot fehlen laut Matrix; Regel Balliste wie in 2-1."
     - "E8 und Saat Pakt (erste und letzte Seite der Chronik aus derselben Hand) stehen in der Truhe der Schreibstube und in der Szene nach der Mission. N6 öffnet mit 2-7."

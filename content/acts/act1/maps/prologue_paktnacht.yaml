@@ -15,6 +15,7 @@
 # Neu auf Schwer, alle Stufe 1 und lesbar: tg3 hält als Plänkler auf dem Fort [3,10] den Ausgang des Westgartens (Seitentor [2,9]); tg9 hält den Weg zu Brennas Pforte [3,12]; tg11 (Stufe 2) hält vor dem Tempeltor; der dritte Plänkler der Welle R4 wartet (Auslöser Radius 4) statt zu laufen; eine Nachhut in R5 (Plänkler [3,17], Vorkämpfer [10,17]) erscheint in der Südreihe vor der Truppe, also am Ziel (in den Messläufen erreichte sie in R5 niemanden). Eine Sperre der Gasse x=0 (Wachen auf [0,14]/[0,15]) ließ die Simulation bis zum Zeitlimit warten und ist verworfen.
 # statPercent Schwer +5 (nur klein, nie unter Normal). Ergebnis (synthetische Armee Stufe 1 / 2, 16 Läufe, Durchschnitt): Sieg 75 / 75 %, 0,88 / 0,38 Niedergestreckte, 0 Tote (noDeath), Fürst fällt 25 / 25 %, Runden-Median 14 gegen 9 auf Normal; Anfänger 0 / 38 % Sieg (nur berichtet). Offen: Sieg etwas über dem Korridor 45-70 %, Median 2 über dem Ziel +3.
 # Abweichung vom Entwurf: Kohlebecken an den Punktlichtern (wie die alte Karte, sonst leuchten die Lichter aus dem Nichts). Neue Modelle stairs_idle gehört zu core (packs.yaml).
+# Review-Korrektur 2026-12-05: tg3 ist auf Schwer ein Auslöser-Gegner (Radius 3, dann aggressiv) statt eines Postens (damit der Ausgang des Westgartens nicht blockiert bleibt); tg9 hält weiter. Kampagnen-Armee = synthetische Armee (Prolog), Durchschnitt, 24 Läufe: 58 % Sieg, 0,58 Niedergestreckte, 0 Tote, Fürst fällt 42 %, Runden-Median 18 gegen 9 auf Normal (Ziel +3 verfehlt, offen), s_fast (13 Runden) 0 %. Eine Variante mit tg9 als Auslöser kippte auf 42 % Sieg.
 id: prologue_paktnacht
 nameKey: map.prologue_paktnacht.name
 size: [14, 18]
@@ -86,7 +87,7 @@ units:
   - { id: tg1, nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [5, 7], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive } }
   - { id: tg2, nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [8, 7], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 4, then: aggressive } }
   # Nur Schwer: hält den Ausgang des Westgartens (Engstelle am Seitentor [2,9])
-  - { id: tg3, nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [3, 10], items: [{ def: iron_sword }], ai: { profile: hold }, difficulty: [hard] }
+  - { id: tg3, nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [3, 10], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
   # Wehrgang: der Schütze, an dem die Höhe sichtbar wird. Ersetzt die Lanze im Ostgarten des Entwurfs.
   - { id: tg4, nameKey: unit.temple_guard.name, team: enemy, class: marksman, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [9, 9], items: [{ def: iron_bow }], ai: { profile: hold } }
   # Innere Mauer: zwei Wachen hinter dem Tor (Engstelle 1)

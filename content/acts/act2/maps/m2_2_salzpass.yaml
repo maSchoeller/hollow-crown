@@ -16,6 +16,9 @@ id: m2_2_salzpass
 nameKey: map.m2_2_salzpass.name
 size: [16, 20]
 fog: true
+# Kalibrierung 2026-12-05 (Review: Kampagnen-Armee, Normal Neuling 81 % Sieg, 1,75 Niedergestreckte): enemyTuning Normal -8 %.
+enemyTuning:
+  normal: { levelOffset: 0, statPercent: -8 }
 legend:
   ".": plain
   ",": grass

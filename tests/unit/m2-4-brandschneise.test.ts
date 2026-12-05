@@ -86,8 +86,8 @@ describe('map m2_4_brandschneise', () => {
     for (const r of map().reinforcements.filter((w) => w.turn >= 8)) for (const u of r.units) expect(u.difficulty, `turn ${r.turn}`).toEqual(['hard']);
   });
 
-  it('has 23 / 23 / 44 foes with the waves, no riders or fliers (2026-12-05: waves of turns 8-10, two raiders and the archers of turns 3 and 5 only on hard)', () => {
-    for (const [d, n] of [['easy', 23], ['normal', 23], ['hard', 44]] as const) {
+  it('has 23 / 25 / 44 foes with the waves, no riders or fliers (2026-12-05: waves of turns 8-10 and the archers of turns 3 and 5 only on hard; the two raiders r2 and r6 from normal)', () => {
+    for (const [d, n] of [['easy', 23], ['normal', 25], ['hard', 44]] as const) {
       const s = battle(d);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map().reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;

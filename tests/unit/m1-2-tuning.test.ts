@@ -40,8 +40,10 @@ describe('m1_2 enemyTuning', () => {
     for (const u of [...m.units.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard'), ...(m.reinforcements ?? []).flatMap((w) => w.units.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard'))]) {
       if (u.id !== 'hask') expect(u.level).toBeLessThanOrEqual(4);
     }
+    // review 2026-12-05: shared waves stand on easy/normal only and hard gets a copy one round later on the same tile (arrival like normal)
+    const sharedTiles = new Set((m.reinforcements ?? []).flatMap((w) => w.units.filter((u) => !(u.difficulty?.length === 1 && u.difficulty[0] === 'hard'))).map((u) => u.at.join()));
     for (const w of m.reinforcements ?? []) {
-      for (const u of w.units.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard')) expect(u.at[1]).toBeGreaterThanOrEqual(20);
+      for (const u of w.units.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard')) expect(u.at[1] >= 20 || sharedTiles.has(u.at.join()), String(u.at)).toBe(true);
     }
     expect(m.enemyTuning!.hard!.statPercent).toBeLessThanOrEqual(10);
     expect(m.enemyTuning!.hard!.levelOffset ?? 0).toBe(0);

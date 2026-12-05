@@ -18,7 +18,7 @@
 # Schwer neu aufgebaut 2026-12-05 (Produktinhaber: Schwer über weniger tödliche Wellen und Druck aufs Ziel, nicht über große Werte-Skalare). Leicht und Normal unverändert, geändert sind nur die Schwer-Einheiten und die Zeile enemyTuning.hard.
 # Befund (Wiederholung verlorener Läufe, Schwer, Durchschnittsspieler): Der Älteste fiel fast immer in Runde 8, wenn die ganze Südtruppe (Hask, r3–r5, r7, r9–r12, h1–h3, Nachschub) gleichzeitig ankam; die Schwer-Flankenwellen (R5 Ost, R7 West) trafen Mira/Brenna im Rücken der Truppe, r5 und der Stufe-3-Bogenschütze des Nachschubs waren ein dritter und vierter streifender Bogenschütze.
 # Änderungen: h1–h3 ziehen gestaffelt (wakeTurn 3/4/5 statt 5/6/6) und kommen so in Runde 5–7 einzeln vor die Truppe statt in Runde 8 mit allen zugleich. r5 hält als Wache (guard) Hasks Lager, damit nur r4 und r10 streifen (höchstens 2 Bogenschützen je Stufe). Die Schwer-Welle Ost (R5) erscheint bei Ostfurt [16,22] und die Welle West (R7) bei Westfurt [4,20] statt am Nordufer. Der Stufe-3-Bogenschütze des Nachschubs (R6) ist ein Plänkler Stufe 2. Gegnerzahl unverändert: Schwer 23 (16 + 7 Nachzügler) gegen 6 aufstellbare Einheiten plus Mira.
-# Weil Schwer-Wellen in ihrer Erscheinungsrunde ziehen (ambushReinforcements), erreicht keine in dieser Phase eine Spielereinheit. enemyTuning.hard bleibt +8 % (Band ±10 %); Normal hat +13 %, die Schwer-Einheiten sind also nicht stärker als die gleichen Normal-Einheiten (offene Frage, siehe Übergabe).
+# Weil Schwer-Wellen in ihrer Erscheinungsrunde ziehen (ambushReinforcements), erreicht keine in dieser Phase eine Spielereinheit. enemyTuning.hard +10 %: Schwer-Einheiten rechnen +15 % + 10 % = +25 % gegen +13 % auf Normal, sind also stärker als dieselben Normal-Einheiten. Geteilte Wellen (Ost R4, West R6, Hasks Nachschub R6) gelten nur auf Leicht und Normal; Schwer bekommt je eine Kopie eine Runde später, weil Schwer-Wellen in ihrer Erscheinungsrunde ziehen (ambushReinforcements), so kommen sie wie auf Normal an.
 # Messung Schwer, Durchschnittsspieler, Kampagnenarmee (40 Läufe): vorher 54 % Sieg (24 Läufe), 1,42 Niedergestreckte, 0,29 Tote, Ältester fällt in 46 %; jetzt 56 % Sieg, 0,67 Niedergestreckte, 0,21 Tote, 44 %, Runden-Median 9 (wie Normal, die Mission dauert fest 8 Runden). Synthetische Armee Stufe 3 / 4 (20 Läufe): 30 % / 65 % Sieg, 1,8–2,6 Niedergestreckte.
 # Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar +8 → +10 % (Kampagnen-Armee, Durchschnitt, 24 Läufe: vorher 79 %, jetzt 58 % Sieg, 0,25 Tote). Die Angabe „bleibt +8 %“ oben gilt nicht mehr.
 id: m1_2_erlbach
@@ -145,7 +145,7 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: raider, target: v_e } }
+      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: raider, target: v_e }, difficulty: [easy, normal] }
       - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 13], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal] }
   # Balancing 2026-11-05 [C]: Auf Schwer ziehen Wellen schon in der Runde ihres Erscheinens (ambushReinforcements). Eine Runde später gesetzt, damit sie so ankommen wie auf Normal.
   - turn: 5
@@ -153,25 +153,29 @@ reinforcements:
     announce: true
     units:
       - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [16, 22], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: raider, target: v_e }, difficulty: [hard] }
   # Flanke West aus dem Wald
   - turn: 6
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [0, 10], items: [{ def: iron_axe }], ai: { profile: raider, target: v_n1 } }
+      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [0, 10], items: [{ def: iron_axe }], ai: { profile: raider, target: v_n1 }, difficulty: [easy, normal] }
       - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [0, 11], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal] }
   - turn: 7
     phase: enemy
     announce: true
     units:
       - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [4, 20], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [0, 10], items: [{ def: iron_axe }], ai: { profile: raider, target: v_n1 }, difficulty: [hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 23], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [11, 23], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
   # Nachschub aus Hasks Lager
   - turn: 6
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 23], items: [{ def: iron_lance }], ai: { profile: aggressive } }
-      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [11, 23], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 23], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [easy, normal] }
+      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [11, 23], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [normal] }
       - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [9, 23], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
   victory: { type: defend, unit: elder, turns: 8 }

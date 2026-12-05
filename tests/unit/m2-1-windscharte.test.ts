@@ -58,7 +58,7 @@ describe('map m2_1_windscharte', () => {
   });
 
   it('tuned 2026-12-05: waves of round 6 to 9 are P−3, the two extra wave men are not on easy, normal is tuned −15 %', () => {
-    for (const r of map().reinforcements.filter((w) => w.turn >= 6)) for (const u of r.units) expect(u.levelOffset, `${r.turn}`).toBe(-3);
+    for (const r of map().reinforcements.filter((w) => w.turn >= 6)) for (const u of r.units) expect(u.levelOffset, `${r.turn}`).toBe(u.difficulty?.join() === 'hard' ? -2 : -3); // the hard-only men stay P−2 (hard unchanged)
     const noEasy = map().reinforcements.flatMap((r) => r.units).filter((u) => u.difficulty?.join() === 'normal,hard');
     expect(noEasy.length).toBe(2);
     expect(map().enemyTuning).toMatchObject({ easy: { statPercent: 0 }, normal: { statPercent: -15, levelOffset: 0 } });

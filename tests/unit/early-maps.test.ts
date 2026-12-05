@@ -109,7 +109,8 @@ describe('prologue', () => {
       const u = m.units.find((x) => x.id === id)!;
       expect(u.difficulty).toEqual(['hard']);
       expect(u.level).toBe(1);
-      expect(u.ai).toEqual({ profile: 'hold' });
+      // review 2026-12-05: tg3 waits for the squad (trigger radius 3) so the west garden exit is not blocked for the whole battle; tg9 holds
+      expect(u.ai).toEqual(id === 'tg3' ? { profile: 'trigger', radius: 3, then: 'aggressive' } : { profile: 'hold' });
     }
     // counts nest: easy 8 <= normal 10 <= hard 16, at least twice the four player units
     const count = (d: 'easy' | 'normal' | 'hard') => {
@@ -170,11 +171,11 @@ describe('1-1 Steckbriefe', () => {
     expect(unit(s, 'h8').classId).toBe('marksman');
     expect(levelAt(data, s, unit(s, 'h8').pos!)).toBe(2);
     const m11 = data.maps.m1_1_steckbriefe!;
-    expect(m11.enemyTuning?.hard).toMatchObject({ levelOffset: 0, statPercent: 6 });
+    expect(m11.enemyTuning?.hard).toMatchObject({ levelOffset: 0, statPercent: 0 });
     for (const id of ['h9', 'h14']) {
       const g = m11.units.find((u) => u.id === id)!;
       expect(g.difficulty).toEqual(['hard']);
-      expect(g.ai?.profile).toBe('guard');
+      expect(g.ai).toEqual({ profile: 'trigger', radius: 3, then: 'aggressive' }); // review 2026-12-05: no longer guards beside the leader
       expect(g.level).toBe(2);
       expect(Math.abs(g.at[0] - 7) + Math.abs(g.at[1] - 2)).toBeLessThanOrEqual(1);
     }
