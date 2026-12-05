@@ -1,0 +1,13 @@
+/* The result: matrix, two actions, level 3 behind disclosures. */
+.vr { display: flex; flex-direction: column; gap: var(--space-4); }
+.vr-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--text-2); }
+.vr-actions { display: flex; gap: var(--space-2); }
+.vr-detail { display: flex; flex-direction: column; border-bottom: 1px solid var(--sep); }
+.vr-sub { margin: 0 0 var(--space-2); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--text-2); }
+.vr-code { margin: 0 0 var(--space-2); padding: var(--space-3); border-radius: var(--radius-s); background: var(--fill); font: 12px/16px ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vr-table { width: 100%; border-collapse: collapse; }
+.vr-table th, .vr-table td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-top: 1px solid var(--sep); text-align: left; vertical-align: top; font-weight: var(--fw-regular); }
+.vr-table thead th { border-top: 0; color: var(--text-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
+.vr-table .vr-num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+.vr-table td > .t-caption, .vr-table th > .t-caption { display: block; }
+.vr-state { display: flex; align-items: center; gap: var(--space-2); }

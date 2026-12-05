@@ -1,0 +1,12 @@
+/* The list of changes: hairline rows, the new value on the right, a cross to take a change back. */
+.vc-title { padding-bottom: var(--space-2); }
+.vc-list { list-style: none; padding: 0; }
+.vc-row { display: flex; align-items: center; gap: var(--space-2); border-top: 1px solid var(--sep); }
+.vc-row:last-child { border-bottom: 1px solid var(--sep); }
+.vc-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-4); min-height: 56px; padding: var(--space-2) var(--space-2); border-radius: var(--radius-s); text-align: left; transition: background var(--dur-fast) var(--ease); }
+.vc-main:hover { background: var(--fill); }
+.vc-static, .vc-static:hover { background: none; }
+.vc-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.vc-name { font-size: var(--fs-body); line-height: var(--lh-body); }
+.vc-was { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
+.vc-value { flex: none; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; white-space: nowrap; }
