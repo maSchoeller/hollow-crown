@@ -29,6 +29,23 @@ describe('map m1_5_hungerlager', () => {
     }
   });
 
+  it('keeps the field at 2x the company or more on every difficulty, archers few, tags nesting (calibration 2026-12-05)', () => {
+    const map = data.maps.m1_5_hungerlager!;
+    const foes = [...map.units.filter((u) => u.team === 'enemy'), ...map.reinforcements.flatMap((r) => r.units)];
+    const on = (d: Difficulty) => foes.filter((u) => !u.difficulty || u.difficulty.includes(d));
+    const counts = (['easy', 'normal', 'hard'] as const).map((d) => on(d).length);
+    expect(counts[0]).toBeGreaterThanOrEqual(16);
+    expect(counts[0]).toBeLessThanOrEqual(counts[1]!);
+    expect(counts[1]).toBeLessThanOrEqual(counts[2]!);
+    for (const d of ['easy', 'normal', 'hard'] as const) {
+      // roaming archers (not on guard): at most two on easy and normal, none added on hard
+      const roaming = on(d).filter((u) => u.class === 'marksman' && u.ai?.profile !== 'guard' && u.ai?.profile !== 'hold').length;
+      expect(roaming, d).toBeLessThanOrEqual(2);
+      // only a few elites: level above 2 besides Grosk
+      expect(on(d).filter((u) => (u.level ?? 1) > 2 && u.id !== 'grosk').length, d).toBeLessThanOrEqual(2);
+    }
+  });
+
   it('survives eight rounds: goal survive, no kill needed', () => {
     expect(data.maps.m1_5_hungerlager!.objectives.victory).toEqual({ type: 'survive', turns: 8 });
   });
