@@ -1,0 +1,29 @@
+/* Sheet "Lauf starten": preset choices, own scope, size line. Tokens only, 8 px grid, hit targets 44 px. */
+.rs-group { display: flex; flex-direction: column; gap: var(--space-1); border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0; }
+.rs-legend { padding: 0; margin-bottom: var(--space-1); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--text-2); }
+.rs-tools { display: flex; gap: var(--space-1); margin-bottom: var(--space-1); }
+
+.rs-choice { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); cursor: pointer; transition: background var(--dur-fast) var(--ease); }
+.rs-choice:hover { background: var(--fill); }
+.rs-choice-on { background: var(--accent-tint); }
+.rs-choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.rs-choice:focus-within { outline: var(--focus-ring); outline-offset: calc(-1 * var(--focus-offset)); }
+.rs-choice input:focus-visible { outline: none; }
+.rs-choice-main { display: flex; flex-direction: column; min-width: 0; }
+.rs-choice-title { font-weight: var(--fw-semibold); }
+.rs-choice-text { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
+.rs-choice-meta { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); font-variant-numeric: tabular-nums; text-align: right; }
+
+.rs-field { display: flex; flex-direction: column; }
+.rs-input { min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--sep); border-radius: var(--radius-m); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
+select.rs-input { padding-right: var(--space-2); }
+
+.rs-scope { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-1); }
+.rs-checks { display: grid; grid-template-columns: minmax(0, 1fr); }
+.rs-checks-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); }
+.rs-check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--hit); cursor: pointer; }
+.rs-check input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--accent); }
+.rs-note { margin-left: var(--space-2); font-size: var(--fs-caption); color: var(--text-2); }
+
+.rs-size { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--sep); margin-top: var(--space-2); }
+.rs-problem { color: var(--state-hard-text); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
