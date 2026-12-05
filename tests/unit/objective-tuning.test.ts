@@ -2,8 +2,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import { validateContent } from '../../src/content/validate';
-import { beginBattle, checkObjectives, mapOf, type GameData } from '../../src/core';
+import { applyCommand, beginBattle, checkObjectives, mapOf, replayBattle, runTriggers, type GameData } from '../../src/core';
+import { buildHauntMap } from '../../src/core/battle/hauntMap';
+import { planLieutenants } from '../../src/core/campaign/lieutenants';
 import { mapForDifficulty, objectivesOf } from '../../src/core/battle/difficultyMap';
+import { mapSchema } from '../../src/content/schemaMap';
+import type { MapUnitDef } from '../../src/core';
 import { campaignAt } from '../../tools/simMap';
 import { clone } from '../../src/core';
 
@@ -54,6 +58,56 @@ describe('objectivesOf and mapForDifficulty', () => {
   });
 });
 
+describe('triggers tagged for other difficulties', () => {
+  const twin = (): GameData => {
+    const d = structuredClone(data);
+    const m = d.maps.m1_2_erlbach!;
+    m.triggers = [
+      { id: 'twin', when: { type: 'turn_start', turn: 1, phase: 'player' }, then: [{ action: 'set_flag', flag: 'hard_flag' }], difficulty: ['hard'] },
+      { id: 'twin', when: { type: 'turn_start', turn: 1, phase: 'player' }, then: [{ action: 'set_flag', flag: 'soft_flag' }], difficulty: ['easy', 'normal'] },
+    ];
+    return d;
+  };
+
+  it('are removed, so a same-id twin of another difficulty still fires', () => {
+    const d = twin();
+    expect(mapForDifficulty(d.maps.m1_2_erlbach!, 'normal').triggers.map((t) => t.then[0])).toEqual([{ action: 'set_flag', flag: 'soft_flag' }]);
+    const c = campaignAt(d, 1, 'm1_2', 'normal', 'standard');
+    const s = clone(beginBattle(d, c, 'm1_2', c.roster.map((u) => u.id)).state);
+    s.flags = [];
+    s.firedTriggers = [];
+    s.turn = 1;
+    s.phase = 'player';
+    runTriggers(d, s, { kind: 'phase' }, []);
+    expect(s.flags).toEqual(['soft_flag']);
+  });
+});
+
+describe('a haunt on a tuned map', () => {
+  it('keeps the anchor round count and gets no round limit', () => {
+    const d = withTuning('m1_2_erlbach', { hard: { victoryTurns: 5, deadline: 6, targetHpPercent: 50 } });
+    const variant = d.maps.m1_2_erlbach!.haunts![0]!.variant;
+    const plain = buildHauntMap(data, 'm1_2_erlbach', variant, 'lt')!;
+    const tuned = buildHauntMap(d, 'm1_2_erlbach', variant, 'lt')!;
+    expect(tuned.objectiveTuning).toBeUndefined();
+    for (const diff of ['easy', 'normal', 'hard'] as const) expect(objectivesOf(tuned, diff)).toEqual(plain.objectives);
+  });
+});
+
+describe('lieutenant planning with tagged waves', () => {
+  it('ignores a wave that is not on the difficulty', () => {
+    const d = structuredClone(data);
+    const m = d.maps.m1_2_erlbach!;
+    const lt = Object.keys(d.lieutenants ?? {})[0]!;
+    const unit = { id: 'ltx', nameKey: 'x', team: 'enemy', class: 'vanguard', level: 1, at: [1, 1], items: [], lieutenant: lt } as unknown as MapUnitDef;
+    m.reinforcements = [{ turn: 2, phase: 'enemy', units: [unit], difficulty: ['hard'] }];
+    const c = campaignAt(d, 1, 'm1_2', 'normal', 'standard');
+    const plan = (diff: 'normal' | 'hard') => planLieutenants(d, c, { units: [], reinforcements: m.reinforcements, triggers: [] }, diff);
+    expect(plan('normal')).toEqual({});
+    expect(Object.keys(plan('hard'))).toContain(lt);
+  });
+});
+
 describe('a battle with objectiveTuning', () => {
   it('ends on the hard deadline and reads the tuned round count through mapOf', () => {
     const d = withTuning('m1_2_erlbach', { hard: { victoryTurns: 6, deadline: 4 } });
@@ -71,6 +125,22 @@ describe('a battle with objectiveTuning', () => {
     sn.turn = 5;
     checkObjectives(d, sn, [], true);
     expect(sn.outcome).toBeNull();
+  });
+
+  it('replays from its command log to the same end', () => {
+    const d = withTuning('m1_2_erlbach', { hard: { victoryTurns: 6, deadline: 3 } });
+    const c = campaignAt(d, 1, 'm1_2', 'hard', 'standard');
+    const start = clone(beginBattle(d, c, 'm1_2', c.roster.map((u) => u.id)).state);
+    let s = start;
+    const log: Array<{ type: 'endPhase' }> = [];
+    for (let i = 0; i < 20 && !s.outcome; i++) {
+      const cmd = { type: 'endPhase' as const };
+      log.push(cmd);
+      s = applyCommand(d, s, cmd).state;
+    }
+    expect(s.outcome).toBe('defeat');
+    expect(s.defeatReason).toBe('turns');
+    expect(replayBattle(d, start, log)).toEqual(s);
   });
 
   it('weakens the protected unit on the tuned difficulty only', () => {
@@ -95,6 +165,17 @@ describe('content check', () => {
     expect(issues({ hard: { victoryTurns: 6 } })).toEqual(['objectiveTuning: hard has a looser round count than normal']);
     expect(issues({ normal: { deadline: 10 }, hard: { deadline: 12 } })).toEqual(['objectiveTuning: hard has a later deadline than normal']);
     expect(issues({ hard: { targetHpPercent: 120 } })).toEqual(['objectiveTuning: hard protects its unit with more HP than normal']);
+  });
+
+  it('rejects a round limit on or before the round the goal is won in', () => {
+    expect(issues({ hard: { victoryTurns: 10, deadline: 10 } }).some((m) => m.includes('cannot be won'))).toBe(true);
+    expect(issues({ hard: { victoryTurns: 10, deadline: 11 } })).toEqual([]);
+  });
+
+  it('rejects an unknown difficulty or field in the tuning', () => {
+    expect(mapSchema.shape.objectiveTuning.safeParse({ hart: { deadline: 5 } }).success).toBe(false);
+    expect(mapSchema.shape.objectiveTuning.safeParse({ hard: { deadLine: 5 } }).success).toBe(false);
+    expect(mapSchema.shape.objectiveTuning.safeParse({ hard: { deadline: 5 } }).success).toBe(true);
   });
 
   it('rejects a field the goal does not have', () => {

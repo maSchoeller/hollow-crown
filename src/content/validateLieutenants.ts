@@ -1,5 +1,6 @@
 /** Cross-reference checks of the lieutenants (story 3.1): references, scene lines in both languages, map units that name one. */
 import type { GameData } from '../core/gameData';
+import type { Difficulty } from '../core/defs';
 import type { MapDef, MapUnitDef } from '../core/mapDefs';
 import { lineKey } from '../core/campaign/scene';
 import { fillTarget, lieutenantLineIds, LIEUTENANT_LINES, TARGET_PLACEHOLDER } from './lieutenantLines';
@@ -32,11 +33,12 @@ export function companionNames(data: GameData, locales: Locales, lang: 'de' | 'e
 /** The longest companion name: the worst case for `{target}` in a bubble. */
 export const longestName = (names: readonly string[]): string => names.reduce((a, b) => (b.length > a.length ? b : a), '');
 
-function allMapUnits(m: MapDef): MapUnitDef[] {
+function allMapUnits(m: MapDef, d?: Difficulty): MapUnitDef[] {
+  const on = <T extends { difficulty?: Difficulty[] }>(xs: T[]): T[] => (d ? xs.filter((x) => !x.difficulty || x.difficulty.includes(d)) : xs);
   return [
     ...m.units,
-    ...m.reinforcements.flatMap((r) => r.units),
-    ...m.triggers.flatMap((t) => t.then.flatMap((a) => (a.action === 'spawn' ? a.units : []))),
+    ...on(m.reinforcements).flatMap((r) => r.units),
+    ...on(m.triggers).flatMap((t) => t.then.flatMap((a) => (a.action === 'spawn' ? a.units : []))),
   ];
 }
 
@@ -122,7 +124,7 @@ export function validateLieutenants(data: GameData, locales: Locales, err: Err, 
   for (const m of Object.values(data.maps))
     for (const d of ['easy', 'normal', 'hard'] as const) {
       const count = new Map<string, number>();
-      for (const u of allMapUnits(m)) if (u.lieutenant && (!u.difficulty || u.difficulty.includes(d))) count.set(u.lieutenant, (count.get(u.lieutenant) ?? 0) + 1);
+      for (const u of allMapUnits(m, d)) if (u.lieutenant && (!u.difficulty || u.difficulty.includes(d))) count.set(u.lieutenant, (count.get(u.lieutenant) ?? 0) + 1);
       for (const [id, n] of count) if (n > 1) err(`maps/${m.id}`, `${id}: ${n} units on difficulty ${d}, a lieutenant appears at most once per map and difficulty`);
     }
 

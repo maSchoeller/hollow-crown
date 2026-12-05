@@ -102,7 +102,7 @@ const objective = z.discriminatedUnion('type', [
 
 const difficultyTag = z.array(z.enum(['easy', 'normal', 'hard'])).min(1);
 
-const objectiveTuningSchema = z.object({
+const objectiveTuningSchema = z.strictObject({
   victoryTurns: z.number().int().min(1).optional(),
   deadline: z.number().int().min(1).optional(),
   targetHpPercent: z.number().int().min(10).max(200).optional(),
@@ -188,7 +188,7 @@ export const mapSchema = z.object({
     })
     .optional(),
   // Objective pressure per difficulty (2026-12-05): round count of defend/survive/treasure, round limit, HP of the protected unit
-  objectiveTuning: z.object({ easy: objectiveTuningSchema.optional(), normal: objectiveTuningSchema.optional(), hard: objectiveTuningSchema.optional() }).optional(),
+  objectiveTuning: z.strictObject({ easy: objectiveTuningSchema.optional(), normal: objectiveTuningSchema.optional(), hard: objectiveTuningSchema.optional() }).optional(),
   legend: z.record(z.string(), z.string()),
   terrain: z.string(),
   levels: z.array(z.object({ level: z.number().int().min(0).max(2), area })).optional(),

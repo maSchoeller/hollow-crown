@@ -44,6 +44,7 @@ import type {
 import type { LoadedContent } from '../../src/content/load';
 import { loadContentWithOverrides } from '../simOverrides';
 import { splitSegments, summarize, type Segment } from '../../src/lab/recordRead';
+import { objectivesOf } from '../../src/core/battle/difficultyMap';
 import { playCellRun, resolveNode } from './play';
 import { cellKeys, snapshotFile, snapshotGroupOf, snapshotSpecOf } from './run';
 import { takeSnapshots } from './exec';
@@ -387,6 +388,7 @@ class Recorder {
 
 function buildMap(data: GameData, de: Record<string, string>, start: BattleState, rec: Recorder): RecordMap {
   const def = data.maps[start.mapId]!;
+  const goals = objectivesOf(def, start.settings.difficulty);
   const byId: DescribeContext = {
     unit: (id) => start.units.find((u) => u.id === id) as UnitView | undefined,
     maxHp: () => undefined,
@@ -402,13 +404,13 @@ function buildMap(data: GameData, de: Record<string, string>, start: BattleState
     tiles,
     objects: start.objects.map((o) => ({ id: o.id, type: o.type, at: [...o.at] as [number, number], state: o.state })),
     objectives: {
-      victory: def.objectives.victory,
-      defeat: def.objectives.defeat,
-      side: def.objectives.side,
+      victory: goals.victory,
+      defeat: goals.defeat,
+      side: goals.side,
       text: {
-        victory: describeVictory(def.objectives.victory, byId),
-        defeat: def.objectives.defeat.map((d) => describeDefeat(d, byId)),
-        side: def.objectives.side.map((s) => ({ id: s.id, text: describeSide(s, byId) })),
+        victory: describeVictory(goals.victory, byId),
+        defeat: goals.defeat.map((d) => describeDefeat(d, byId)),
+        side: goals.side.map((s) => ({ id: s.id, text: describeSide(s, byId) })),
       },
     },
   };

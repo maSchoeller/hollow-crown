@@ -115,8 +115,8 @@ export function lieutenantUnit(data: GameData, c: Pick<CampaignState, 'roster' |
 /** Every unit definition of a map that is on the board at `difficulty`: line-up, reinforcements and the spawns of triggers. */
 function mapUnitDefs(map: Pick<MapDef, 'units' | 'reinforcements' | 'triggers'>, difficulty: Difficulty): MapUnitDef[] {
   const out = [...onDifficulty(map.units, difficulty)];
-  for (const r of map.reinforcements) out.push(...onDifficulty(r.units, difficulty));
-  for (const t of map.triggers) for (const a of t.then) if (a.action === 'spawn') out.push(...onDifficulty(a.units, difficulty));
+  for (const r of onDifficulty(map.reinforcements, difficulty)) out.push(...onDifficulty(r.units, difficulty));
+  for (const t of onDifficulty(map.triggers, difficulty)) for (const a of t.then) if (a.action === 'spawn') out.push(...onDifficulty(a.units, difficulty));
   return out;
 }
 

@@ -310,6 +310,15 @@ function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
       err(`objectiveTuning.${d}.targetHpPercent: no protected unit of the player's side stands on the map`);
     }
   }
+  // a round limit that falls on or before the round the goal is won in cannot be won (`checkObjectives` tests the limit first);
+  // a survive with an escape phase needs a round after its count
+  for (const d of ALL_DIFFICULTIES) {
+    const o = objectivesOf(map, d);
+    const w = o.victory;
+    if (w.type !== 'defend' && w.type !== 'survive') continue;
+    const need = w.type === 'survive' && w.then ? w.turns + 1 : w.turns;
+    for (const x of o.defeat) if (x.type === 'turn_limit' && x.turns <= need) err(`objectiveTuning.${d}: the round limit ${x.turns} falls on or before the ${w.type} count ${w.turns}${need > w.turns ? ' plus the escape round' : ''}, the goal cannot be won`);
+  }
   const looseness = (d: Difficulty) => {
     const o = objectivesOf(map, d);
     const turns = o.victory.type === 'defend' || o.victory.type === 'survive' ? -o.victory.turns : o.victory.type === 'treasure' ? o.victory.turns : 0;

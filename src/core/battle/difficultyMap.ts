@@ -46,8 +46,8 @@ export function targetHpPercentOf(map: MapDef | undefined, difficulty: Difficult
 }
 
 /**
- * The map as `difficulty` plays it: the resolved objectives, and waves and triggers tagged for other difficulties emptied (not removed,
- * the indices in `reinforcementsDone` stay valid). A map without `objectiveTuning` for the difficulty and without tags is returned as is.
+ * The map as `difficulty` plays it: the resolved objectives, and waves tagged for other difficulties emptied (not removed, the indices
+ * in `reinforcementsDone` stay valid) and triggers tagged for other difficulties removed (they are keyed by id). A map without `objectiveTuning` for the difficulty and without tags is returned as is.
  */
 export function mapForDifficulty(map: MapDef, difficulty: Difficulty): MapDef {
   const waveOut = (r: MapDef['reinforcements'][number]) => !!r.difficulty && !r.difficulty.includes(difficulty);
@@ -59,7 +59,8 @@ export function mapForDifficulty(map: MapDef, difficulty: Difficulty): MapDef {
     ...map,
     objectives,
     reinforcements: map.reinforcements.map((r) => (waveOut(r) ? { ...r, units: [], announce: false } : r)),
-    triggers: map.triggers.map((t) => (trigOut(t) ? { ...t, then: [] } : t)),
+    // triggers are keyed by id, not index: a tagged-out one is dropped so it cannot mark its id fired for a same-id twin
+    triggers: map.triggers.filter((t) => !trigOut(t)),
   };
 }
 
