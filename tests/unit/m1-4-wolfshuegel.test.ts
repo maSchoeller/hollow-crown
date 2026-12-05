@@ -236,6 +236,6 @@ describe('m1_4 encounter shape', () => {
       expect(u.at[1]).toBeLessThanOrEqual(6);
     }
     expect(foes('hard').length).toBeGreaterThan(foes('normal').length);
-    expect(map.enemyTuning?.hard.statPercent).toBeLessThanOrEqual(10);
+    expect(map.enemyTuning?.hard?.statPercent).toBeLessThanOrEqual(10);
   });
 });

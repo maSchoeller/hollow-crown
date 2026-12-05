@@ -226,9 +226,9 @@ describe('m1_7 encounter shape (calibration 2026-12-05)', () => {
     const plug = hardOnly.filter((u) => u.at[1] >= 4 && u.at[1] <= 5);
     expect(plug.length).toBeGreaterThanOrEqual(4);
     const tuning = m().enemyTuning!;
-    expect(tuning.hard.levelOffset).toBe(0);
-    expect(tuning.hard.statPercent).toBeGreaterThanOrEqual(tuning.normal.statPercent);
-    expect(tuning.hard.statPercent).toBeLessThanOrEqual(10);
+    expect(tuning.hard?.levelOffset).toBe(0);
+    expect(tuning.hard?.statPercent ?? 0).toBeGreaterThanOrEqual(tuning.normal?.statPercent ?? 0);
+    expect(tuning.hard?.statPercent).toBeLessThanOrEqual(10);
   });
 
   it('keeps the enemy unit ids the key supply and the chief depend on', () => {
