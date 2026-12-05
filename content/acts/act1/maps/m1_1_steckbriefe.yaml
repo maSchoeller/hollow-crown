@@ -7,6 +7,7 @@
 # Abweichungen vom Entwurf: Fenn steht nicht auf der Karte, er tritt laut Knoten nach dem Sieg bei (campaign.yaml effects, Szene scn.m1_1.outro: „Du hast vom Dach aus zugesehen“); damit 4 statt 5 eigene.
 # Marktstände als stall, Brunnen als well, Stadtblöcke als building statt wall (Entwurf hatte noch keine Modelle).
 # Szenen: scn.m1_1.intro / .outro (Knoten pre/post), scn.m1_1.tutorial_triangle (Runde 1), scn.m1_1.posters (am Markt), Häuser scn.m1_1.house_*, Gerücht scn.m1_1.kharesh_rumor im Händlerhaus [1,6].
+# Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar 0 → +6 % (zusätzlich zu den +15 % aus balance.yaml; Kampagnen-Armee, Durchschnitt, 24 Läufe: vorher 100 % Sieg, jetzt 83 %, 1,9 Niedergestreckte, 0,67 Tote). Der Skalar-Satz oben („schwer 0 %“) gilt nicht mehr.
 id: m1_1_steckbriefe
 nameKey: map.m1_1_steckbriefe.name
 size: [16, 20]
@@ -20,7 +21,7 @@ fog: false
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 0 }
-  hard: { levelOffset: 0, statPercent: 0 }
+  hard: { levelOffset: 0, statPercent: 6 }
 legend:
   ".": plain
   ",": grass

@@ -17,6 +17,7 @@
 # Abweichung vom Entwurf: w4 steht über der Mittelrampe statt auf der Ruine [14,7], damit +1 Reichweite von oben zählt: Er trifft die Rampe [11,10], von dort reicht ein Bogen nicht zurück.
 # Balancing 2026-11-05 [C]: wr3 wartet (trigger, Radius 5) statt anzugreifen, s_ysolde 300 Gold wie auf der alten Karte.
 # Szenen: scn.m1_4.intro vor der Karte (Knoten pre, E2), scn.m1_4.dunn_battle, scn.m1_4.ysolde_talk, scn.m1_4.rockfall (Hebel), scn.m1_4.outro nach dem Sieg.
+# Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar 0 → +8 % (Kampagnen-Armee, Durchschnitt, 24 Läufe: vorher 100 %, jetzt 89 % Sieg, 1,1 Tote). Die Angabe „schwer 0 %“ oben und im Kalibrierskalar gilt nicht mehr.
 id: m1_4_wolfslager
 nameKey: map.m1_4_wolfslager.name
 size: [22, 26]
@@ -24,7 +25,7 @@ size: [22, 26]
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 4 }
-  hard: { levelOffset: 0, statPercent: 0 }
+  hard: { levelOffset: 0, statPercent: 8 }
 legend:
   ".": plain
   ",": grass

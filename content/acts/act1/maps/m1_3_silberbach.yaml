@@ -19,6 +19,7 @@
 # Die Ost-Truhe liegt in der Waldtasche am Wildwechsel Ost ([18,11] statt [18,7]), bewacht von einer Klinge (Normal), Schütze m11 nur auf Schwer und auf seinem Posten (Review 2026-12-04: auf Normal wieder weg, dort hatte die Karte 5 Bögen und 1,69 Niedergestreckte je Lauf).
 # Abweichungen vom Entwurf: Schützen auf der Terrasse statt am Lichtungsrand; Liora und Halvard auf den Schreinfeldern [9,1], [10,1], damit die Rampe frei bleibt und die Schützen Liora nicht von Beginn an treffen.
 # Szenen: scn.m1_3.intro vor der Karte (Knoten pre), scn.m1_3.shrine beim Betreten der Lichtung, scn.m1_3.morra_battle (quote), scn.m1_3.outro (Halvard, Beitritt Liora) nach dem Sieg.
+# Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar −10 → 0 % (Kampagnen-Armee, Durchschnitt, 24 Läufe: vorher 100 %, jetzt 95 % Sieg, 0,79 Tote). Die Angabe „Schwer -10 %“ oben gilt nicht mehr; Normal ist +3 %.
 id: m1_3_silberbach
 nameKey: map.m1_3_silberbach.name
 size: [20, 25]
@@ -28,7 +29,7 @@ fog: true
 enemyTuning:
   easy: { levelOffset: 0, statPercent: -8 }
   normal: { levelOffset: 0, statPercent: 3 }
-  hard: { levelOffset: 0, statPercent: -10 }
+  hard: { levelOffset: 0, statPercent: 0 }
 legend:
   ".": plain
   ",": grass

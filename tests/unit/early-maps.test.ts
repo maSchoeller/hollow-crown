@@ -170,7 +170,7 @@ describe('1-1 Steckbriefe', () => {
     expect(unit(s, 'h8').classId).toBe('marksman');
     expect(levelAt(data, s, unit(s, 'h8').pos!)).toBe(2);
     const m11 = data.maps.m1_1_steckbriefe!;
-    expect(m11.enemyTuning?.hard).toMatchObject({ levelOffset: 0, statPercent: 0 });
+    expect(m11.enemyTuning?.hard).toMatchObject({ levelOffset: 0, statPercent: 6 });
     for (const id of ['h9', 'h14']) {
       const g = m11.units.find((u) => u.id === id)!;
       expect(g.difficulty).toEqual(['hard']);

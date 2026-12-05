@@ -23,6 +23,7 @@
 #   Entfernt wurden die Läufer, die auf Schwer die Truppe überall erreichten: f4, f8, t9, t10 (Plänkler und Räuber mit Auslöse-Radius), t14/k4 (Zusatzschützen), der dritte Wolf der Welle R5 und die zwei Zusatzfiguren der Welle R8. enemyTuning.hard: -5 % Werte (vorher +15 %): Die schwächeren Normal-Wölfe und Ulvric sind geteilt und werden auf Schwer nur über die Werte stärker.
 #   Messung 2026-12-05 (Labor, 16 Läufe je Zelle, synthetische Armee Stufe 7 und 8): Typ average 88 % Siege, 1,8 bis 2,1 Niederlagen und 0,4 bis 0,75 Tote je Kampf, Fürst fällt in 13 %, Runde p50 19 (Normal 17); Typ novice 81 %, 2,2 Niederlagen, 0,6 Tote. Das Siegziel von 45 bis 70 % und die Grenze von 1,5 Niederlagen sind nicht erreicht (siehe Decision Log).
 #   Gegner insgesamt (Start + Wellen) Leicht/Normal/Schwer: 26 / 32 / 42, siehe Test m1-6-paktwacht.
+# Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar −5 → +5 % (Kampagnen-Armee, Durchschnitt, 24 Läufe: weiter 100 % Sieg, 0,42 Tote, Runde p50 22 gegen 17 Normal). Die Angabe „-5 %“ oben gilt nicht mehr.
 id: m1_6_paktwacht
 nameKey: map.m1_6_paktwacht.name
 size: [30, 40]
@@ -30,7 +31,7 @@ size: [30, 40]
 enemyTuning:
   easy: { levelOffset: 0, statPercent: -10 }
   normal: { levelOffset: 0, statPercent: -12 }
-  hard: { levelOffset: 0, statPercent: -5 }
+  hard: { levelOffset: 0, statPercent: 5 }
 legend:
   ".": plain
   ",": grass

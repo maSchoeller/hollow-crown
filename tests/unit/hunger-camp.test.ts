@@ -48,7 +48,7 @@ describe('map m1_5_hungerlager', () => {
 
   it('builds hard from weak, staggered bodies: no elites, scalar small, north guards hold the causeway (2026-12-05)', () => {
     const map = data.maps.m1_5_hungerlager!;
-    expect(map.enemyTuning!.hard).toEqual({ levelOffset: 0, statPercent: 8 });
+    expect(map.enemyTuning!.hard).toEqual({ levelOffset: 0, statPercent: 10 });
     expect((map.enemyTuning!.hard!.statPercent ?? 0)).toBeGreaterThanOrEqual((map.enemyTuning!.normal!.statPercent ?? 0));
     const foes = [...map.units.filter((u) => u.team === 'enemy'), ...map.reinforcements.flatMap((r) => r.units)];
     const hardOnly = foes.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard');

@@ -12,12 +12,13 @@
 # Schwer neu gebaut 2026-12-05 (Produktinhaber: weniger tödliche Wellen, Druck statt Zahlen): enemyTuning Schwer Stufe +0 und +8 % (Normal +7 %, Schwer nie schwächer). Keine Elite mehr (g11/g12 Stufe 1 mit Eisenaxt statt Stufe 3 mit Stahlaxt); alle zehn Nur-Schwer-Figuren sind Stufe 1-2. Die Insel-Gegner g9-g12, g14 warten (trigger, wakeTurn 3/4/5) und kommen gestaffelt statt alle in Runde 2; g13 und g15 halten als Wachen den Nordsteg ([9,6], [10,6]) und bremsen das Lager. Zwei zusätzliche Nur-Schwer-Welle-Figuren (Stufe 1) in R5 aus dem Norden, die Nur-Schwer-Figur von R6 kommt jetzt ebenfalls aus dem Norden [7,0] statt aus dem Rücken der Truppe [0,16]. Schützen: weiter höchstens zwei streifende je Schwierigkeit.
 # Messung Schwer 2026-12-05 (16 Läufe, synthetisch Stufe 6/7, Durchschnitt/Anfänger): Sieg 69/69 % bzw. 88/94 %, Niedergestreckte 3,4/5,2 bzw. 2,3/4,1 (Tote 1,1/2,1 bzw. 0,8/1,6), Runde p50 9. Vorher (Stufe +1, +24 %): 56/25 % und 81/56 %, Niedergestreckte 6,1/9,8 und 4,0/7,9. Ziel Tote ≤ 0,4 und Niedergestreckte ≤ 1,5 ist NICHT erreicht: Normal kostet in derselben Messung 0,31, die Nur-Schwer-Figuren und der Rückgang auf +8 % senken die Verluste nur auf etwa 3.
 # Szenen: scn.m1_5.intro vor der Karte (Knoten pre), scn.m1_5.watchtower_hint (Hütte), scn.m1_5.outro nach Runde 8 (Grosk redet, Entscheidung E3).
+# Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar +8 → +10 % (Kampagnen-Armee, Durchschnitt, 24 Läufe: weiter 100 % Sieg, 1,0 Tote; Band ausgeschöpft). Die Angabe „+8 %“ oben gilt nicht mehr.
 id: m1_5_hungerlager
 nameKey: map.m1_5_hungerlager.name
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 7 }
-  hard: { levelOffset: 0, statPercent: 8 }
+  hard: { levelOffset: 0, statPercent: 10 }
 size: [20, 25]
 fog: true
 legend:

@@ -20,6 +20,7 @@
 # Änderungen: h1–h3 ziehen gestaffelt (wakeTurn 3/4/5 statt 5/6/6) und kommen so in Runde 5–7 einzeln vor die Truppe statt in Runde 8 mit allen zugleich. r5 hält als Wache (guard) Hasks Lager, damit nur r4 und r10 streifen (höchstens 2 Bogenschützen je Stufe). Die Schwer-Welle Ost (R5) erscheint bei Ostfurt [16,22] und die Welle West (R7) bei Westfurt [4,20] statt am Nordufer. Der Stufe-3-Bogenschütze des Nachschubs (R6) ist ein Plänkler Stufe 2. Gegnerzahl unverändert: Schwer 23 (16 + 7 Nachzügler) gegen 6 aufstellbare Einheiten plus Mira.
 # Weil Schwer-Wellen in ihrer Erscheinungsrunde ziehen (ambushReinforcements), erreicht keine in dieser Phase eine Spielereinheit. enemyTuning.hard bleibt +8 % (Band ±10 %); Normal hat +13 %, die Schwer-Einheiten sind also nicht stärker als die gleichen Normal-Einheiten (offene Frage, siehe Übergabe).
 # Messung Schwer, Durchschnittsspieler, Kampagnenarmee (40 Läufe): vorher 54 % Sieg (24 Läufe), 1,42 Niedergestreckte, 0,29 Tote, Ältester fällt in 46 %; jetzt 56 % Sieg, 0,67 Niedergestreckte, 0,21 Tote, 44 %, Runden-Median 9 (wie Normal, die Mission dauert fest 8 Runden). Synthetische Armee Stufe 3 / 4 (20 Läufe): 30 % / 65 % Sieg, 1,8–2,6 Niedergestreckte.
+# Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar +8 → +10 % (Kampagnen-Armee, Durchschnitt, 24 Läufe: vorher 79 %, jetzt 58 % Sieg, 0,25 Tote). Die Angabe „bleibt +8 %“ oben gilt nicht mehr.
 id: m1_2_erlbach
 nameKey: map.m1_2_erlbach.name
 size: [20, 24]
@@ -29,7 +30,7 @@ fog: false
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 13 }
-  hard: { levelOffset: 0, statPercent: 8 }
+  hard: { levelOffset: 0, statPercent: 10 }
 legend:
   ".": plain
   ",": grass
