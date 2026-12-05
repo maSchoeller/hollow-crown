@@ -11,6 +11,7 @@ export const VERSUCH = {
   measuring: 'Messe …',
   copyChange: 'Änderung kopieren',
   copied: 'Kopiert',
+  copyFailed: 'Kopieren fehlgeschlagen',
   saveAsRun: 'Als Lauf speichern',
   remove: 'Entfernen',
   done: 'Fertig',

@@ -5,6 +5,7 @@ import type { Difficulty } from '../../../../core';
 import { api, experimentResource, jobsResource, pollSoon, useResource } from '../../data';
 import { pct, pctRange } from '../../format';
 import { levelCurve, levelText, sweepId, sweepRange } from '../../model/ursacheLevel';
+import { LEVEL_SWEEP_RUNS } from '../../model/constants';
 import { missionName } from '../../model/labels';
 import { DIFFICULTY_LABEL, STATE_WORD, WORD } from '../../strings/shared';
 import { LEVEL } from '../../strings/ursache';
@@ -87,7 +88,7 @@ function SweepStarter({ mission }: { mission: string }) {
   const start = () => {
     setError('');
     api
-      .run({ preset: 'level-sweep', node: mission, runs: 16 })
+      .run({ preset: 'level-sweep', node: mission, runs: LEVEL_SWEEP_RUNS })
       .then((j) => {
         setJobId(j.id);
         pollSoon();
@@ -102,7 +103,7 @@ function SweepStarter({ mission }: { mission: string }) {
           <progress class="uc-progress" max={100} {...(job?.state === 'running' && p ? { value: percent } : {})} aria-label={LEVEL.progress(percent)} />
           <span class="t-caption t-muted">{job?.state === 'queued' ? LEVEL.waiting(job.position ?? 1) : job?.state === 'running' && p ? LEVEL.progress(percent) : LEVEL.starting}</span>
           {job && (
-            <Button variant="text" onClick={() => void api.cancel(job.id).then(pollSoon)}>
+            <Button variant="text" onClick={() => void api.cancel(job.id).then(pollSoon, (e: unknown) => setError(e instanceof Error ? e.message : String(e)))}>
               {WORD.cancel}
             </Button>
           )}

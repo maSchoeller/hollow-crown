@@ -5,7 +5,7 @@
  */
 import type { Difficulty, SimBattleStyle } from '../../../core';
 import type { ContentView } from '../../../lab/balanceApi';
-import { DIFF_KNOBS, DIFFS, emptyArmy, emptyVariant, type MapEdit, type VariantState } from '../views/abKnobs';
+import { DIFF_KNOBS, DIFFS, emptyArmy, emptyVariant, type MapEdit, type VariantState } from './versuchKnobs';
 import { DIFFICULTY_LABEL } from '../strings/shared';
 import { ENEMY_CHOICES, ENEMY_KNOBS, EXP_KNOBS, LEVEL_KNOBS, VERSUCH } from '../strings/versuch';
 

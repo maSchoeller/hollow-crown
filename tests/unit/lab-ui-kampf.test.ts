@@ -154,6 +154,7 @@ describe('words of a battle', () => {
 const frame = (index: number, turn: number, team: 'player' | 'enemy', units: Frame['units'], extra: Partial<Frame> = {}): Frame => ({ index, commandIndex: index - 1, sub: 0, turn, team, text: [`Schritt ${index + 1}`], events: [], units, ...extra });
 const U = (uid: string, x: number, y: number, hp: number, flags: string[] = []): Frame['units'][number] => [uid, x, y, hp, 20, flags];
 const rec = {
+  row: { downs: 1 },
   outcome: 'defeat',
   turns: 2,
   defeatReason: 'unit_dies:avatar',

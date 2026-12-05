@@ -18,5 +18,8 @@ export const SEVERITY = { tooHard: 100, stale: 90, tooEasy: 80, attrition: 70, u
 export const SEVERITY_SPREAD = 9;
 export const SEVERITY_GROUP_BONUS = 9.5;
 
+/** Runs per cell of the level-curve measurement the Ursache view starts. */
+export const LEVEL_SWEEP_RUNS = 16;
+
 /** Key of the experiment the lab opens when nothing else is chosen. */
 export const DEFAULT_RUN_ID = 'overview';

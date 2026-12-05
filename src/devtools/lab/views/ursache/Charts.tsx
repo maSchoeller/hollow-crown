@@ -34,7 +34,7 @@ const PAD_TOP = 16;
 const PAD_BOTTOM = 24;
 
 /** One bar per round with the count above it; the round with the most (or the median) is marked in the accent. */
-export function RoundBars({ dist, mark, unit, subject, empty }: { dist: Record<string, number>; mark: number | null; unit: string; subject: string; empty: string }) {
+export function RoundBars({ dist, mark, unit, subject, empty, caption }: { dist: Record<string, number>; mark: number | null; unit: string; subject: string; empty: string; caption?: string }) {
   const keys = Object.keys(dist).map(Number).sort((a, b) => a - b);
   if (!keys.length) return <p class="t-muted">{empty}</p>;
   const lo = keys[0]!;
@@ -45,6 +45,7 @@ export function RoundBars({ dist, mark, unit, subject, empty }: { dist: Record<s
   const bar = Math.min(24, slot - 4);
   const label = `${unit} ${subject}: ${rounds.map((r) => `${r}: ${dist[r] ?? 0}`).join(', ')}`;
   return (
+    <>
     <svg class="uc-rounds" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <title>{label}</title>
       {rounds.map((r, i) => {
@@ -67,6 +68,8 @@ export function RoundBars({ dist, mark, unit, subject, empty }: { dist: Record<s
       })}
       <line class="uc-svg-axis" x1={PAD_X} x2={W - PAD_X} y1={H - PAD_BOTTOM} y2={H - PAD_BOTTOM} />
     </svg>
+    {caption && <p class="t-caption t-muted">{caption}</p>}
+    </>
   );
 }
 

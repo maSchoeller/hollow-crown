@@ -37,7 +37,7 @@ export function sideRows(cell: CellResult): SideRow[] {
   return Object.entries(s.side).map(([id, share]) => {
     const tried = s.sideTried?.[id];
     const gaveUp = s.sideGaveUp?.[id];
-    return { id, label: sideName(id), share, value: pct(share), ...(tried !== undefined ? { note: SIDE.tried(sideName(id), pct(tried), pct(gaveUp ?? 0)) } : {}) };
+    return { id, label: sideName(id), share, value: pct(share), ...(tried !== undefined ? { note: SIDE.tried(sideName(id), pct(share), pct(gaveUp ?? 0)) } : {}) };
   });
 }
 

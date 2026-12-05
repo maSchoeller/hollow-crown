@@ -3,7 +3,7 @@ export const ICON_PATHS = {
   lage: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   ursache: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14zM20 20l-4-4',
   versuch: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',
-  kampf: 'M5 5l14 14M19 5L5 19',
+  kampf: 'M4 4l10 10M11 17l6-6M15.5 15.5L19 19M19 19l1.5 1.5M20 4L10 14M13 17l-6-6M8.5 15.5L5 19M5 19l-1.5 1.5',
   laeufe: 'M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16zM12 8v4l3 2',
   help: 'M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01',
   chevron: 'M9 6l6 6-6 6',

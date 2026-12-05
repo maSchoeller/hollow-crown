@@ -124,7 +124,10 @@ describe('findings', () => {
     expect(f).toHaveLength(MAX_FINDINGS);
     expect(f.map((x) => x.kind)).toEqual(['offTarget', 'stale', 'attrition', 'uncertain']);
     expect(f[1]!.value).toEqual({ amount: 3, unit: 'days' });
-    expect(buildFindings({ cells: heavy.slice(0, 2), stale: false })).toEqual([]);
+    // a free slot shows attrition even from one cell, named in the sentence
+    const few = buildFindings({ cells: heavy.slice(0, 1), stale: false });
+    expect(few.map((x) => x.kind)).toEqual(['attrition']);
+    expect(findingText(few[0]!, (id) => id)).toEqual({ sentence: 'Normal: h0: Siege passen, aber viele Ausfälle', value: '1 Mission' });
   });
   it('words a row from the structure', () => {
     const name = (id: string) => (id === 'm2' ? 'Asche über Erlbach' : id);

@@ -28,7 +28,7 @@ export interface LageInspectorProps {
 }
 
 const glyphOf = (c: CellInfo, size: number) => <Glyph state={c.state.key} {...(c.state.lean ? { lean: c.state.lean } : {})} {...(c.attrition ? { attrition: true } : {})} size={size} label={false} />;
-const downsLine = (c: CellInfo): string => `${num(c.cell.stats.downsAvg)} ${WORD.downs}`;
+const downsLine = (c: CellInfo): string => `${num(c.cell.stats.downsAvg)} ${WORD.downs} ${LAGE.perBattle}`;
 const rate = (c: CellInfo): string => (c.cell.stats.arrived > 0 ? pct(c.cell.stats.winRate) : LAGE.noRate);
 
 export function LageInspector({ meta, selected, missing, grid, player, byPlayer, hrefFor, onClear }: LageInspectorProps) {

@@ -1,7 +1,7 @@
 /** The value an override line replaces, read from the content the builder already loaded (`/__lab/api/content`). Pure. */
 import type { ContentView } from '../../../lab/balanceApi';
 import { parseOverride, parsePath } from '../../../lab/balanceOverrides';
-import { handEdit } from './abKnobs';
+import { handEdit } from './versuchKnobs';
 
 type Balance = ContentView['balance'];
 

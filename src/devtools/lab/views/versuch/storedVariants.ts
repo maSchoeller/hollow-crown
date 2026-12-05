@@ -13,10 +13,3 @@ export const loadVariants = (): StoredVariant[] => {
   }
 };
 export const saveVariant = (v: StoredVariant) => localStorage.setItem(VARIANTS, JSON.stringify([v, ...loadVariants().filter((x) => x.id !== v.id)].slice(0, 20)));
-
-export const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^\w.-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60);

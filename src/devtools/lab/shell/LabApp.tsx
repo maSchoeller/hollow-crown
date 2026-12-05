@@ -56,6 +56,19 @@ export function LabApp() {
     addEventListener('lab:newrun', on);
     return () => removeEventListener('lab:newrun', on);
   }, []);
+  // another view starts at the top (the scroll position of the old one does not carry over); a selection inside a view keeps it
+  useEffect(() => {
+    document.getElementById('lab-content')?.scrollTo(0, 0);
+  }, [route.view]);
+  // an old address named its cell by key: Lage and Ursache take mission, difficulty and player from it (Kampf reads the key itself)
+  const cellKey = route.extra.cell;
+  const readyRun = data.gate.kind === 'ready' ? data.gate.run : undefined;
+  useEffect(() => {
+    if (!cellKey || !readyRun || (route.view !== 'lage' && route.view !== 'ursache')) return;
+    const c = readyRun.exp.cells.find((x) => x.key === cellKey);
+    const rest = Object.fromEntries(Object.entries(route.extra).filter(([k]) => k !== 'cell'));
+    navigate({ ...(c ? { mission: c.axes.node, difficulty: c.axes.difficulty, player: c.axes.player } : {}), extra: rest }, { replace: true });
+  }, [cellKey, readyRun, route.view]);
   // every selection lives in the address: a route without a run gets the chosen one
   useEffect(() => {
     if (!route.run && data.runId) navigate({ run: data.runId }, { replace: true });

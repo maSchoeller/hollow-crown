@@ -6,7 +6,7 @@
 import { useState } from 'preact/hooks';
 import type { ExperimentListEntry } from '../../../../lab/balanceApi';
 import { api, experimentResource, jobsResource, pollSoon, useResource } from '../../data';
-import { activeJobs, answerLine, failedJob, newestFirst, recomputeRequest, runStatus, summarize, whenWords } from '../../model/laeufe';
+import { activeJobs, answerLine, failedJob, newestFirst, recomputeRequest, runStatus, shownCaption, summarize, whenWords } from '../../model/laeufe';
 import { requestNewRun } from '../../requestRun';
 import type { ViewProps } from '../../shell/contract';
 import { LAEUFE } from '../../strings/laeufe';
@@ -61,17 +61,19 @@ export function Laeufe({ experiments, meta, run, hrefFor, navigate }: ViewProps)
   const failed = failedJob(list);
   const runs = newestFirst(experiments);
   const now = Date.now();
+  const shownStatus = run ? runStatus(run.entry, meta) : undefined;
+  const summary = summarize(runs, list, meta, shownStatus === 'stale' ? 'stale' : shownStatus === 'current' ? 'current' : undefined);
 
   return (
     <>
-      <RunInspector run={run} meta={meta} lageHref={hrefFor({ view: 'lage' })} busy={!!run && busy === run.id} onRecompute={() => run && void recompute(run.entry)} />
+      <RunInspector run={run} meta={meta} lageHref={hrefFor({ view: 'lage' })} kampfHref={hrefFor({ view: 'kampf', ...(run ? { run: run.entry.id } : {}), from: 'laeufe' })} busy={!!run && busy === run.id} onRecompute={() => run && void recompute(run.entry)} />
       {!runs.length && !active.length ? (
         <EmptyState title={LAEUFE.emptyTitle} text={LAEUFE.emptyText} action={<Button variant="primary" onClick={() => requestNewRun('overview')}>{WORD.startRun}</Button>} />
       ) : (
         <div class="lf">
           <header class="lf-head">
-            <h1 class="t-large">{answerLine(summarize(runs, list, meta))}</h1>
-            <p class="t-muted">{run ? LAEUFE.shownRun(run.entry.title) : LAEUFE.noneShown}</p>
+            <h1 class="t-large">{answerLine(summary)}</h1>
+            <p class="t-muted">{shownCaption(summary, run?.entry.title)}</p>
           </header>
 
           {problem && (

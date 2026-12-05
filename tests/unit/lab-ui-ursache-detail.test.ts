@@ -34,7 +34,7 @@ describe('rounds, side goals, army, runs', () => {
 
   it('puts army and enemy side by side', () => {
     const rows = armyRows(cellOf('m1_3', 'hard'));
-    expect(rows.map((r) => r.label)).toEqual(['Figuren', 'Ø Stufe', 'Stärke']);
+    expect(rows.map((r) => r.label)).toEqual(['Figuren', 'Ø Stufe', 'Kampfkraft']);
     expect(rows[1]!.army).toMatch(/^\d+,\d \(erwartet \d+\)$/);
   });
 

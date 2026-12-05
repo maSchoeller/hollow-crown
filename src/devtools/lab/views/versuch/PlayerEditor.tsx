@@ -1,6 +1,6 @@
 /** Editor "Spielertyp vergleichen": the same cells played by another simulated player type, optionally with single behaviour values changed. */
 import type { LabMeta, StyleValue } from '../../../../lab/balanceApi';
-import { KnobChoice, knobDefaultText } from '../../KnobChoice';
+import { KnobChoice, knobDefaultText } from './KnobChoice';
 import { num } from '../../format';
 import type { PlayerChange } from '../../model/versuchDraft';
 import { VERSUCH } from '../../strings/versuch';

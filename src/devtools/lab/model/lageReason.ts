@@ -21,9 +21,9 @@ export function reasonSentence(info: CellInfo): string {
     case 'passt':
       return info.attrition ? REASON.passtBleeds(win, num(stats.downsAvg)) : REASON.passt(win, band);
     case 'zuLeicht':
-      return REASON.tooEasy(win, band) + level + (flags.includes('downs:high') ? REASON.downsHigh(num(stats.downsAvg)) : '');
+      return `${REASON.tooEasy(win, band)}${level}${flags.includes('downs:high') ? REASON.downsHigh(num(stats.downsAvg)) : ''}.`;
     case 'zuSchwer':
-      return REASON.tooHard(win, band) + level;
+      return `${REASON.tooHard(win, band)}${level}.`;
     case 'unsicher':
       return info.state.lean === 'easy' ? REASON.unsureEasy(win, band) : REASON.unsureHard(win, band);
     case 'kaumErreicht':
@@ -41,8 +41,8 @@ export function cellMetrics(info: CellInfo): MetricItem[] {
   const dash = LAGE.noRate;
   return [
     { value: nothing ? dash : pct(stats.winRate), label: WORD.wins, ...(band ? { note: LAGE.targetWord(band) } : {}) },
-    { value: nothing ? dash : num(stats.downsAvg), label: WORD.downs },
-    { value: nothing || stats.deathsAvg === undefined ? dash : num(stats.deathsAvg), label: WORD.deaths },
+    { value: nothing ? dash : num(stats.downsAvg), label: WORD.downs, note: LAGE.perBattle },
+    { value: nothing || stats.deathsAvg === undefined ? dash : num(stats.deathsAvg), label: WORD.deaths, note: LAGE.perBattle },
     { value: nothing || stats.turns.p50 === null ? dash : String(stats.turns.p50), label: WORD.rounds },
   ];
 }

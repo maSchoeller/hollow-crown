@@ -20,7 +20,7 @@
 .ve select:hover, .ve input[type='text']:hover, .ve textarea:hover { background: var(--fill-strong); }
 .ve textarea { min-height: 96px; padding: var(--space-3); resize: vertical; }
 .ve ::placeholder { color: var(--text-2); }
-.ve-mono { font: 12px/16px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.ve-mono { font: var(--fs-caption) / var(--lh-caption) var(--font-mono); }
 .ve-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .ve-check { width: 20px; height: 20px; margin: var(--space-2) 0; accent-color: var(--accent); }
 .ve-slider { display: flex; align-items: center; gap: var(--space-3); min-height: var(--hit); }

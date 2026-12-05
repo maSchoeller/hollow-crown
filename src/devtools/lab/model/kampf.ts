@@ -45,6 +45,16 @@ export function findBattleCell(exp: ExperimentResult, sel: Partial<BattleSelecti
   return battleCells(exp).find((c) => c.axes.node === sel.mission && c.axes.difficulty === sel.difficulty && c.axes.player === sel.player);
 }
 
+/** The cell with the lowest win rate among the reference player's reached cells: where a first look at a battle is worth most. */
+export function worstCell(exp: ExperimentResult, reference?: string): BattleSelection | undefined {
+  const cells = battleCells(exp).filter((c) => c.stats.arrived > 0);
+  const mine = cells.filter((c) => c.axes.player === reference);
+  const pool = mine.length ? mine : cells;
+  let worst: CellResult | undefined;
+  for (const c of pool) if (!worst || c.stats.winRate < worst.stats.winRate) worst = c;
+  return worst ? { mission: worst.axes.node, difficulty: worst.axes.difficulty, player: worst.axes.player } : undefined;
+}
+
 /** The battles of a cell in run order. */
 export function battleRows(cell: CellResult): BattleRow[] {
   return cell.runs
@@ -137,7 +147,7 @@ export function defeatLine(reason: string | undefined, units: ReadonlyArray<Pick
 
 export interface BattleFacts {
   rounds: number;
-  /** player units that went down or died (once per unit fall) */
+  /** every drop to 0 HP of a player unit, as the run row of Ursache counts it (a unit saved and downed again counts again) */
   downs: number;
   /** of those, how many died */
   deaths: number;
@@ -145,8 +155,7 @@ export interface BattleFacts {
 }
 
 export function battleFacts(rec: BattleRecord): BattleFacts {
-  const falls = rec.summary.losses.filter((l) => !l.afterDown);
-  return { rounds: rec.turns, downs: falls.length, deaths: rec.summary.losses.filter((l) => l.kind === 'died').length, foesAtEnd: rec.summary.foesAliveAtEnd };
+  return { rounds: rec.turns, downs: rec.row.downs, deaths: rec.summary.losses.filter((l) => l.kind === 'died').length, foesAtEnd: rec.summary.foesAliveAtEnd };
 }
 
 /** Short badge of a unit token: its first letter, plus the digits a generic unit carries (`Bandit h3` becomes `B3`). */

@@ -50,6 +50,8 @@ export function roundStarts(frames: readonly Frame[]): RoundStart[] {
 
 export interface LogRow {
   frame: number;
+  /** last frame the row stands for (more than `frame` for a folded row of waiting units) */
+  last: number;
   round: number;
   /** the first row of a round carries its number */
   firstOfRound: boolean;
@@ -62,15 +64,36 @@ export interface LogRow {
   mistake: boolean;
 }
 
-/** One row per frame; the round is meant for the first column. `isMistake` comes from the caller (it lives in `lab/describe`). */
-export function logRows(frames: readonly Frame[], emptyText: string, isMistake: (f: Frame) => boolean): LogRow[] {
+/** A step in which a unit of the other sides is up and does nothing: "X ist am Zug" or "X ist am Zug und wartet", with no further line. */
+const isIdleStep = (f: Frame): boolean => !f.decision && f.text.length <= 1 && /ist am Zug( und wartet)?$/.test(f.text[0] ?? '');
+
+/**
+ * One row per frame; the round is meant for the first column. `isMistake` comes from the caller (it lives in `lab/describe`).
+ * With `waiting`, consecutive idle steps of one round fold into one row ("3 Gegner warten"); the row covers the frames `frame` to `last`.
+ */
+export function logRows(frames: readonly Frame[], emptyText: string, isMistake: (f: Frame) => boolean, waiting?: (n: number) => string): LogRow[] {
+  const out: LogRow[] = [];
   let prevRound = -1;
-  return frames.map((f) => {
+  for (let i = 0; i < frames.length; i++) {
+    const f = frames[i]!;
+    let end = i;
+    if (waiting && isIdleStep(f)) while (end + 1 < frames.length && isIdleStep(frames[end + 1]!) && frames[end + 1]!.turn === f.turn) end++;
+    const folded = waiting && isIdleStep(f);
     const lines = f.text.length ? f.text : [emptyText];
-    const row: LogRow = { frame: f.index, round: f.turn, firstOfRound: f.turn !== prevRound, team: f.team, head: lines[0] ?? emptyText, detail: lines.slice(1), mistake: isMistake(f) };
+    out.push({
+      frame: f.index,
+      last: frames[end]!.index,
+      round: f.turn,
+      firstOfRound: f.turn !== prevRound,
+      team: f.team,
+      head: folded ? waiting(end - i + 1) : (lines[0] ?? emptyText),
+      detail: folded ? [] : lines.slice(1),
+      mistake: isMistake(f),
+    });
     prevRound = f.turn;
-    return row;
-  });
+    i = end;
+  }
+  return out;
 }
 
 export const unitByUid = (rec: BattleRecord): Map<string, RecordUnit> => new Map(rec.units.map((u) => [u.uid, u]));

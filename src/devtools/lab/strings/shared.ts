@@ -1,13 +1,33 @@
 /**
  * Visible text shared by several views and by the shell. German, sentence case, the owner's words
  * (Siege, Ausfälle, Tote, Runden, Lauf). A view's own text lives in `strings/<view>.ts`.
- * Reusable pieces of the old `text.ts` are re-exported here; new code imports from `strings/`, never from `text.ts`.
  */
 import type { Difficulty } from '../../../core';
 import type { StateKey } from '../model/state';
 
-export { armyName, defeatReasonText, FLAG_TEXT, OBJECT_STATES, OUTCOME_WORDS, sideName } from '../text';
 export { dateTime, num, pct, pctRange, plural } from '../format';
+
+/** German name of an army label (`armyLabel` in src/lab/balanceSpec.ts): `campaign`, `campaign:<profile>`, `chain`, `fresh`; `E+1` / `L5` stay. */
+export function armyName(id: string): string {
+  if (id === 'campaign') return 'Kampagnen-Armee';
+  if (id.startsWith('campaign:')) return `Kampagnen-Armee (${id.slice(9)})`;
+  if (id.startsWith('chain')) return `Kettenarmee${id.slice(5)}`;
+  if (id === 'fresh') return 'frische Truppe';
+  return id;
+}
+
+/** The sentences of the Lage answer line that are no state words. */
+export const ANSWER = { noData: 'Keine Daten für diesen Spieler.', allFine: 'Alles im Ziel.', and: 'und', passes: 'passt', pass: 'passen' } as const;
+
+/** Text of the data layer and the reader of old files. */
+export const DATA = {
+  serverDown: 'Der Dev-Server antwortet nicht. Läuft „pnpm dev“?',
+  oldFormat: 'Altes Datenformat',
+  oldFormatText: 'dieser Lauf stammt aus einer früheren Version des Labors und lässt sich nicht lesen. Bitte neu rechnen.',
+} as const;
+
+/** The words of a style knob's default. */
+export const KNOB_WORDS = { unset: 'ungesetzt', yes: 'ja', no: 'nein' } as const;
 
 export const PRODUCT = 'Balancing-Labor';
 
@@ -63,6 +83,8 @@ export const GLOSSARY = {
   title: 'Zeichen und Begriffe',
   states: 'Zustand einer Zelle',
   terms: 'Begriffe',
+  leanEasy: 'eher zu leicht',
+  leanHard: 'eher zu schwer',
   downs: ['Ausfälle', 'Wie oft eine Figur des Trupps im Kampf auf 0 Lebenspunkte fällt, auch wenn sie später gerettet wird.'],
   deaths: ['Tote', 'Figuren, die im Kampf endgültig sterben.'],
   wins: ['Siege', 'Anteil der Kämpfe, die der Trupp gewinnt, gemessen am Ziel der Schwierigkeit.'],

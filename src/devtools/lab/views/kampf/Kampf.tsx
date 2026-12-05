@@ -5,7 +5,7 @@
  */
 import type { ViewProps } from '../../shell/contract';
 import { InspectorSlot } from '../../shell/slots';
-import { battleRows, completeSelection, findBattleCell, seedAfterChange, type BattleSelection } from '../../model/kampf';
+import { battleRows, completeSelection, findBattleCell, seedAfterChange, worstCell, type BattleSelection } from '../../model/kampf';
 import { KAMPF } from '../../strings/kampf';
 import { SHELL, WORD } from '../../strings/shared';
 import { requestNewRun } from '../../requestRun';
@@ -25,7 +25,8 @@ export function Kampf(view: ViewProps) {
   }
   const { exp } = run;
   const named = route.extra.cell ? exp.cells.find((c) => c.key === route.extra.cell) : undefined;
-  const want: Partial<BattleSelection> = named ? { mission: named.axes.node, difficulty: named.axes.difficulty, player: named.axes.player } : { mission: route.mission, difficulty: route.difficulty, player: route.player };
+  // nothing named in the address: start at the hardest-hit cell, that is where a battle is worth watching
+  const want: Partial<BattleSelection> = named ? { mission: named.axes.node, difficulty: named.axes.difficulty, player: named.axes.player } : route.mission ? { mission: route.mission, difficulty: route.difficulty, player: route.player } : (worstCell(exp, run.reference) ?? {});
   const sel = completeSelection(exp, meta, want, run.reference);
   if (!sel) return <EmptyState title={KAMPF.noBattles.title} text={KAMPF.noBattles.text} action={<ButtonLink href={view.hrefFor({ view: 'laeufe' })}>{WORD.runs}</ButtonLink>} />;
   const cell = named ?? findBattleCell(exp, sel);
@@ -47,7 +48,7 @@ export function Kampf(view: ViewProps) {
     return (
       <div class="kampf">
         <InspectorSlot>
-          <p class="t-muted">{KAMPF.inspector.nobody}</p>
+          <p class="t-muted">{KAMPF.inspector.pickerHint}</p>
         </InspectorSlot>
         <section class="kempty">
           <h1 class="t-large">{KAMPF.picker.title}</h1>

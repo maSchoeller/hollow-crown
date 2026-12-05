@@ -25,4 +25,4 @@
 .rs-note { margin-left: var(--space-2); font-size: var(--fs-caption); color: var(--text-2); }
 
 .rs-size { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--sep); margin-top: var(--space-2); }
-.rs-problem { color: var(--state-hard-text); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.rs-problem { color: var(--text); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }

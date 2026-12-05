@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ContentView } from '../../src/lab/balanceApi';
 import type { BattleRecord } from '../../src/lab/balanceTypes';
 import { aggregateWhy } from '../../src/lab/whyAggregate';
-import { applyArmy, buildVariantInput, emptyArmy, emptyVariant, handEdit, variantLines } from '../../src/devtools/lab/views/abKnobs';
+import { applyArmy, buildVariantInput, emptyArmy, emptyVariant, handEdit, variantLines } from '../../src/devtools/lab/model/versuchKnobs';
 import { readBalanceView, readMapView } from '../../tools/balance/ui/contentView';
 import { loadContentWithOverrides } from '../../tools/simOverrides';
 

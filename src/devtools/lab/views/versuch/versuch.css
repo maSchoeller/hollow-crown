@@ -4,4 +4,4 @@
 .vs-measure { display: flex; align-items: flex-start; gap: var(--space-4); }
 .vs-measure .button { flex: none; }
 .vs-measure-note { flex: 1; min-width: 0; padding-top: var(--space-3); }
-.vs-errors { list-style: none; padding: 0; display: grid; gap: var(--space-1); color: var(--state-hard-text); }
+.vs-errors { list-style: none; padding: 0; display: grid; gap: var(--space-1); color: var(--text); font-weight: var(--fw-semibold); }

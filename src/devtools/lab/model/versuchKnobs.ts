@@ -5,6 +5,7 @@
 import type { ContentUnit, ContentView, PatchOpInfo } from '../../../lab/balanceApi';
 import { overrideToString, parseOverride } from '../../../lab/balanceOverrides';
 import { cellLabel } from '../../../lab/balanceSpec';
+import { ENEMY_KNOBS } from '../strings/versuch';
 import type { ArmyPatch, ArmySource, CellSpec, ExperimentInput } from '../../../lab/balanceTypes';
 
 export const DIFFS = ['easy', 'normal', 'hard'] as const;
@@ -12,30 +13,18 @@ export const BALANCE = 'core/balance';
 
 export interface DiffKnob {
   key: string;
-  label: string;
-  hint: string;
   type: 'number' | 'list' | 'choice' | 'bool';
-  options?: Array<{ value: string; label: string }>;
 }
 
+/** The knobs of `balance.yaml difficulty.<d>`: keys and types only; their words are `ENEMY_KNOBS` and `ENEMY_CHOICES` in `strings/versuch.ts`. */
 export const DIFF_KNOBS: DiffKnob[] = [
-  { key: 'enemyStatPercent', label: 'Gegner-Werte in Prozent', hint: 'Alle Werte der Gegner werden um diesen Prozentsatz verändert (−15 = schwächer, +15 = stärker).', type: 'number' },
-  { key: 'enemyLevelBonus', label: 'Gegner-Stufenbonus je Akt', hint: 'Zahlen mit Komma getrennt, eine je Akt: die erste gilt in Akt 1, die zweite in Akt 2. Der Bonus wird auf die Stufe der Gegner gerechnet.', type: 'list' },
-  {
-    key: 'aiFinishDowned',
-    label: 'Gegner erledigen Niedergestreckte',
-    hint: 'Ob Gegner eine am Boden liegende Figur angreifen: nie, nur wenn nichts anderes möglich ist (Rückfall) oder bevorzugt.',
-    type: 'choice',
-    options: [
-      { value: 'never', label: 'nie' },
-      { value: 'fallback', label: 'nur im Notfall' },
-      { value: 'prefer', label: 'bevorzugt' },
-    ],
-  },
-  { key: 'aiDangerAware', label: 'Gegner-KI meidet Gefahr', hint: 'Die Gegner-KI zieht bedrohte Felder ab, wenn sie Angriffe wählt (vorsichtiger, schwerer zu fangen).', type: 'bool' },
-  { key: 'aiSpreadTargets', label: 'Gegner verteilen Angriffe', hint: 'Ein Ziel, das in dieser Gegnerphase schon angegriffen wurde, wird für die Gegner-KI unattraktiver (aus = Fokusfeuer); ein sicherer Kill bleibt erlaubt.', type: 'bool' },
-  { key: 'ambushReinforcements', label: 'Hinterhalt-Verstärkung', hint: 'Verstärkungswellen können als Überraschung erscheinen statt angekündigt zu werden.', type: 'bool' },
-  { key: 'enemyAffixes', label: 'Gegner mit Eigenschaften', hint: 'Gegner tragen zufällige Zusatzeigenschaften (Affixe).', type: 'bool' },
+  { key: 'enemyStatPercent', type: 'number' },
+  { key: 'enemyLevelBonus', type: 'list' },
+  { key: 'aiFinishDowned', type: 'choice' },
+  { key: 'aiDangerAware', type: 'bool' },
+  { key: 'aiSpreadTargets', type: 'bool' },
+  { key: 'ambushReinforcements', type: 'bool' },
+  { key: 'enemyAffixes', type: 'bool' },
 ];
 
 export interface UnitEdit {
@@ -100,13 +89,13 @@ export function variantLines(v: VariantState, balance: ContentView['balance'] | 
       if (knob.type === 'number') {
         value = num(String(raw));
         if (value === undefined) {
-          errors.push(`${knob.label} (${d}): „${String(raw)}“ ist keine Zahl.`);
+          errors.push(`${ENEMY_KNOBS[knob.key]?.label ?? knob.key} (${d}): „${String(raw)}“ ist keine Zahl.`);
           continue;
         }
       } else if (knob.type === 'list') {
         const parts = String(raw).split(/[,;\s]+/).filter(Boolean).map((x) => num(x));
         if (!parts.length || parts.some((x) => x === undefined)) {
-          errors.push(`${knob.label} (${d}): Zahlen mit Komma getrennt eingeben, z. B. 0, 3.`);
+          errors.push(`${ENEMY_KNOBS[knob.key]?.label ?? knob.key} (${d}): Zahlen mit Komma getrennt eingeben, z. B. 0, 3.`);
           continue;
         }
         value = parts;
@@ -266,3 +255,11 @@ export function handEdit(line: string): string {
 }
 
 export { overrideToString };
+
+/** A file-name safe form of a variant's name. */
+export const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\w.-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);

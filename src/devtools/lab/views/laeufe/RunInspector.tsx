@@ -12,11 +12,13 @@ export interface RunInspectorProps {
   run: ActiveRun | undefined;
   meta: LabMeta;
   lageHref: string;
+  /** the Kampf picker for this run */
+  kampfHref: string;
   busy: boolean;
   onRecompute: () => void;
 }
 
-export function RunInspector({ run, meta, lageHref, busy, onRecompute }: RunInspectorProps) {
+export function RunInspector({ run, meta, lageHref, kampfHref, busy, onRecompute }: RunInspectorProps) {
   if (!run) {
     return (
       <InspectorSlot>
@@ -54,6 +56,9 @@ export function RunInspector({ run, meta, lageHref, busy, onRecompute }: RunInsp
           )}
           <ButtonLink variant="secondary" block href={lageHref}>
             {LAEUFE.openLage}
+          </ButtonLink>
+          <ButtonLink variant="secondary" block href={kampfHref}>
+            {LAEUFE.openKampf}
           </ButtonLink>
         </div>
       </div>

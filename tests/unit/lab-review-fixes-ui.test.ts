@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { isLoopbackAddress, JobQueue } from '../../tools/balance/api';
 import { normalizeExperiment, OldFormatError } from '../../src/devtools/lab/normalize';
-import { armyName, defeatReasonText, sideName } from '../../src/devtools/lab/text';
-import { currentValue, handEditWithOld } from '../../src/devtools/lab/views/abCurrent';
+import { armyName } from '../../src/devtools/lab/strings/shared';
+import { currentValue, handEditWithOld } from '../../src/devtools/lab/model/versuchCurrent';
 import type { CellResult, ExperimentResult } from '../../src/lab/balanceTypes';
 
 const v = (status: CellResult['verdict']['status'], flags: string[]): CellResult['verdict'] => ({ corridor: { downsChecked: false }, status, flags });
@@ -22,19 +22,11 @@ describe('old experiment files', () => {
 });
 
 describe('German words', () => {
-  it('maps the engine defeat reasons', () => {
-    expect(defeatReasonText('turns')).toBe('Rundengrenze erreicht');
-    expect(defeatReasonText('company')).toBe('ganze Truppe gefallen');
-    expect(defeatReasonText('avatar')).toBe('Rhen gefallen (muss überleben)');
-    expect(defeatReasonText('h1', () => 'Hauptmann')).toBe('Hauptmann gefallen (muss überleben)');
-  });
 
   it('translates army kinds and side objectives', () => {
     expect(armyName('campaign')).toBe('Kampagnen-Armee');
     expect(armyName('campaign:novice')).toBe('Kampagnen-Armee (novice)');
     expect(armyName('E+1')).toBe('E+1');
-    expect(sideName('s_ysolde')).toBe('ysolde');
-    expect(sideName('s_villages')).toBe('Dörfer besucht');
   });
 });
 

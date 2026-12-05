@@ -1,8 +1,8 @@
 /** From the draft to a run request, and from the address to what the Versuch view shows. Pure. */
 import type { ContentView, JobInfo, LabMeta, RunRequest } from '../../../lab/balanceApi';
 import type { ArmySource, CellSpec, ExperimentInput, ExperimentResult, PlayerSpec } from '../../../lab/balanceTypes';
-import { applyArmy, armyChanged, buildVariantInput, NOTE_PREFIX, variantLines } from '../views/abKnobs';
-import { slug } from '../views/abVariants';
+import { applyArmy, armyChanged, buildVariantInput, NOTE_PREFIX, variantLines } from './versuchKnobs';
+import { slug } from './versuchKnobs';
 import type { LabRoute } from './route';
 import type { Draft, PlayerChange } from './versuchDraft';
 import { runHasPlayer } from './versuchResult';

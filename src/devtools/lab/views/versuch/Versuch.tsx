@@ -21,7 +21,7 @@ import { Button } from '../../ui/Button';
 import { Disclosure } from '../../ui/Disclosure';
 import { ListRow } from '../../ui/ListRow';
 import { EmptyState, ErrorState, LoadingState } from '../../ui/States';
-import { loadVariants, saveVariant } from '../abVariants';
+import { loadVariants, saveVariant } from './storedVariants';
 import { ChangeList } from './ChangeList';
 import { ChangeSheet } from './ChangeSheet';
 import { MeasureStatus } from './MeasureStatus';

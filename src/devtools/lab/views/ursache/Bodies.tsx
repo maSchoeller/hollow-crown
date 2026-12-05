@@ -9,7 +9,7 @@ export function RoundsBody({ cell }: { cell: CellResult }) {
   return (
     <div class="uc-body">
       <p>{roundsSentence(cell)}</p>
-      <RoundBars dist={cell.stats.turns.dist} mark={cell.stats.turns.p50} unit={ROUNDS.unit} subject={ROUNDS.subject} empty={ROUNDS.empty} />
+      <RoundBars dist={cell.stats.turns.dist} mark={cell.stats.turns.p50} unit={ROUNDS.unit} subject={ROUNDS.subject} empty={ROUNDS.empty} caption={ROUNDS.axis} />
     </div>
   );
 }
@@ -51,6 +51,7 @@ export function ArmyBody({ cell }: { cell: CellResult }) {
           ))}
         </tbody>
       </table>
+      <p class="t-caption t-muted">{ARMY.powerNote}</p>
       {cell.enemy.note && <p class="t-caption t-muted">{ARMY.note}</p>}
     </div>
   );

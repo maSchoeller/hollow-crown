@@ -23,7 +23,7 @@ export function Log({ rows, current, onJump }: { rows: readonly LogRow[]; curren
       </div>
       <ol class="klog-list" ref={list}>
         {rows.map((r) => {
-          const on = r.frame === current;
+          const on = current >= r.frame && current <= r.last;
           return (
             <li key={r.frame} class={`klog-item${r.firstOfRound ? ' klog-item-first' : ''}`}>
               <button type="button" class={`klog-row${on ? ' klog-row-on' : ''}`} aria-current={on ? 'step' : undefined} onClick={() => onJump(r.frame)}>

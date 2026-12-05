@@ -104,7 +104,7 @@ export function BattleScreen({ view, exp, cell, sel, seed, onField, onRun, onCho
 
   const tiles = useMemo(() => (rec ? tilesAt(rec, frameNo) : []), [rec, frameNo]);
   const objects = useMemo(() => (rec ? objectStatesAt(rec, frameNo) : new Map<string, string>()), [rec, frameNo]);
-  const rows = useMemo(() => (rec ? logRows(rec.frames, KAMPF.log.noEvents, (f) => !!f.decision && isMistake(f.decision)) : []), [rec]);
+  const rows = useMemo(() => (rec ? logRows(rec.frames, KAMPF.log.noEvents, (f) => !!f.decision && isMistake(f.decision), KAMPF.log.waiting) : []), [rec]);
 
   const summary = KAMPF.head.where(missionName(meta, sel.mission), DIFFICULTY_LABEL[sel.difficulty], playerName(meta, sel.player), row?.number ?? seed);
   const back = route.from;

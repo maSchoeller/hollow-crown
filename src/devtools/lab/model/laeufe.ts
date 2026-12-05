@@ -92,15 +92,18 @@ export interface RunsSummary {
   stale: number;
   running: number;
   queued: number;
+  /** status of the run the views show; with several runs the answer leads with it */
+  shown?: 'current' | 'stale';
 }
 
-export function summarize(experiments: ExperimentListEntry[], jobs: JobInfo[], meta: LabMeta | undefined): RunsSummary {
+export function summarize(experiments: ExperimentListEntry[], jobs: JobInfo[], meta: LabMeta | undefined, shown?: 'current' | 'stale'): RunsSummary {
   const active = activeJobs(jobs);
   return {
     total: experiments.length,
     stale: experiments.filter((e) => runStatus(e, meta) === 'stale').length,
     running: active.filter((j) => j.state === 'running').length,
     queued: active.filter((j) => j.state === 'queued').length,
+    ...(shown ? { shown } : {}),
   };
 }
 
@@ -111,8 +114,15 @@ export function answerLine(s: RunsSummary): string {
   if (s.running && s.queued) parts.push(LAEUFE.answerQueued(s.queued));
   else if (s.queued) parts.push(LAEUFE.answerOnlyQueued(s.queued));
   if (!s.total) return parts.length ? parts.join(' ') : LAEUFE.answerNone;
-  parts.push(s.stale ? LAEUFE.answerStale(s.stale, s.total) : LAEUFE.answerAllCurrent(s.total));
+  if (s.shown && s.total > 1) parts.push(s.shown === 'stale' ? LAEUFE.answerShownStale : LAEUFE.answerShownCurrent);
+  else parts.push(s.stale ? LAEUFE.answerStale(s.stale, s.total) : LAEUFE.answerAllCurrent(s.total));
   return parts.join(' ');
+}
+
+/** The caption under the answer: the shown run, and how many of the others are stale (only when the answer leads with the shown run). */
+export function shownCaption(s: RunsSummary, title: string | undefined): string {
+  const head = title ? LAEUFE.shownRun(title) : LAEUFE.noneShown;
+  return s.shown && s.total > 1 && s.stale ? `${head} · ${LAEUFE.answerStale(s.stale, s.total)}` : head;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 /** The result under the answer sentence: the before/after matrix, the two actions, and level 3 (override lines, every cell by effect) behind disclosures. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ContentView } from '../../../../lab/balanceApi';
-import { handEditWithOld } from '../abCurrent';
+import { handEditWithOld } from '../../model/versuchCurrent';
 import { num } from '../../format';
 import { byEffect, copyText, type MatrixLayout, type Pairing, type VariantChanges } from '../../model/versuchResult';
 import { DIFFICULTY_LABEL, STATE_WORD, WORD } from '../../strings/shared';
@@ -32,18 +32,26 @@ export interface ResultPanelProps {
 
 function CopyButton({ text }: { text: string }) {
   const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = () => {
-    void navigator.clipboard?.writeText(text).then(() => {
-      setDone(true);
+    const flash = (ok: boolean) => {
+      setDone(ok);
+      setFailed(!ok);
       clearTimeout(timer.current);
-      timer.current = setTimeout(() => setDone(false), 1500);
-    });
+      timer.current = setTimeout(() => {
+        setDone(false);
+        setFailed(false);
+      }, 1500);
+    };
+    // no clipboard on a non-secure address, or the permission was denied: say so instead of staying silent
+    if (!navigator.clipboard) return flash(false);
+    navigator.clipboard.writeText(text).then(() => flash(true), () => flash(false));
   };
   return (
     <Button onClick={copy} disabled={!text} aria-live="polite">
-      {done ? VERSUCH.copied : VERSUCH.copyChange}
+      {failed ? VERSUCH.copyFailed : done ? VERSUCH.copied : VERSUCH.copyChange}
     </Button>
   );
 }

@@ -6,7 +6,7 @@ import { mapContentResource, useResource } from '../../data';
 import { DIFFICULTY_LABEL } from '../../strings/shared';
 import { VERSUCH } from '../../strings/versuch';
 import { ErrorState, LoadingState } from '../../ui/States';
-import { DIFFS, type MapEdit, type UnitEdit, type VariantState } from '../abKnobs';
+import { DIFFS, type MapEdit, type UnitEdit, type VariantState } from '../../model/versuchKnobs';
 import { Field, TextInput } from './fields';
 import { Select } from '../../ui/Select';
 

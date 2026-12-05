@@ -3,7 +3,7 @@ import type { LabMeta } from '../../../../lab/balanceApi';
 import { VERSUCH } from '../../strings/versuch';
 import { Disclosure } from '../../ui/Disclosure';
 import { Segmented } from '../../ui/Segmented';
-import type { ArmyVariant, VariantState } from '../abKnobs';
+import type { ArmyVariant, VariantState } from '../../model/versuchKnobs';
 import { ChoiceSelect, Field, Group, TextInput, val } from './fields';
 
 export function ArmyEditor({ v, setV, meta }: { v: VariantState; setV: (next: VariantState) => void; meta: Pick<LabMeta, 'patchOps'> }) {

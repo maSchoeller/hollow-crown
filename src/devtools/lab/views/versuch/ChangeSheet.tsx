@@ -8,7 +8,7 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { ListRow } from '../../ui/ListRow';
 import { Sheet } from '../../ui/Sheet';
-import type { VariantState } from '../abKnobs';
+import type { VariantState } from '../../model/versuchKnobs';
 import { ArmyEditor } from './ArmyEditor';
 import { EnemyEditor } from './EnemyEditor';
 import { PlayerEditor } from './PlayerEditor';

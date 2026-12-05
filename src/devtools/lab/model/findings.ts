@@ -69,15 +69,19 @@ export function buildFindings({ cells, stale, ageDays }: FindingsInput): Finding
   }
 
   const heavy = cells.filter((c) => c.attrition).sort((a, b) => (b.cell.stats.deathsAvg ?? 0) - (a.cell.stats.deathsAvg ?? 0) || b.cell.stats.downsAvg - a.cell.stats.downsAvg);
-  if (heavy.length >= ATTRITION_CAMPAIGN_MIN_CELLS) out.push({ kind: 'attrition', severity: SEVERITY.attrition, glyph: { state: 'passt', attrition: true }, cells: heavy.map(ref), value: { amount: heavy.length, unit: 'cells' } });
+  const attrition: Finding | undefined = heavy.length ? { kind: 'attrition', severity: SEVERITY.attrition, glyph: { state: 'passt', attrition: true }, cells: heavy.map(ref), value: { amount: heavy.length, unit: 'cells' } } : undefined;
+  if (attrition && heavy.length >= ATTRITION_CAMPAIGN_MIN_CELLS) out.push(attrition);
 
   const unsure = cells.filter((c) => c.state.key === 'unsicher').sort(byGap);
-  if (unsure.length) out.push({ kind: 'uncertain', severity: SEVERITY.uncertain, glyph: { state: 'unsicher', ...(unsure[0]!.state.lean ? { lean: unsure[0]!.state.lean } : {}) }, cells: unsure.map(ref), value: { amount: unsure.length, unit: 'cells' } });
+  if (unsure.length) out.push({ kind: 'uncertain', severity: SEVERITY.uncertain, glyph: { state: 'unsicher', ...(unsure.every((c) => c.state.lean === unsure[0]!.state.lean) && unsure[0]!.state.lean ? { lean: unsure[0]!.state.lean } : {}) }, cells: unsure.map(ref), value: { amount: unsure.length, unit: 'cells' } });
 
   const few = cells.filter((c) => c.state.key === 'kaumErreicht');
   if (few.length) out.push({ kind: 'hardlyReached', severity: SEVERITY.hardlyReached, glyph: { state: 'kaumErreicht' }, cells: few.map(ref), value: { amount: few.length, unit: 'cells' } });
 
   if (stale) out.push({ kind: 'stale', severity: SEVERITY.stale, glyph: { state: 'keineDaten' }, cells: [], value: { amount: Math.max(0, Math.round(ageDays ?? 0)), unit: 'days' } });
+
+  // a free slot shows attrition from the first marked cell on
+  if (attrition && !out.includes(attrition) && out.length < MAX_FINDINGS) out.push(attrition);
 
   return out.sort((a, b) => b.severity - a.severity).slice(0, MAX_FINDINGS);
 }

@@ -7,7 +7,7 @@ import { DIFFICULTY_LABEL } from '../../strings/shared';
 import { ENEMY_CHOICES, ENEMY_KNOBS, VERSUCH } from '../../strings/versuch';
 import { Disclosure } from '../../ui/Disclosure';
 import { Segmented } from '../../ui/Segmented';
-import { DIFF_KNOBS, DIFFS, type DiffKnob, type VariantState } from '../abKnobs';
+import { DIFF_KNOBS, DIFFS, type DiffKnob, type VariantState } from '../../model/versuchKnobs';
 import { ChoiceSelect, Field, Group, TextInput } from './fields';
 
 export interface VariantEditorProps {

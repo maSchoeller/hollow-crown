@@ -87,6 +87,7 @@ export const KAMPF = {
     event: 'Geschehen',
     noEvents: '(nichts passiert)',
     mistake: 'absichtlicher Fehlgriff',
+    waiting: (n: number): string => (n === 1 ? 'Eine Figur wartet' : `${n} Figuren warten`),
   },
 
   /** the inspector */
@@ -94,6 +95,7 @@ export const KAMPF = {
     battle: 'Der Kampf',
     metrics: { rounds: 'Runden', downs: 'Ausfälle', deaths: 'Tote', foes: 'Gegner am Ende' },
     nobody: 'Keine Figur gewählt. Wähle eine Figur auf dem Brett.',
+    pickerHint: 'Wähle oben einen Lauf. Dann zeigt der Kampf seine Züge.',
     clear: 'Auswahl aufheben',
     unitLine: (cls: string, level: number, side: string): string => `${cls} · Stufe ${level} · ${side}`,
     hp: 'Lebenspunkte',
@@ -104,7 +106,7 @@ export const KAMPF = {
     fine: 'steht',
     reasonTitle: 'Warum dieser Zug',
     reasonBy: (name: string): string => `${name} zieht so, weil:`,
-    noReason: 'Dieser Schritt ist kein Zug des Trupps. Gegnerzüge haben keine Begründung.',
+    noReason: 'Gegner am Zug.',
     selectedNotActing: (name: string): string => `${name} ist in diesem Schritt nicht am Zug.`,
     showActor: 'Wer ist am Zug?',
   },

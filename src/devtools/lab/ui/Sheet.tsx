@@ -5,6 +5,16 @@ import { IconButton } from './Button';
 import { Icon } from './Icon';
 import './sheet.css';
 
+/** Where Tab goes inside a trap: the last item when Shift+Tab leaves the first, the first when Tab leaves the last, else nowhere (the browser moves on). Pure. */
+export function wrapTarget<T>(items: readonly T[], active: T | null, shift: boolean): T | undefined {
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (first === undefined || last === undefined) return undefined;
+  if (shift && active === first) return last;
+  if (!shift && active === last) return first;
+  return undefined;
+}
+
 const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
 
 /** A modal sheet over a scrim: Esc and the scrim close it, focus moves in and returns, Tab stays inside. Footer holds the actions. */
@@ -21,15 +31,10 @@ export function Sheet({ title, onClose, children, footer, width = 480 }: { title
       onClose();
     } else if (e.key === 'Tab' && box.current) {
       const items = [...box.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      if (e.shiftKey && document.activeElement === first) {
+      const target = wrapTarget(items, document.activeElement as HTMLElement | null, e.shiftKey);
+      if (target) {
         e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
+        target.focus();
       }
     }
   };

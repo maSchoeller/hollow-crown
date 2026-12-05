@@ -58,6 +58,7 @@
   --radius-l: 14px;
 
   /* type scale: large title 28, title 17, body 14, caption 12 */
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --fs-large: 28px;
   --lh-large: 34px;

@@ -145,6 +145,7 @@ export const ROUNDS = {
   same: (p: number): string => `Siege dauern ${p} Runden.`,
   typical: (lo: number, mid: number, hi: number): string => `Siege dauern meist ${lo} bis ${hi} Runden, in der Mitte ${mid}.`,
   unit: 'Runden',
+  axis: 'Unter dem Balken die Runde, darüber die Zahl der Siege in dieser Runde.',
   subject: 'der gewonnenen Kämpfe',
   empty: 'Kein gewonnener Kampf, also keine Verteilung.',
 } as const;
@@ -154,19 +155,20 @@ export const SIDE = {
   names: { s_villages: 'Dörfer besucht', villages: 'Dörfer besucht', s_fast: 'schnell fertig', fast: 'schnell fertig', s_clean: 'ohne Ausfälle', s_nodowns: 'ohne Ausfälle', s_chests: 'Truhen geöffnet', chests: 'Truhen geöffnet' } as Record<string, string>,
   fallback: (id: string): string => upperFirst(id.replace(/^s_/, '').replace(/_/g, ' ')),
   explain: 'Anteil der Kämpfe, die das Nebenziel erfüllt haben.',
-  tried: (name: string, tried: string, gaveUp: string): string => `${name}: in ${tried} der Läufe versucht, davon früh aufgegeben oder verloren ${gaveUp}.`,
+  tried: (name: string, done: string, gaveUp: string): string => `${upperFirst(name)}: in ${done} der Kämpfe geschafft, in ${gaveUp} früh aufgegeben oder verloren.`,
 } as const;
 
 export const ARMY = {
   unitsRow: 'Figuren',
   levelRow: 'Ø Stufe',
-  powerRow: 'Stärke',
+  powerRow: 'Kampfkraft',
   army: 'Armee',
   enemy: 'Gegner',
   deployed: (n: number): string => `${num(n, n % 1 ? 1 : 0)} eingesetzt`,
   enemyCount: (n: number, reinforcements: number): string => (reinforcements ? `${n} + ${reinforcements} Verstärkung` : `${n}`),
   level: (avg: number, expected: number): string => `${num(avg, 1)} (erwartet ${expected})`,
   enemyPower: (p: number, reinforcements: number, rp: number): string => (reinforcements ? `${p} (+${rp})` : `${p}`),
+  powerNote: 'Kampfkraft: ein Vergleichswert des Spiels für die Gesamtstärke einer Seite, nur zum Vergleichen von Armee und Gegner.',
   note: 'Die Gegnerzahlen sind gegen eine frische Truppe gerechnet. Leutnants wachsen mit der Armee, die echte Stufe steht links.',
 } as const;
 

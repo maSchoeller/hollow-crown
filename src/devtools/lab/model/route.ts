@@ -71,7 +71,15 @@ export function parseRoute(hash: string): ParsedRoute {
   if (seed !== null && seed !== '' && Number.isFinite(Number(seed))) route.seed = Number(seed);
   const from = q.get('from') ?? undefined;
   if (isView(from)) route.from = from;
+  if (slug === 'stufen-kurve') {
+    // the old level curve named its cell by `node` and `diff`
+    const node = q.get('node');
+    if (node && !route.mission) route.mission = node;
+    const diff = q.get('diff') ?? undefined;
+    if (isDifficulty(diff) && !route.difficulty) route.difficulty = diff;
+  }
   q.forEach((v, k) => {
+    if (slug === 'stufen-kurve' && (k === 'node' || k === 'diff')) return;
     if (!RESERVED.has(k) && v !== '') route.extra[k] = v;
   });
   const canonical = buildRoute(route);
