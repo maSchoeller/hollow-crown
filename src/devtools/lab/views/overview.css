@@ -1,3 +1,5 @@
+/* scoped to the legacy host, see ../legacy.css */
+.legacy {
 /* "Übersicht": heatmap and the cell drawer */
 .overview { display: flex; gap: 16px; align-items: flex-start; }
 .overview-main { flex: 1; min-width: 0; }
@@ -71,3 +73,5 @@ a.tile:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14); }
 .with-drawer .mrow { grid-template-columns: 70px 36px 1fr; }
 .with-drawer .mrow-st { display: none; }
 .drawer-head .btn { white-space: nowrap; align-self: flex-start; }
+
+}

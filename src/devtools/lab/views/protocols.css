@@ -1,3 +1,5 @@
+/* scoped to the legacy host, see ../legacy.css */
+.legacy {
 /* Protocol viewer and "Warum verloren?" */
 .protocols { display: grid; grid-template-columns: 260px 1fr; gap: 16px; align-items: start; }
 .pside { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
@@ -102,3 +104,5 @@
 .whybar-mean { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #222; }
 .why-weak td { background: var(--st-unsure-bg); }
 .flag { margin-left: 6px; font-size: 11px; color: var(--st-unsure-fg); font-weight: 700; }
+
+}

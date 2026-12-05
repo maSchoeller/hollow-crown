@@ -1,3 +1,5 @@
+/* scoped to the legacy host, see ../legacy.css */
+.legacy {
 /* Stufen-Kurve, Strategien, Kampagne: line charts, tables, info box, custom player panel */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .curve-title { margin: 6px 0 4px; }
@@ -87,3 +89,5 @@
 .infobox summary { cursor: pointer; }
 .infobox[open] summary { margin-bottom: 4px; }
 .infobox { font-size: 13px; }
+
+}

@@ -1,0 +1,221 @@
+/*
+ * Design tokens of the Balancing-Labor. Light and dark follow the system (prefers-color-scheme), there is no switch.
+ * Rules: colour only for state (--state-*) and the one accent; hairlines instead of boxes; text on state colours uses the
+ * separate --state-*-text tokens, all body text reaches 4.5:1 on --surface, --surface-side and --fill in both schemes.
+ */
+:root {
+  color-scheme: light;
+
+  /* surfaces */
+  --surface: #ffffff;
+  --surface-side: #f5f5f7;
+  --surface-raised: #ffffff;
+  --fill: #ececf0;
+  --fill-strong: #dcdce2;
+  --scrim: rgba(0, 0, 0, 0.35);
+  --sep: rgba(60, 60, 67, 0.2);
+
+  /* text */
+  --text: #1d1d1f;
+  --text-2: #5c5c62;
+  --text-on-accent: #ffffff;
+
+  /* the one accent (system blue) */
+  --accent: #0060c7;
+  --accent-text: #0060c7;
+  --accent-tint: rgba(0, 96, 199, 0.1);
+  --accent-fill: #0060c7;
+
+  /* state: fills for shapes (3:1 against the surface), texts for words (4.5:1) */
+  --on-state: #ffffff;
+  --state-ok: #248a3d;
+  --state-easy: #b06000;
+  --state-hard: #d92d20;
+  --state-neutral: #6e6e73;
+  --state-ok-text: #17692c;
+  --state-easy-text: #8a4b00;
+  --state-hard-text: #b42318;
+  --state-neutral-text: #5c5c62;
+  /* faint wash of a state behind a cell */
+  --state-easy-wash: rgba(176, 96, 0, 0.09);
+  --state-hard-wash: rgba(217, 45, 32, 0.09);
+  --state-ok-wash: rgba(36, 138, 61, 0.08);
+  --focus: #0060c7;
+
+  /* spacing, 8 px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 48px;
+
+  /* radii */
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+
+  /* type scale: large title 28, title 17, body 14, caption 12 */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --fs-large: 28px;
+  --lh-large: 34px;
+  --fs-title: 17px;
+  --lh-title: 24px;
+  --fs-body: 14px;
+  --lh-body: 20px;
+  --fs-caption: 12px;
+  --lh-caption: 16px;
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* sizes */
+  --hit: 44px;
+  --sidebar-w: 220px;
+  --inspector-w: 300px;
+  --toolbar-h: 64px;
+
+  /* elevation of sheets and popovers (no shadow anywhere else) */
+  --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.18);
+
+  /* focus ring */
+  --focus-ring: 2px solid var(--focus);
+  --focus-offset: 2px;
+
+  /* motion */
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #1c1c1e;
+    --surface-side: #242426;
+    --surface-raised: #2c2c2e;
+    --fill: #34343a;
+    --fill-strong: #44444b;
+    --scrim: rgba(0, 0, 0, 0.55);
+    --sep: rgba(235, 235, 245, 0.18);
+
+    --text: #f5f5f7;
+    --text-2: #a8a8ae;
+    --text-on-accent: #ffffff;
+
+    --accent: #6cb4ff;
+    --accent-text: #6cb4ff;
+    --accent-tint: rgba(108, 180, 255, 0.16);
+    --accent-fill: #0a64d6;
+
+    --on-state: #1c1c1e;
+    --state-ok: #30d158;
+    --state-easy: #ff9f0a;
+    --state-hard: #ff6961;
+    --state-neutral: #98989d;
+    --state-ok-text: #4cd964;
+    --state-easy-text: #ffb340;
+    --state-hard-text: #ff8a82;
+    --state-neutral-text: #a8a8ae;
+    --state-easy-wash: rgba(255, 159, 10, 0.14);
+    --state-hard-wash: rgba(255, 105, 97, 0.14);
+    --state-ok-wash: rgba(48, 209, 88, 0.12);
+    --focus: #6cb4ff;
+
+    --shadow-float: 0 8px 32px rgba(0, 0, 0, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
+}
+
+/* base */
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  font: var(--fw-regular) var(--fs-body) / var(--lh-body) var(--font);
+  background: var(--surface);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+#lab *,
+#lab *::before,
+#lab *::after {
+  box-sizing: border-box;
+}
+#lab h1,
+#lab h2,
+#lab h3,
+#lab h4,
+#lab p,
+#lab ul,
+#lab ol {
+  margin: 0;
+}
+#lab :focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+#lab button,
+#lab select,
+#lab input {
+  font: inherit;
+  color: inherit;
+}
+#lab button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  #lab *,
+  #lab *::before,
+  #lab *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* type helpers every view may use */
+.t-large {
+  font-size: var(--fs-large);
+  line-height: var(--lh-large);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.4px;
+}
+.t-title {
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-semibold);
+}
+.t-body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.t-caption {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  color: var(--text-2);
+}
+.t-muted {
+  color: var(--text-2);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

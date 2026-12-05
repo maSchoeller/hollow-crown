@@ -1,3 +1,5 @@
+/* scoped to the legacy host, see ../legacy.css */
+.legacy {
 /* "Stellschrauben A/B" */
 .abbuilder { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
 .abbuilder-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -54,3 +56,5 @@
 .pair-a { fill: #fff; stroke: var(--ink); stroke-width: 2; }
 .pair-b { fill: var(--accent); stroke: #fff; stroke-width: 1; }
 @media (max-width: 1400px) { .knobgrid3 { grid-template-columns: 1fr; } .matrixpick { grid-template-columns: 1fr; } }
+
+}

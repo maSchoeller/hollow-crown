@@ -1,0 +1,2 @@
+.pop { position: relative; display: inline-flex; }
+.pop-panel { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 40; max-width: calc(100vw - 32px); max-height: calc(100vh - 100px); overflow: auto; background: var(--surface-raised); border: 1px solid var(--sep); border-radius: var(--radius-m); box-shadow: var(--shadow-float); padding: var(--space-4); }

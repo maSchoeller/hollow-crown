@@ -1,0 +1,7 @@
+.disc { border-top: 1px solid var(--sep); }
+.disc-head { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; text-align: left; color: var(--text); }
+.disc-chev { display: inline-flex; color: var(--text-2); transition: transform var(--dur-fast) var(--ease); }
+.disc-chev-open { transform: rotate(90deg); }
+.disc-title { font-weight: var(--fw-semibold); }
+.disc-sum { margin-left: auto; color: var(--text-2); font-size: var(--fs-caption); }
+.disc-body { padding: var(--space-2) 0 var(--space-5) var(--space-6); }
