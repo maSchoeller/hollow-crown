@@ -1,0 +1,38 @@
+/* Läufe view: the answer line, the running jobs, the stored runs, the inspector. Tokens only, 8 px grid. */
+.lf { max-width: 720px; display: flex; flex-direction: column; gap: var(--space-5); }
+.lf-head { display: flex; flex-direction: column; gap: var(--space-1); }
+.lf-section { display: flex; flex-direction: column; }
+.lf-h { padding-bottom: var(--space-2); font-weight: var(--fw-semibold); }
+.lf-list { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--sep); }
+
+.lf-run { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); border-top: 1px solid var(--sep); }
+.lf-run-selected { background: var(--accent-tint); }
+.lf-run-main { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-width: 0; min-height: 64px; padding: var(--space-2) var(--space-1); text-align: left; transition: background var(--dur-fast) var(--ease); }
+.lf-run-main:hover { background: var(--fill); }
+.lf-run-title { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.lf-run-shown { flex: none; font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-regular); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.lf-run-sub { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.lf-run-side { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-1); }
+.lf-run-state { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
+.lf-run-state-stale { color: var(--state-easy-text); font-weight: var(--fw-semibold); }
+
+.lf-job { background: none; }
+.lf-job-main { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; min-height: 64px; justify-content: center; padding: var(--space-2) var(--space-1); }
+.lf-job-bar { width: 100%; height: 4px; border-radius: 2px; appearance: none; border: 0; background: var(--fill-strong); overflow: hidden; }
+.lf-job-bar::-webkit-progress-bar { background: var(--fill-strong); }
+.lf-job-bar::-webkit-progress-value { background: var(--accent); transition: width var(--dur-base) var(--ease); }
+.lf-job-bar::-moz-progress-bar { background: var(--accent); }
+
+.lf-alert { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-m); background: var(--state-hard-wash); }
+.lf-alert-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.lf-alert-text strong { color: var(--state-hard-text); }
+
+/* inspector */
+.lf-insp { display: flex; flex-direction: column; gap: var(--space-2); }
+.lf-insp-title { overflow-wrap: anywhere; }
+.lf-insp .metrics { margin-top: var(--space-3); }
+.lf-insp-empty { padding-top: var(--space-2); }
+.lf-insp-scope { margin: var(--space-3) 0 0; display: flex; flex-direction: column; }
+.lf-insp-line { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) 0; border-top: 1px solid var(--sep); }
+.lf-insp-line dd { margin: 0; overflow-wrap: anywhere; }
+.lf-insp-actions { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
