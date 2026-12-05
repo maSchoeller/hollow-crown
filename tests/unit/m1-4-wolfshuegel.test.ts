@@ -227,4 +227,15 @@ describe('m1_4 encounter shape', () => {
       expect(all.filter((u) => u.class === 'wolf_rider').length).toBeLessThanOrEqual(3);
     }
   });
+  it('hard-only foes hold the way to Dunn: no hunters, no archer on the move, at least as many foes as normal', () => {
+    const map = data.maps[MAP]!;
+    const hardOnly = [...map.units, ...map.reinforcements.flatMap((w) => w.units)].filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
+    expect(hardOnly.length).toBeGreaterThanOrEqual(8);
+    for (const u of hardOnly) {
+      expect(['guard', 'hold']).toContain(u.ai?.profile);
+      expect(u.at[1]).toBeLessThanOrEqual(6);
+    }
+    expect(foes('hard').length).toBeGreaterThan(foes('normal').length);
+    expect(map.enemyTuning?.hard.statPercent).toBeLessThanOrEqual(10);
+  });
 });
