@@ -1,0 +1,46 @@
+/* The change editor (inside the sheet): fields with "jetzt ...", unit rows, small controls. Tokens only. */
+.ve { display: flex; flex-direction: column; gap: var(--space-5); }
+.ve-note { color: var(--text-2); }
+.ve-kinds { display: flex; flex-direction: column; }
+.ve-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--hit); margin-bottom: var(--space-2); color: var(--accent-text); }
+.ve-group { display: flex; flex-direction: column; gap: var(--space-3); }
+.ve-group-title { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-semibold); }
+.ve-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-5); }
+
+.ve-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); row-gap: var(--space-1); align-content: start; padding-left: var(--space-3); border-left: 2px solid transparent; }
+.ve-field-changed { border-left-color: var(--accent); }
+.ve-field-inline { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-4); }
+.ve-field-inline .ve-control { grid-column: auto; }
+.ve-label { font-weight: var(--fw-semibold); }
+.ve-now { align-self: center; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); text-align: right; }
+.ve-control { grid-column: 1 / -1; display: block; min-width: 0; }
+.ve-hint { grid-column: 1 / -1; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--text-2); }
+
+.ve select, .ve input[type='text'], .ve textarea { width: 100%; min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid transparent; border-radius: var(--radius-m); background: var(--fill); }
+.ve select:hover, .ve input[type='text']:hover, .ve textarea:hover { background: var(--fill-strong); }
+.ve textarea { min-height: 96px; padding: var(--space-3); resize: vertical; }
+.ve ::placeholder { color: var(--text-2); }
+.ve-mono { font: 12px/16px ui-monospace, SFMono-Regular, Consolas, monospace; }
+.ve-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.ve-check { width: 20px; height: 20px; margin: var(--space-2) 0; accent-color: var(--accent); }
+.ve-slider { display: flex; align-items: center; gap: var(--space-3); min-height: var(--hit); }
+.ve-slider input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.ve-slider output { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.ve-units { list-style: none; padding: 0; }
+.ve-unit { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 0 var(--space-2) var(--space-3); border-top: 1px solid var(--sep); border-left: 2px solid transparent; }
+.ve-unit-changed { border-left-color: var(--accent); }
+.ve-unit-name { display: flex; flex-direction: column; min-width: 0; }
+.ve-unit-title { display: flex; align-items: center; gap: var(--space-2); font-weight: var(--fw-semibold); }
+.ve-badge { padding: 0 var(--space-2); border-radius: var(--radius-s); background: var(--fill); font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-regular); color: var(--text-2); }
+.ve-stepper { display: inline-flex; align-items: center; }
+.ve-step { width: var(--hit); height: var(--hit); border-radius: var(--radius-m); font-size: var(--fs-title); }
+.ve-step:hover { background: var(--fill); }
+.ve-step-value { min-width: 32px; text-align: center; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.ve-tags { display: inline-flex; gap: var(--space-1); }
+.ve-tag { min-height: var(--hit); padding: 0 var(--space-3); border-radius: var(--radius-m); background: var(--fill); color: var(--text-2); transition: background var(--dur-fast) var(--ease); }
+.ve-tag[aria-pressed='true'] { background: var(--accent-tint); color: var(--accent-text); font-weight: var(--fw-semibold); }
+
+.ve-ops { list-style: none; padding: 0; margin-top: var(--space-3); display: grid; gap: var(--space-1); }
+.ve-ops li { display: flex; align-items: baseline; gap: var(--space-3); }
+.ve-op { min-height: var(--hit); padding: 0 var(--space-2); color: var(--accent-text); }

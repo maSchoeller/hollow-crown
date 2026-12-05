@@ -1,0 +1,10 @@
+/* Scope behind its disclosure: player, difficulties, missions. */
+.vsc { display: grid; gap: var(--space-5); }
+.vsc-block { display: grid; gap: var(--space-1); justify-items: start; }
+.vsc-head { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.vsc-all { display: inline-flex; }
+.vsc-title { margin: 0; font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: var(--fw-semibold); color: var(--text-2); }
+.vsc-checks { display: flex; flex-wrap: wrap; column-gap: var(--space-5); }
+.vsc-missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); width: 100%; }
+.vsc-check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--hit); cursor: pointer; }
+.vsc-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
