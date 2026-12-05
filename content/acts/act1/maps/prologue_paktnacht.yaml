@@ -14,18 +14,22 @@
 # Schwer neu gebaut 2026-12-05 (Produktinhaber: weniger tödliche Wellen, Druck aufs Ziel statt großer Werte-Skalare): Die späten Wellen R7/R10, der Stufe-2-Plänkler tg3 im Westgarten und der Stufe-2-Plänkler tg9 sind weg. Der Durchschnittsspieler zog sich vor den Nachzüglern in die Gärten zurück (Rundenmedian 22 gegen 9 auf Normal).
 # Neu auf Schwer, alle Stufe 1 und lesbar: tg3 hält als Plänkler auf dem Fort [3,10] den Ausgang des Westgartens (Seitentor [2,9]); tg9 hält den Weg zu Brennas Pforte [3,12]; tg11 (Stufe 2) hält vor dem Tempeltor; der dritte Plänkler der Welle R4 wartet (Auslöser Radius 4) statt zu laufen; eine Nachhut in R5 (Plänkler [3,17], Vorkämpfer [10,17]) erscheint in der Südreihe vor der Truppe, also am Ziel (in den Messläufen erreichte sie in R5 niemanden). Eine Sperre der Gasse x=0 (Wachen auf [0,14]/[0,15]) ließ die Simulation bis zum Zeitlimit warten und ist verworfen.
 # statPercent Schwer +5 (nur klein, nie unter Normal). Ergebnis (synthetische Armee Stufe 1 / 2, 16 Läufe, Durchschnitt): Sieg 75 / 75 %, 0,88 / 0,38 Niedergestreckte, 0 Tote (noDeath), Fürst fällt 25 / 25 %, Runden-Median 14 gegen 9 auf Normal; Anfänger 0 / 38 % Sieg (nur berichtet). Offen: Sieg etwas über dem Korridor 45-70 %, Median 2 über dem Ziel +3.
+# Schwer, zweite Runde 2026-12-05 (Produktinhaber: schwer zu gewinnen, aber keine Verschleißschlacht; Ziel Durchschnitt, Kampagnen-Armee, 24 Läufe: Sieg 45–70 %, Rundenmedian höchstens Normal +3): Die Messläufe zeigten, dass der Rundenmedian 18 (Normal 9) aus den Nachzüglern kam, nicht aus Verlusten: Die Truppe wich in den Westgarten aus und wartete dort, bis die Wachen einzeln herankamen. Entfernt: tg3 und tg9 (Posten am Westgarten und an Brennas Pforte) und die Nachhut der Runde 5 in der Südreihe (Plänkler [3,17], Vorkämpfer [10,17]); der dritte Plänkler der Welle R4 (Auslöser) ist ebenfalls weg, tg11 bleibt. Statt Gegnern, die die Truppe stauen, setzt Schwer jetzt ein Zeitlimit: `objectiveTuning.hard.deadline: 11` (Runde 11 wird noch gespielt, danach ist die Mission verloren). Leicht und Normal unverändert (gleiche Aufstellung).
+# Ergebnis Schwer (Durchschnitt, Kampagnen-Armee, 24 Läufe, Seed 1): 58 % Sieg, 0,67 Niedergestreckte, 0 Tote (noDeath), Fürst fällt 8 %, Rundenmedian der Siege 9 (Normal 9), s_fast (13 Runden) bei 58 % der Läufe erreicht. Verloren wird durch das Zeitlimit (8 von 10 Niederlagen), nicht durch Verschleiß. Die Kalibrierung von 2026-12-05 oben (Posten tg3/tg9, Nachhut, Runden-Median 18) gilt nicht mehr.
 # Abweichung vom Entwurf: Kohlebecken an den Punktlichtern (wie die alte Karte, sonst leuchten die Lichter aus dem Nichts). Neue Modelle stairs_idle gehört zu core (packs.yaml).
 # Review-Korrektur 2026-12-05: tg3 ist auf Schwer ein Auslöser-Gegner (Radius 3, dann aggressiv) statt eines Postens (damit der Ausgang des Westgartens nicht blockiert bleibt); tg9 hält weiter. Kampagnen-Armee = synthetische Armee (Prolog), Durchschnitt, 24 Läufe: 58 % Sieg, 0,58 Niedergestreckte, 0 Tote, Fürst fällt 42 %, Runden-Median 18 gegen 9 auf Normal (Ziel +3 verfehlt, offen), s_fast (13 Runden) 0 %. Eine Variante mit tg9 als Auslöser kippte auf 42 % Sieg.
 id: prologue_paktnacht
 nameKey: map.prologue_paktnacht.name
 size: [14, 18]
 fog: false
-# Calibration scalar of the encounter (review 2026-12-04, hard rebuilt 2026-12-05): per difficulty a level offset and a stat percent for every enemy of this map, on top of balance.yaml; here easy 0, normal 0, hard +5 (small, the structure carries the difficulty).
+# Calibration scalar of the encounter (review 2026-12-04, hard rebuilt twice 2026-12-05): per difficulty a level offset and a stat percent for every enemy of this map, on top of balance.yaml; here easy 0, normal 0, hard +5 (small, the structure carries the difficulty).
 # Generic foes of level 1 and 2 have identical stats (class growth stays below 100), so levels are no lever here; this is.
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 0 }
   hard: { levelOffset: 0, statPercent: 5 }
+objectiveTuning:
+  hard: { deadline: 11 }
 # Produktinhaber 2026-10-25: Im Prolog verbluten und sterben Niedergestreckte nicht (egal welcher Todesmodus), sie bleiben liegen
 # und kehren nach der Mission zurück. Rhen und Lucan (Niederlage bei Tod) sind ausgenommen: ihr Tod verliert die Mission wie zuvor.
 noDeath: true
@@ -87,7 +91,6 @@ units:
   - { id: tg1, nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [5, 7], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive } }
   - { id: tg2, nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [8, 7], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 4, then: aggressive } }
   # Nur Schwer: hält den Ausgang des Westgartens (Engstelle am Seitentor [2,9])
-  - { id: tg3, nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [3, 10], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
   # Wehrgang: der Schütze, an dem die Höhe sichtbar wird. Ersetzt die Lanze im Ostgarten des Entwurfs.
   - { id: tg4, nameKey: unit.temple_guard.name, team: enemy, class: marksman, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [9, 9], items: [{ def: iron_bow }], ai: { profile: hold } }
   # Innere Mauer: zwei Wachen hinter dem Tor (Engstelle 1)
@@ -96,8 +99,7 @@ units:
   # Tempeltor: halten den Ausgang (Engstelle 2)
   - { id: tg7, nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 2, at: [6, 15], items: [{ def: iron_lance }], ai: { profile: hold } }
   - { id: tg8, nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 2, at: [7, 15], items: [{ def: iron_lance }], ai: { profile: hold } }
-  # Unterer Hof: tg9 (nur Schwer) und tg11 (nur Schwer) halten ihre Posten, tg10 wartet (Radius 4)
-  - { id: tg9, nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [3, 12], items: [{ def: iron_sword }], ai: { profile: hold }, difficulty: [hard] }
+  # Unterer Hof: tg11 (nur Schwer) hält seinen Posten, tg10 wartet (Radius 4)
   - { id: tg10, nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [10, 12], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [normal, hard] }
   - { id: tg11, nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 2, at: [5, 13], items: [{ def: iron_lance }], ai: { profile: hold }, difficulty: [hard] }
 pairs: []
@@ -109,14 +111,6 @@ reinforcements:
     units:
       - { nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [13, 13], items: [{ def: iron_sword }], ai: { profile: aggressive } }
       - { nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [12, 13], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal, hard] }
-      - { nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [12, 12], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [hard] }
-  # Nur Schwer: Nachhut am Ziel (Kalibrierung 2026-12-05): zwei Wachen schließen die Südreihe vor der Truppe (nicht in ihrem Rücken).
-  - turn: 5
-    phase: enemy
-    announce: true
-    units:
-      - { nameKey: unit.temple_guard.name, team: enemy, class: skirmisher, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [3, 17], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.temple_guard.name, team: enemy, class: vanguard, sprite: temple_guard, portrait: class_temple_guard, level: 1, at: [10, 17], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
   # Siegt, sobald alle eigenen Einheiten, die noch stehen, die Unterstadt erreicht haben (durch das Tempeltor oder die Gasse); Lucan als Letzter (Regel im Kern: mustStayForRest).
   # Kein min: Niedergestreckte zählen nicht mit (Entscheidung Produktinhaber 2026-10-25).
@@ -181,5 +175,5 @@ design:
     - { at: [1, 11], label: B, note: "Brennas Pforte zur Unterstadt: Brenna öffnet sie mit dem Schlüssel, das Beben in R3 sprengt sie auf." }
     - { at: [9, 9], label: S, note: "Schütze auf dem Wehrgang, Treppe [9,10] vom unteren Hof." }
   notes:
-    - "Normal 10 Gegner (2 davon R4) gegen 4 eigene, Stufe 1–2; Leicht 8, Schwer 16 (11 am Start, 3 in R4, 2 in R5 als Nachhut in der Südreihe), Schwer-Gegner mit +5 % Werten."
+    - "Normal 10 Gegner (2 davon R4) gegen 4 eigene, Stufe 1–2; Leicht 8, Schwer 11 (9 am Start, 2 in R4), Schwer-Gegner mit +5 % Werten und Zeitlimit Runde 11."
     - Gerrit fällt in der Szene vor Runde 1 (Bannerträger, nicht auf der Karte).

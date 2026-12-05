@@ -358,7 +358,7 @@ Jede Interaktion braucht höchstens 2 Taps; kein Raum ist Pflicht.
 
 | Mission | Eigene im Feld | Leicht: Gegner / Verhältnis / `enemyTuning` | Normal | Schwer |
 |---|---|---|---|---|
-| Prolog | 4 | 8 (7+1) / 2,0 / 0 St, 0 % | 10 (8+2) / 2,5 / 0 St, 0 % | 16 (11+5) / 4,0 / 0 St, +5 % |
+| Prolog | 4 | 8 (7+1) / 2,0 / 0 St, 0 % | 10 (8+2) / 2,5 / 0 St, 0 % | 11 (9+2) / 2,75 / 0 St, +5 %, Zeitlimit Runde 11 |
 | 1-1 | 4 | 10 (9+1) / 2,5 / 0 St, 0 % | 14 (12+2) / 3,5 / 0 St, 0 % | 17 (15+2) / 4,3 / 0 St, 0 % |
 | 1-2 | 5,5 | 12 (9+3) / 2,2 / 0 St, 0 % | 18 (12+6) / 3,3 / 0 St, +13 % | 23 (16+7) / 4,2 / 0 St, +10 % |
 | 1-3 | 6,7 | 13 (11+2) / 1,9 / 0 St, -8 % | 17 (13+4) / 2,5 / 0 St, +3 % | 27 (20+7) / 4,0 / 0 St, 0 % |

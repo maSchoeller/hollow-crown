@@ -95,29 +95,22 @@ describe('prologue', () => {
     expect(hard?.statPercent ?? 0).toBeLessThanOrEqual(10);
     expect(m.enemyTuning?.easy?.statPercent ?? 0).toBe(0);
     expect(m.enemyTuning?.normal?.statPercent ?? 0).toBe(0);
-    // no late waves any more: the only hard-only wave is the rear guard of round 5, in the south row (the goal), tagged hard
-    expect((m.reinforcements ?? []).map((w) => w.turn)).toEqual([4, 5]);
-    const guard = m.reinforcements!.find((w) => w.turn === 5)!;
-    expect(guard.units).toHaveLength(2);
-    for (const u of guard.units) {
-      expect(u.difficulty).toEqual(['hard']);
-      expect(u.at[1]).toBe(17);
-      expect(u.level).toBe(1);
-    }
-    // hard-only starters hold their posts at level 1 (tg11 at the gate: expected level + 1)
-    for (const id of ['tg3', 'tg9']) {
-      const u = m.units.find((x) => x.id === id)!;
-      expect(u.difficulty).toEqual(['hard']);
-      expect(u.level).toBe(1);
-      // review 2026-12-05: tg3 waits for the squad (trigger radius 3) so the west garden exit is not blocked for the whole battle; tg9 holds
-      expect(u.ai).toEqual(id === 'tg3' ? { profile: 'trigger', radius: 3, then: 'aggressive' } : { profile: 'hold' });
-    }
-    // counts nest: easy 8 <= normal 10 <= hard 16, at least twice the four player units
+    // no late waves any more and no rear guard (round 2, 2026-12-05): the only wave is the side gate of round 4; hard pressure is the deadline
+    expect((m.reinforcements ?? []).map((w) => w.turn)).toEqual([4]);
+    expect(m.objectiveTuning?.hard?.deadline).toBe(11);
+    expect(m.objectiveTuning?.normal).toBeUndefined();
+    expect(m.objectiveTuning?.easy).toBeUndefined();
+    // the only hard-only starter holds the gate at level 2 (tg11)
+    const post = m.units.find((x) => x.id === 'tg11')!;
+    expect(post.difficulty).toEqual(['hard']);
+    expect(post.ai).toEqual({ profile: 'hold' });
+    expect(m.units.some((x) => x.id === 'tg3' || x.id === 'tg9')).toBe(false);
+    // counts nest: easy 8 <= normal 10 <= hard 11, at least twice the four player units
     const count = (d: 'easy' | 'normal' | 'hard') => {
       const on = (u: { difficulty?: string[] }) => !u.difficulty || u.difficulty.includes(d);
       return m.units.filter((u) => u.team === 'enemy' && on(u)).length + (m.reinforcements ?? []).flatMap((w) => w.units).filter(on).length;
     };
-    expect([count('easy'), count('normal'), count('hard')]).toEqual([8, 10, 16]);
+    expect([count('easy'), count('normal'), count('hard')]).toEqual([8, 10, 11]);
   });
 
   const toRound3 = (s: BattleState): BattleState => {
