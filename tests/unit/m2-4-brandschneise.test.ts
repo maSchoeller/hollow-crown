@@ -82,8 +82,12 @@ describe('map m2_4_brandschneise', () => {
     expect(map().deploy.max).toBe(12);
   });
 
-  it('has 29 / 33 / 44 foes with the waves, no riders or fliers (story 11.27: fewer archers on easy and normal)', () => {
-    for (const [d, n] of [['easy', 29], ['normal', 33], ['hard', 44]] as const) {
+  it('keeps the waves of turns 8 to 10 (behind the squad) for hard only', () => {
+    for (const r of map().reinforcements.filter((w) => w.turn >= 8)) for (const u of r.units) expect(u.difficulty, `turn ${r.turn}`).toEqual(['hard']);
+  });
+
+  it('has 23 / 23 / 44 foes with the waves, no riders or fliers (2026-12-05: waves of turns 8-10, two raiders and the archers of turns 3 and 5 only on hard)', () => {
+    for (const [d, n] of [['easy', 23], ['normal', 23], ['hard', 44]] as const) {
       const s = battle(d);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map().reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;

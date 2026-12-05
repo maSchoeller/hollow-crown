@@ -82,13 +82,18 @@ describe('map m2_8_kronfeld', () => {
     expect(s.units.some((u) => u.uid === 'captain')).toBe(false);
   });
 
-  it('stands the four lieutenants on P+1, not on the company plus grudge; grudge weapons and skills stay (story 11.27)', () => {
+  it('keeps the four lieutenants on P+1 on hard', () => {
+    const s = battle(inAct2({}, 'hard'));
+    for (const lt of ['rowena', 'grell', 'brakka', 'sable']) expect(s.units.find((u) => u.lieutenant === lt)!.level, lt).toBe(s.positionLevel! + 1);
+  });
+
+  it('stands the four lieutenants on P-1 (easy and normal, calibration 2026-12-05), not on the company plus grudge; grudge weapons and skills stay (story 11.27)', () => {
     expect(map().lieutenantLevel).toBe('position');
     const base = inAct2();
     // a strong company and a grudging Grell: the general rule would put him far above P+1
     const c: CampaignState = { ...base, roster: base.roster.map((r) => ({ ...r, level: 30 })), lieutenants: { grell: { met: true, encounters: 2, grudge: 2, routs: 2, signatureDropped: false } } };
     const s = battle(c);
-    for (const lt of ['rowena', 'grell', 'brakka', 'sable']) expect(s.units.find((u) => u.lieutenant === lt)!.level, lt).toBe(s.positionLevel! + 1);
+    for (const lt of ['rowena', 'grell', 'brakka', 'sable']) expect(s.units.find((u) => u.lieutenant === lt)!.level, lt).toBe(s.positionLevel! - 1);
     const grell = s.units.find((u) => u.lieutenant === 'grell')!;
     expect(grell.grudge).toBe(2);
     expect(s.lieutenantPlan!.grell!.skills).toEqual(data.lieutenants!.grell!.grudgeSkills.slice(0, 2));
