@@ -13,6 +13,7 @@
 # Messung Schwer 2026-12-05 (16 Läufe, synthetisch Stufe 6/7, Durchschnitt/Anfänger): Sieg 69/69 % bzw. 88/94 %, Niedergestreckte 3,4/5,2 bzw. 2,3/4,1 (Tote 1,1/2,1 bzw. 0,8/1,6), Runde p50 9. Vorher (Stufe +1, +24 %): 56/25 % und 81/56 %, Niedergestreckte 6,1/9,8 und 4,0/7,9. Ziel Tote ≤ 0,4 und Niedergestreckte ≤ 1,5 ist NICHT erreicht: Normal kostet in derselben Messung 0,31, die Nur-Schwer-Figuren und der Rückgang auf +8 % senken die Verluste nur auf etwa 3.
 # Szenen: scn.m1_5.intro vor der Karte (Knoten pre), scn.m1_5.watchtower_hint (Hütte), scn.m1_5.outro nach Runde 8 (Grosk redet, Entscheidung E3).
 # Korrektur nach dem Review 2026-12-05: Der Skalar +10 % senkte die Siege nicht (weiter 100 %) und erhöhte die Toten (0,68 → 1,0); Schwer-Skalar wieder +8 %. Geteilte Wellen (R3, R4, R6) gelten nur auf Leicht und Normal, Schwer bekommt je eine Kopie eine Runde später (Schwer-Wellen ziehen in der Erscheinungsrunde, so kommen sie wie auf Normal an); g10 wacht erst in Runde 4 auf.
+# Schwer Runde 2 (2026-12-05, Produktinhaber: Schwer schwer zu gewinnen, aber ohne den Trupp aufzureiben): Die Nur-Schwer-Figuren g9-g15 (Inselwachen, Nordsteg-Wachen) und die drei Nur-Schwer-Figuren in R5/R6 entfallen; die Nordsteg-Wachen holten den vorpreschenden Schützen Mira ein. Alle verbliebenen Nur-Schwer-Wellenfiguren (die Kopien der geteilten Wellen R4, R5, R7) jagen Rhen (hunt, avatar), statt in den Trupp zu laufen: sie stauen sich an den Rampen, ein Treffer gegen Rhen kostet sie mehr als dem Trupp. Neu: fünf Vanguards Stufe 3 mit Eisenlanze in R3 aus dem Norden, die Lucan jagen (Niederlage, wenn Lucan fällt). Messung (Durchschnitt, Kampagnenarmee, 24 Läufe, Seed 1, 13 von 24 erreichten die Mission): Sieg 100 % (vorher 100 %), Niedergestreckte 0,31 (vorher 2,54), Tote 0,15 (vorher 1,08), Runde p50 9 (Normal 9). Ziel Sieg 45-70 % NICHT erreicht: Lucan und Rhen fielen nie (Lord 0 %); der Trupp hält die Rampen und der Schaden der Hungernden bleibt bei 1-4 je Treffer. targetHpPercent wirkt hier nicht, weil Rhen und Lucan Kampagnen-Figuren sind und keine Karten-Einheiten (placeMapUnits). Offen: Druck auf das Ziel braucht stärkere Jäger (Stufe 4+) oder eine Technik-Änderung (targetHpPercent für Kampagnen-Figuren).
 id: m1_5_hungerlager
 nameKey: map.m1_5_hungerlager.name
 enemyTuning:
@@ -121,14 +122,7 @@ units:
   - { id: g7, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [17, 10], items: [{ def: iron_axe }], ai: { profile: aggressive } }
   - { id: g8, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [18, 13], items: [{ def: iron_sword }], ai: { profile: aggressive } }
   # Nur Schwer
-  - { id: g9, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [0, 8], items: [{ def: iron_sword }], ai: { profile: trigger, wakeTurn: 3, then: aggressive }, difficulty: [hard] }
-  - { id: g10, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 8], items: [{ def: iron_sword }], ai: { profile: trigger, wakeTurn: 4, then: aggressive }, difficulty: [hard] }
   # Balancing 2026-11-05: ohne sie hält die Truppe den Hügel immer
-  - { id: g11, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [1, 13], items: [{ def: iron_axe }], ai: { profile: trigger, wakeTurn: 4, then: aggressive }, difficulty: [hard] }
-  - { id: g12, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [18, 12], items: [{ def: iron_axe }], ai: { profile: trigger, wakeTurn: 4, then: aggressive }, difficulty: [hard] }
-  - { id: g13, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 6], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
-  - { id: g14, nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [17, 13], items: [{ def: iron_axe }], ai: { profile: trigger, wakeTurn: 5, then: aggressive }, difficulty: [hard] }
-  - { id: g15, nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 6], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
 pairs: []
 reinforcements:
   - turn: 2
@@ -159,8 +153,6 @@ reinforcements:
       - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 0], items: [{ def: iron_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [14, 0], items: [{ def: iron_bow }], ai: { profile: aggressive } }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [10, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [6, 0], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [11, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
   - turn: 6
     phase: enemy
     announce: true
@@ -168,30 +160,39 @@ reinforcements:
       - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 12], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [easy, normal] }
       - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [easy, normal] }
       - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [19, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [7, 0], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
   # Schwer: Kopie der geteilten Welle eine Runde später (Schwer-Wellen ziehen in der Erscheinungsrunde, so kommt sie wie auf Normal an)
   - turn: 4
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [0, 13], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 15], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [0, 13], items: [{ def: iron_sword }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 15], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
   # Schwer: Kopie der geteilten Welle eine Runde später (Schwer-Wellen ziehen in der Erscheinungsrunde, so kommt sie wie auf Normal an)
   - turn: 5
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 11], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 13], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 12], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 11], items: [{ def: iron_sword }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 13], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [19, 12], items: [{ def: iron_sword }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
   # Schwer: Kopie der geteilten Welle eine Runde später (Schwer-Wellen ziehen in der Erscheinungsrunde, so kommt sie wie auf Normal an)
   - turn: 7
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 12], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [19, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 12], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [19, 12], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [19, 16], items: [{ def: iron_sword }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+  # Schwer: Jäger auf Lucan
+  - turn: 3
+    phase: enemy
+    announce: true
+    units:
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [7, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [9, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [10, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [12, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [13, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
 objectives:
   victory: { type: survive, turns: 8 }
   defeat:
