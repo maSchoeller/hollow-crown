@@ -57,7 +57,7 @@ describe('map m1_6_paktwacht', () => {
     for (const k of normal!) expect(hard!.has(k)).toBe(true);
     expect(easy!.size).toBeGreaterThanOrEqual(18);
     for (const w of m.reinforcements) for (const u of w.units) expect(u.at[1]).toBeLessThan(31); // the squad starts at y 38 and 39
-    expect(m.enemyTuning).toEqual({ easy: { levelOffset: 0, statPercent: -10 }, normal: { levelOffset: 0, statPercent: -12 }, hard: { levelOffset: 0, statPercent: 15 } });
+    expect(m.enemyTuning).toEqual({ easy: { levelOffset: 0, statPercent: -10 }, normal: { levelOffset: 0, statPercent: -12 }, hard: { levelOffset: 0, statPercent: -5 } });
   });
 
   it('has the levels the owner set: fields 0, terraces and courtyards 1, wall walks and corner towers 2', () => {
@@ -97,7 +97,7 @@ describe('map m1_6_paktwacht', () => {
   it('puts archers on the walls and over the ramp, where they reach one tile further', () => {
     const m = data.maps[MAP]!;
     const archers = m.units.filter((u) => u.class === 'marksman' && u.ai?.profile === 'hold').map((u) => u.at);
-    for (const p of [[12, 18], [17, 18], [8, 18], [21, 18], [11, 12], [18, 12], [17, 24]]) expect(archers).toContainEqual(p);
+    for (const p of [[17, 18], [8, 18], [21, 18], [18, 12], [17, 24], [10, 22]]) expect(archers).toContainEqual(p);
   });
 });
 
@@ -248,5 +248,27 @@ describe('Hask withdraws through the east postern (product owner 2026-11-06)', (
     for (const cmd of a.log) s = applyCommand(data, s, cmd).state;
     expect(stateHash(s)).toBe(stateHash(a.s));
     expect(stateHash(flight().s)).toBe(stateHash(a.s));
+  });
+
+  it('builds hard from weak bodies at the objective instead of runners and stat scalars (rebuild 2026-12-05)', () => {
+    const m = data.maps[MAP]!;
+    const hardOnly = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy' && u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
+    expect(hardOnly.length).toBe(10);
+    const expected = 7; // expectedLevel of node m1_6
+    for (const u of hardOnly) {
+      expect(u.level ?? 1).toBeLessThanOrEqual(expected + 1);
+      expect(u.class).not.toBe('marksman'); // no extra archers
+      expect(u.class).not.toBe('wolf_rider'); // no extra wolves
+    }
+    // every on-map hard-only body holds a post in the castle (y <= 10), none roams in the fields or on the terraces
+    for (const u of m.units.filter((x) => x.difficulty?.length === 1 && x.difficulty[0] === 'hard')) {
+      expect(u.ai?.profile).toBe('guard');
+      expect(u.at[1]).toBeLessThanOrEqual(10);
+    }
+    // the hard-only wave arrives in the castle in front of the squad, never south of the courtyard
+    const wave = m.reinforcements.filter((r) => r.units.every((u) => u.difficulty?.includes('hard') && !u.difficulty.includes('normal')));
+    expect(wave.map((r) => r.turn)).toEqual([13]);
+    for (const u of wave.flatMap((r) => r.units)) expect(u.at[1]).toBeLessThanOrEqual(10);
+    expect(m.enemyTuning?.hard).toEqual({ levelOffset: 0, statPercent: -5 });
   });
 });

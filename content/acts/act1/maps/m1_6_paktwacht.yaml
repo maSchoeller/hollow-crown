@@ -12,15 +12,17 @@
 #   Fällt er vorher auf 0 TP, flieht er wie jeder Leutnant. Den Ziegenpfad nutzen auch Späher.
 # Abweichungen vom Entwurf: t7 steht über der Mittelrampe statt im Weinstock, t13/t14 auf dem Vorburg-Wehrgang statt auf Terrasse 3, k3/k4 auf dem Burg-Wehrgang statt auf den Forts.
 # Felder (`f`) als Gelände `field` statt Gras: gleiche Werte, zeigt die Felder. Gold kleiner als im Entwurf (Korridor Akt 1): goldReward 900, Truhe 300, Häuser 200 + 100, Nebenziel 400.
-# Balancing 2026-11-05 [C], Normal über die verkettete Kampagne: Stufen 2–5 wie im Entwurf, Schützen und Wölfe je 1 Stufe tiefer, Auslöse-Radien 3 statt 4–5, drei Figuren nur auf Schwer (siehe Notizen). Die Truppe ist kleiner als die 12 Plätze.
+# Balancing 2026-11-05 [C], Normal über die verkettete Kampagne: Stufen 2–5 wie im Entwurf, Schützen und Wölfe je 1 Stufe tiefer, Auslöse-Radien 3 statt 4–5. Die Truppe ist kleiner als die 12 Plätze.
 # Nach dem Sieg (campaign.yaml, Knoten m1_6): Knotenwirkung setHome: castle; Szene scn.m1_6.outro mit Tafel, Gespräch „Eine Burg für Niemande“ und E4.
 # Kalibrierung 2026-12-05 (Balancing-Labor, Spielertypen average und novice, synthetische Armee Stufe 6 auf Leicht/Normal, Stufe 7 bis 8 auf Schwer):
 #   Leicht ⊂ Normal ⊂ Hard in den Schwierigkeits-Tags (die zwei Wölfe t1/t2 standen vorher auf Leicht und Schwer, nicht auf Normal; jetzt Normal und Schwer).
 #   Leicht: -10 % Werte (enemyTuning).
-#   Normal: -12 % Werte (enemyTuning, Integration 2026-12-05; ein Stufen-Abzug zeigte auf Normal niedrigere Stufen als auf Leicht), die zwei Zusatzschützen t14/k4 nur auf Schwer: Schützen auf den Posten waren die Hauptquelle der Niederlagen; Normal-Neuling von 2,2 auf unter 1 Niederlage je Lauf.
-#   Schwer: kein Stahl-Wolfsrudel (Stufe 6) mehr, sondern drei schwache Wölfe (Welle Runde 5, alle Stufe 2) plus ein Späher aus dem Osten; +15 % Werte (Integration). Sonst hätte die Westwelle den Fürsten fast allein erledigt.
-#   Welle Runde 8 kommt nicht mehr im Rücken der Truppe (Furten, y 39), sondern von Norden über den Ziegenpfad (x 28), sichtbar vor der Truppe; angekündigt.
-#   Gegner insgesamt (Start + Wellen) Leicht/Normal/Schwer: siehe Test m1-6-paktwacht und Decision Log 2026-12-05.
+#   Normal: -12 % Werte (enemyTuning, Integration 2026-12-05; ein Stufen-Abzug zeigte auf Normal niedrigere Stufen als auf Leicht); Schützen auf den Posten waren die Hauptquelle der Niederlagen, deshalb gibt es auf Leicht und Normal keine Zusatzschützen.
+#   Schwer (Umbau 2026-12-05, Produktinhaber-Entscheidung: weniger tödliche Wellen, mehr Druck aufs Ziel statt großer Wertefaktoren): Schwer trägt alles von Normal (Wolfswelle R5 mit zwei Wölfen, Welle R8 mit zwei Marodeuren) und zusätzlich nur schwache Körper, keine Läufer:
+#   sechs Wachen (hg1–hg6, Stufe 2–3, Profil guard) halten die Engstellen im Burghof (Hals zum Thronsaal [14–15,7], Platz hinter dem Burgtor), Wächter k6 im Thronsaal bleibt, dazu eine Welle in Runde 13 aus dem Bergfried (zwei Marodeure und ein Plänkler am Burghof-Rand [7–8,9], [21,9], Stufe 2–3, vor der Truppe, angekündigt).
+#   Entfernt wurden die Läufer, die auf Schwer die Truppe überall erreichten: f4, f8, t9, t10 (Plänkler und Räuber mit Auslöse-Radius), t14/k4 (Zusatzschützen), der dritte Wolf der Welle R5 und die zwei Zusatzfiguren der Welle R8. enemyTuning.hard: -5 % Werte (vorher +15 %): Die schwächeren Normal-Wölfe und Ulvric sind geteilt und werden auf Schwer nur über die Werte stärker.
+#   Messung 2026-12-05 (Labor, 16 Läufe je Zelle, synthetische Armee Stufe 7 und 8): Typ average 88 % Siege, 1,8 bis 2,1 Niederlagen und 0,4 bis 0,75 Tote je Kampf, Fürst fällt in 13 %, Runde p50 19 (Normal 17); Typ novice 81 %, 2,2 Niederlagen, 0,6 Tote. Das Siegziel von 45 bis 70 % und die Grenze von 1,5 Niederlagen sind nicht erreicht (siehe Decision Log).
+#   Gegner insgesamt (Start + Wellen) Leicht/Normal/Schwer: 26 / 32 / 42, siehe Test m1-6-paktwacht.
 id: m1_6_paktwacht
 nameKey: map.m1_6_paktwacht.name
 size: [30, 40]
@@ -28,7 +30,7 @@ size: [30, 40]
 enemyTuning:
   easy: { levelOffset: 0, statPercent: -10 }
   normal: { levelOffset: 0, statPercent: -12 }
-  hard: { levelOffset: 0, statPercent: 15 }
+  hard: { levelOffset: 0, statPercent: -5 }
 legend:
   ".": plain
   ",": grass
@@ -128,11 +130,9 @@ units:
   - { id: f1, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [15, 35], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: f2, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [14, 35], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: f3, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [23, 31], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive } }
-  - { id: f4, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [20, 30], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
   - { id: f5, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 32], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive } }
   - { id: f6, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [6, 33], items: [{ def: iron_bow }], ai: { profile: trigger, radius: 3, then: aggressive } }
   - { id: f7, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [19, 33], items: [{ def: iron_bow }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [normal, hard] }
-  - { id: f8, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [5, 30], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [hard] }
   # Terrasse 1: Ulvric und Wölfe
   - { id: ulvric, lieutenant: ulvric, nameKey: unit.ulvric.name, team: enemy, sprite: ulvric, portrait: ulvric, level: 6, at: [7, 26], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive } }
   - { id: t1, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [22, 27], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [normal, hard] }
@@ -144,14 +144,11 @@ units:
   - { id: t6, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [14, 24], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: t7, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [17, 24], items: [{ def: iron_bow }], ai: { profile: hold } }
   - { id: t8, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [10, 22], items: [{ def: iron_bow }], ai: { profile: hold } }
-  - { id: t9, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [22, 23], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
-  - { id: t10, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [7, 23], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [hard] }
   # Terrasse 3: Wachen an den Lücken der Stützmauer y 21
   - { id: t11, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [22, 20], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: t12, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [7, 20], items: [{ def: iron_lance }], ai: { profile: guard } }
   # Vorburg: Hask am Tor, Schützen auf Wehrgang und Ecktürmen
   - { id: t13, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [17, 18], items: [{ def: iron_bow }], ai: { profile: hold } }
-  - { id: t14, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [12, 18], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [hard] }
   - { id: hask, lieutenant: hask, nameKey: unit.hask.name, team: enemy, sprite: hask, portrait: hask, level: 6, at: [14, 16], items: [{ def: iron_axe }, { def: vulnerary }], drops: [1], ai: { profile: guard, radius: 3 } }
   - { id: v1, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 4, at: [15, 17], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: v2, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 4, at: [14, 17], items: [{ def: iron_lance }], ai: { profile: guard } }
@@ -162,9 +159,15 @@ units:
   - { id: k1, nameKey: unit.castellan.name, team: enemy, class: knight, sprite: soldier, level: 5, at: [15, 6], items: [{ def: iron_lance }, { def: vulnerary }], drops: [1], ai: { profile: hold } }
   - { id: k2, nameKey: unit.marauder.name, team: enemy, class: healer, sprite: cleric, level: 3, at: [13, 6], items: [{ def: heal_staff }], ai: { profile: support } }
   - { id: k3, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [18, 12], items: [{ def: iron_bow }], ai: { profile: hold } }
-  - { id: k4, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [11, 12], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [hard] }
   - { id: k5, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 4, at: [16, 9], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: k6, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [13, 9], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
+  # Nur Schwer (Umbau 2026-12-05): schwache Wachen am Engpass vor dem Thron, keine Läufer
+  - { id: hg1, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [14, 7], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: hg2, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [15, 7], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: hg3, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [14, 10], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: hg4, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [15, 10], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: hg5, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [11, 10], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: hg6, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [18, 10], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
 pairs: []
 reinforcements:
   # Wölfe aus dem Bergwald West (Kalibrierung 2026-12-05: kein Stahl-Rudel mehr; je Stufe ein Wolf mehr, alle schwach)
@@ -174,7 +177,6 @@ reinforcements:
     units:
       - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [2, 28], items: [{ def: iron_lance }], ai: { profile: aggressive } }
       - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [2, 29], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal, hard] }
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [2, 30], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
   # Marodeure aus Hasks Lager kommen über den Ziegenpfad im Osten von Norden herab, vor den Augen der Truppe statt in ihrem Rücken (Kalibrierung 2026-12-05)
   - turn: 8
     phase: enemy
@@ -182,8 +184,14 @@ reinforcements:
     units:
       - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [28, 17], items: [{ def: iron_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [28, 18], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [28, 19], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [28, 16], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+  # Nur Schwer: Besatzung des Burghofs rückt aus dem Bergfried nach, vor der Truppe und am Ziel (Umbau 2026-12-05)
+  - turn: 13
+    phase: enemy
+    announce: true
+    units:
+      - { nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [8, 9], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [21, 9], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [7, 9], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
   victory: { type: seize, area: { rect: [15, 5, 15, 5] } }
   defeat:
@@ -217,7 +225,7 @@ design:
   mood: Spätsommermittag, goldene Kornfelder an der Erle, Weinterrassen, darüber die graue Burg vor dem Fels, Marodeursfahnen auf den Türmen.
   phases:
     - { id: p1, turns: [1, 4], label: Brücke und Felder, note: "Lanzen an der Brücke, Plünderer in den Feldern, Mühle und Höfe." }
-    - { id: p2, turns: [5, 9], label: Terrassen, note: "Ulvric und Wölfe auf Terrasse 1, Wolfswelle West (R5), Rückenwelle über die Furten (R8)." }
+    - { id: p2, turns: [5, 9], label: Terrassen, note: "Ulvric und Wölfe auf Terrasse 1, Wolfswelle West (R5), Welle über den Ziegenpfad (R8)." }
     - { id: p3, turns: [10, 14], label: Vorburg, note: "Hask am Tor; flieht bei 0 TP durch die Ostpforte über den Ziegenpfad. Hebel auf dem Burg-Wehrgang." }
     - { id: p4, turns: [15, 18], label: Burghof, note: Kastellan im Bergfried; Thron einnehmen. }
   paths:
@@ -240,6 +248,6 @@ design:
     - { at: [15, 3], label: G, note: "Gewölbe-Tor im Fels (Einstieg 1-7), verschlossen." }
     - { at: [5, 2], label: P, note: "Wachpass nach Norden (Angriffsweg in 1-8)." }
   notes:
-    - "Normal 33 Gegner (3 davon R5/R8), Leicht 28, Schwer 40. Missionsliste und Entwurf sagen 36 gegen 12: Die Truppe hat nach 1-5 nur 4 bis 8 Figuren, die Taverne trägt 0 bis 2 mehr; f4, t9 und ein Wolf aus R5 stehen deshalb nur auf Schwer [C]."
+    - "Leicht 26, Normal 32, Schwer 42 Gegner (Start + Wellen). Missionsliste und Entwurf sagen 36 gegen 12: Die Truppe hat nach 1-5 nur 4 bis 8 Figuren, die Taverne trägt 0 bis 2 mehr; die zehn Figuren nur auf Schwer sind Wachen und die Burghof-Welle R13 (siehe Kopf) [C]."
     - "Große Karte: Plätze über 12 füllen Söldner aus der Taverne auf (Missionsliste, Regeln)."
     - Die Karte ist Vorlage für 1-8 (gleiche Stufen und Wehrgänge).
