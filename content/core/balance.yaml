@@ -212,11 +212,63 @@ simulation:
   #   Heiltrank; upgrades Chance je Lagerbesuch auf Waffen-Aufwertungen; promoteDelay Stufen nach der frühesten Beförderung; sparks
   # referenceProfile: der Maßstab des Balancing-Labors (Ampel der Übersicht) = der „Durchschnittsspieler“
   referenceProfile: average
+  # Spielerprofile, Kampf-Schalter (Realismus-Arbeit 2026-12-04, alle aus = die bisherige KI; Entwurf: ai-realism-design.md):
+  #   finishDowned / dangerAware: Niedergestreckte und Gefahrenabzug nach eigener Wahl statt der Schwierigkeit (weggelassen = Schwierigkeit)
+  #   staves / staffHealBelow: Stab heilt Verbündete unter so viel %; spells: Feuerzauber; aim: Zielen; support: Sammeln, Befehl, Anfeuern
+  #   hitAndRun: Nachsetzen auf ein sichereres Feld; items: Bomben werfen, Heilsalbe; allyHeal: Heiltrank per Tausch weitergeben
+  #   focusFire 0..1: gemeinsames Phasenziel und Reihenfolge; dangerModel count|damage: Gefahr als Anzahl oder nach Schaden;
+  #   terrain 0..1: Geländewahl beim Ziehen; sideObjectives: Nebenziele verfolgen
+  # player: gemeinsame Zahlen dieser Fähigkeiten, nur die Simulation, alles geschätzt.
+  # [ASSUMPTION] 2026-12-04, kalibrieren
+  player:
+    focusBonus: 30
+    focusFinishShare: 0.9
+    commandMinScore: 40
+    rallyMinAllies: 2
+    bombMinKill: 1
+    dangerFoeShare: 0.3
+    dangerFoeCap: 3
+    dangerFoeFloor: 0.1
+    lethalDanger: 4
+    lethalKillChance: 0.5
+    terrainWeight: 1
+    chokeWeight: 1.5
+    sideDanger: 1
+    noDowns: { lowHp: 15, healBelow: 15, dangerShift: -1 }
+    turnLimit: { slack: 2, dangerShift: 2 }
+    # a player phase in which nobody moved or acted: after this many in a row everyone accepts one more point of danger per further idle phase (tactics knobs only)
+    stall: { rounds: 2 }
+    killWith: { bonus: 60, hold: 100, holdChance: 0.3 }
+    wardCalm: 5            # Nebenziele: Besorgungen neben einem Schutzbefohlenen nur, wenn alle Gegner weiter weg sind (Felder)
+    wardCover: { radius: 4, units: 2 }   # ... und mindestens so viele andere Einheiten im Umkreis bleiben
+    villageFoeDist: 3      # ein Dorf mit Gegner in dieser Nähe überlässt die Truppe dem Kampf
   profiles:
     standard: {}
     # Durchschnittsspieler (Referenz des Balancing-Labors, Produktinhaber 2026-12-04): Standard-KI im Kampf, in der Heimat zwischen
     # novice und standard (haunts 0.3 / 1, healItems 0.5 / 1, upgrades 0.3 / 1, promoteDelay 4 / 0). [ASSUMPTION] 2026-12-04, kalibrieren
+    # Der Referenzspieler nach der KI-Realismus-Arbeit (2026-12-04): nutzt Stäbe, Zauber, Zielen, Anfeuern/Befehlen/Rufen, Rückzug nach dem Angriff,
+    # Wurfgegenstände und Tränke für Verbündete, spielt Schwerpunktfeuer (0.5), bewertet Gefahr nach erwartetem Schaden, nutzt Gelände (0.5) und
+    # verfolgt Nebenziele. Niedergestreckte nur als Notnagel und kein Zusatzabzug: spielt auf jeder Schwierigkeit gleich.
+    # Alle Schalter sind Schätzwerte. [ASSUMPTION] 2026-12-04, kalibrieren
     average:
+      battle:
+        staves: true
+        spells: true
+        aim: true
+        support: true
+        hitAndRun: true
+        items: true
+        allyHeal: true
+        focusFire: 0.5
+        dangerModel: damage
+        terrain: 0.5
+        sideObjectives: true
+        finishDowned: fallback
+        dangerAware: false
+      home: { haunts: 0.6, healItems: 0.75, upgrades: 0.65, promoteDelay: 2 }
+    # Der alte Durchschnittsspieler (Standard-KI im Kampf, gleiche Heimat): Vergleichsbasis, damit das Labor alt gegen neu zeigt. Neue Schalter
+    # bleiben aus, Schwierigkeits-Schalter wirken wie bei standard.
+    average-plain:
       home: { haunts: 0.6, healItems: 0.75, upgrades: 0.65, promoteDelay: 2 }
     cautious:
       battle: { healBelow: 70, lowHp: 75, dangerWeight: 2, dangerShift: -1, errandDanger: 1 }
@@ -224,9 +276,25 @@ simulation:
     aggressive:
       battle: { healBelow: 30, lowHp: 35, dangerWeight: 0.25, dangerShift: 2, errandDanger: 3 }
     novice:
-      battle: { healBelow: 35, lowHp: 50, mistakes: 0.2 }
+      # Der Anfänger kennt Stab und Trank-Weitergabe (Heilen liegt nahe), alles andere nicht. [ASSUMPTION] 2026-12-04, kalibrieren
+      battle: { healBelow: 35, lowHp: 50, mistakes: 0.2, staves: true, allyHeal: true }
       home: { haunts: 0.3, healItems: 0.5, upgrades: 0.3, promoteDelay: 4 }
+    # Der Optimierer spielt alles aus: alle Fähigkeiten, volles Schwerpunktfeuer und Gelände, Niedergestreckte bevorzugt. [ASSUMPTION] 2026-12-04, kalibrieren
     optimizer:
+      battle:
+        staves: true
+        spells: true
+        aim: true
+        support: true
+        hitAndRun: true
+        items: true
+        allyHeal: true
+        focusFire: 1
+        dangerModel: damage
+        terrain: 1
+        sideObjectives: true
+        finishDowned: prefer
+        dangerAware: false
       home: { hauntsAlways: true }
     collector:
       battle: { chests: true, errandDanger: 3 }

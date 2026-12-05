@@ -43,6 +43,8 @@ export interface RunRow {
   lastStand?: boolean;
   /** side objective id → fulfilled (only counts on victory) */
   side: Record<string, boolean>;
+  /** only with the knob `sideObjectives`: per side objective pursued (`tried`) and the round it was given up as lost; absent in older files */
+  sidePlan?: Record<string, { tried: boolean; lostAtTurn?: number }>;
   /** effective army level (mean of the strongest `simulation.armySize`) before the battle */
   armyLevel: number;
   /** summed unit power (see `UnitSummary.power`) of the units that went into the battle */
@@ -90,6 +92,10 @@ export interface CellStats {
   turns: TurnStats;
   /** side objective id → share of arrived runs that fulfilled it */
   side: Record<string, number>;
+  /** only when run rows carry `sidePlan`: share of arrived runs that pursued the side objective; absent in older files */
+  sideTried?: Record<string, number>;
+  /** ... and share that gave it up as lost after pursuing it (before the end of the battle) */
+  sideGaveUp?: Record<string, number>;
   /** `defeatReason` (or `timeout`) → runs, over the arrived runs that did not win */
   defeatReasons: Record<string, number>;
 }

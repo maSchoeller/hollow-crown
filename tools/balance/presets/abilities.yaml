@@ -1,0 +1,27 @@
+# What each ability of the simulated player is worth (AI realism work, 2026-12-04): "average-plain" (the old average, no new ability), "average"
+# (all abilities of the reference player) and "average" with one ability group switched off at a time. All players fight with the SAME army
+# (the campaign army of the average player), so a difference is the ability and not a different army. Read win rate, downs and lord-down
+# per player in the Strategien view; 16 runs is noise for small differences, use --runs 40 or more for a verdict.
+# Limits (review 2026-12-04): the campaign army from the prologue to m1_3 has no healer and no elementalist (Liora joins after m1_3), so
+# "ohne-unterstuetzung" measures command, rally and the odd aim, NOT staves or spells; add later nodes or a scenario army before reading those.
+# "terrain" is only a tie-break and barely moves anything. "ohne-entkopplung" gives the average player the hard difficulty's AI flags
+# (dangerAware, finishDowned prefer): the hard column shows what the decoupling from the difficulty is worth.
+id: abilities
+title: Fähigkeiten des simulierten Spielers (Ablation, Normal und Schwer)
+note: Gleiche Armee für alle (Kampagne des Durchschnittsspielers). „ohne X“ = Durchschnittsspieler mit dieser Fähigkeitsgruppe aus.
+seed: 1
+runs: 16
+matrix:
+  nodes: [prologue, m1_1, m1_2, m1_3]
+  difficulties: [normal, hard]
+  players:
+    - average-plain
+    - average
+    - { label: ohne-unterstuetzung, profile: average, style: { staves: false, spells: false, aim: false, support: false, hitAndRun: false, items: false, allyHeal: false } }
+    - { label: ohne-schwerpunktfeuer, profile: average, style: { focusFire: 0 } }
+    - { label: ohne-schadensgefahr, profile: average, style: { dangerModel: count } }
+    - { label: ohne-gelaende, profile: average, style: { terrain: 0 } }
+    - { label: ohne-nebenziele, profile: average, style: { sideObjectives: false } }
+    - { label: ohne-entkopplung, profile: average, style: { dangerAware: true, finishDowned: prefer } }
+  armies:
+    - { kind: campaign, profile: average }

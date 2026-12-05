@@ -1,7 +1,8 @@
 /** "Strategien": simulated players side by side on the same seeds, the reference highlighted, paired against the reference; custom player panel. */
 import { useMemo, useState } from 'preact/hooks';
 import type { Difficulty, SimBattleStyle } from '../../../core';
-import type { ExperimentListEntry, LabMeta, RunRequest } from '../../../lab/balanceApi';
+import type { ExperimentListEntry, LabMeta, RunRequest, StyleValue } from '../../../lab/balanceApi';
+import { KnobChoice, knobDefaultText } from '../KnobChoice';
 import type { ExperimentInput, ExperimentResult, PlayerSpec } from '../../../lab/balanceTypes';
 import { IntervalBar } from '../charts/IntervalBar';
 import { downs, num, pct, pctRange, plural } from '../format';
@@ -18,13 +19,13 @@ import './curves.css';
 
 const ALL = '*';
 
-function SideRates({ side }: { side: Record<string, number> }) {
+function SideRates({ side, tried }: { side: Record<string, number>; tried?: Record<string, number> }) {
   const e = Object.entries(side);
   if (!e.length) return <span class="muted">–</span>;
   return (
     <ul class="siderates">
       {e.map(([id, v]) => (
-        <li key={id} title={`Nebenziel „${sideName(id)}“ (${id}): in ${pct(v)} der angekommenen Läufe erfüllt (zählt nur bei Sieg)`}>
+        <li key={id} title={`Nebenziel „${sideName(id)}“ (${id}): in ${pct(v)} der angekommenen Läufe erfüllt (zählt nur bei Sieg)${tried?.[id] !== undefined ? `, in ${pct(tried[id]!)} versucht` : ''}`}>
           {sideName(id)} <strong>{pct(v)}</strong>
         </li>
       ))}
@@ -78,14 +79,17 @@ function CustomPanel({ exp, meta, nodes, difficulty, list }: { exp: ExperimentRe
         <div class="knobs knobs-wide">
           {meta.styleKnobs.map((k) => {
             const own = style[k.key];
-            const value = (own ?? baseProfile.battle[k.key] ?? k.default) as number | boolean;
-            const setValue = (v: number | boolean) => setStyle({ ...style, [k.key]: v });
+            const value = (own ?? baseProfile.battle[k.key] ?? k.default ?? undefined) as StyleValue | undefined;
+            // undefined (a choice back to "wie die Schwierigkeit") leaves the field out of the style
+            const setValue = (v: StyleValue | undefined) => setStyle(Object.fromEntries(Object.entries({ ...style, [k.key]: v }).filter(([, y]) => y !== undefined)));
             return (
               <div key={k.key} class={`knobrow${own !== undefined ? ' knobrow-changed' : ''}`}>
                 <label>
                   <strong>{k.label}</strong>
                   <span class="muted small">{k.hint}</span>
-                  {k.type === 'boolean' ? (
+                  {k.type === 'choice' ? (
+                    <KnobChoice knob={k} value={value} onChange={setValue} />
+                  ) : k.type === 'boolean' ? (
                     <input type="checkbox" checked={value === true} onChange={(e) => setValue((e.target as HTMLInputElement).checked)} />
                   ) : (
                     <span class="knobrow-slider">
@@ -93,7 +97,10 @@ function CustomPanel({ exp, meta, nodes, difficulty, list }: { exp: ExperimentRe
                       <output>{num(value as number, k.step < 1 ? 2 : 0)}</output>
                     </span>
                   )}
-                  <span class="muted small">Standard-KI: {k.type === 'boolean' ? (k.default ? 'ja' : 'nein') : num(k.default as number, k.step < 1 ? 2 : 0)}</span>
+                  <span class="muted small">
+                    Standard-KI: {knobDefaultText(k, num)}
+                    {ref.id !== 'standard' && ` · ${ref.label}: ${knobDefaultText({ ...k, default: ref.battle[k.key] ?? k.default }, num)}`}
+                  </span>
                 </label>
               </div>
             );
@@ -192,10 +199,11 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
         </summary>
         <p>{X.limitsLead}</p>
         <ul>
-          {X.limits.map((l) => (
+          {X.abilities.map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>
+        <p>{X.limitsMissing}</p>
         <p class="muted small">{X.limitsFoot}</p>
       </details>
 
@@ -275,7 +283,7 @@ export function Strategies({ route, exp, meta, list }: { route: Route; exp: Expe
                       <td>{s.turns.p50 !== null ? `${s.turns.p50} Runden` : '–'}</td>
                       <td>{s.arrived ? pct(s.timeoutRate) : '–'}</td>
                       <td>
-                        <SideRates side={sides} />
+                        <SideRates side={sides} {...(s.sideTried ? { tried: s.sideTried } : {})} />
                       </td>
                       <td>
                         {isRef ? (

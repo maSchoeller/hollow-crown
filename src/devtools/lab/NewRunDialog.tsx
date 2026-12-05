@@ -1,7 +1,8 @@
 /** "Neuer Lauf": a preset, or an own matrix (missions, difficulties, players incl. custom style sliders, armies, runs, seed, name). */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Difficulty, SimBattleStyle } from '../../core';
-import type { LabMeta, RunRequest } from '../../lab/balanceApi';
+import type { LabMeta, RunRequest, StyleValue } from '../../lab/balanceApi';
+import { KnobChoice } from './KnobChoice';
 import type { ArmySource, ExperimentInput, PlayerSpec } from '../../lab/balanceTypes';
 import { api, pollSoon } from './data';
 import { plural } from './format';
@@ -222,12 +223,16 @@ export function NewRunDialog({ meta, preset: initialPreset, onClose }: { meta: L
                     <div class="knobs">
                       {meta.styleKnobs.map((k) => {
                         const base = meta.profiles.find((p) => p.id === c.profile)?.battle[k.key] ?? k.default;
-                        const value = (c.style[k.key] ?? base) as number | boolean;
-                        const setValue = (v: number | boolean) => setCustom(custom.map((x, j) => (j === i ? { ...x, style: { ...x.style, [k.key]: v } } : x)));
+                        const value = (c.style[k.key] ?? base) as StyleValue | undefined;
+                        // undefined (a choice back to "wie die Schwierigkeit") leaves the field out of the style
+                        const setValue = (v: StyleValue | undefined) =>
+                          setCustom(custom.map((x, j) => (j === i ? { ...x, style: Object.fromEntries(Object.entries({ ...x.style, [k.key]: v }).filter(([, y]) => y !== undefined)) } : x)));
                         return (
                           <label key={k.key} class="knob" title={k.hint}>
                             <span>{k.label}</span>
-                            {k.type === 'boolean' ? (
+                            {k.type === 'choice' ? (
+                              <KnobChoice knob={k} value={value} onChange={setValue} />
+                            ) : k.type === 'boolean' ? (
                               <input type="checkbox" checked={value === true} onChange={(e) => setValue((e.target as HTMLInputElement).checked)} />
                             ) : (
                               <>

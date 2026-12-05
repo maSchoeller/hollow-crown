@@ -1,0 +1,19 @@
+# Support track of the simulated player (tests/unit/ai-support.test.ts): support (rally, command)
+# Frozen map copy 1-5 (grass everywhere around the camp), nothing on the board but the units named here; the test marks the units it does not look at as acted.
+question: Sammelt der Hauptmann die Gefährten, wenn ein Kampf bevorsteht?
+map: golden_m1_5
+company: [lucan, brenna, tobin, mira, liora, varek, ysolde]
+level: 4
+remove: [enemy:*, other:*]
+locked: []
+units:
+  avatar: { at: [9, 15] }
+  lucan: { at: [9, 16] }
+  brenna: { at: [8, 16] }
+  tobin: { at: [10, 16] }
+  mira: { at: [1, 16] }
+  liora: { at: [2, 16] }
+  varek: { at: [9, 17] }
+  ysolde: { at: [3, 15] }
+add:
+  - { id: lab_a, team: enemy, class: brigand, level: 3, at: [6, 13], items: [{ def: iron_axe }] }

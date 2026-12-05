@@ -1,0 +1,12 @@
+# Simulated player: difficulty flags versus the profile's own `finishDowned` / `dangerAware` (tests/unit/ai-style-decoupling.test.ts).
+# Frozen map copy of 1-1. Lucan stands on the road at [7,15]; lab_a (the test downs it) is adjacent, lab_b threatens his tile from two steps away.
+question: Entscheidet der Spieler über Niedergestreckte und Gefahrenabzug selbst, statt die Flags der Schwierigkeit zu erben?
+map: golden_m1_1
+company: [lucan]
+level: 3
+remove: [enemy:*]
+units:
+  lucan: { at: [7, 15] }
+add:
+  - { id: lab_a, team: enemy, class: brigand, level: 3, at: [7, 16], items: [{ def: iron_axe }] }
+  - { id: lab_b, team: enemy, class: brigand, level: 3, at: [9, 15], items: [{ def: iron_axe }] }

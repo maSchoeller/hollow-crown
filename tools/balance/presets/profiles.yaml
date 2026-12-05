@@ -6,6 +6,6 @@ runs: 20
 matrix:
   nodes: [prologue, m1_1, m1_2, m1_3, m1_4, m1_5, m1_6, m1_7, m1_8]
   difficulties: [normal]
-  players: [average, standard, cautious, aggressive, novice, optimizer, collector]
+  players: [average, average-plain, standard, cautious, aggressive, novice, optimizer, collector]
   armies:
     - { kind: campaign, profile: $player }

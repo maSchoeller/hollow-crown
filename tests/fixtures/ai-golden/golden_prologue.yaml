@@ -1,0 +1,4 @@
+# Frozen start of the golden battle on the frozen map copy tests/fixtures/maps/golden_prologue.yaml (escape; seed and difficulty are set per case in tests/fixtures/aiGolden.ts).
+map: golden_prologue
+company: [lucan, brenna, tobin]
+level: 2

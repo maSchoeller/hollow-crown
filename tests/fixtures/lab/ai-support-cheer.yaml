@@ -1,0 +1,16 @@
+# Support track of the simulated player (tests/unit/ai-support.test.ts): support (cheer)
+# Frozen map copy 1-5 (grass around the camp). The minstrel stands among his comrades with a foe two steps off.
+question: Feuert der Spielmann den Gefährten an, der gleich den besten Angriff hat?
+map: golden_m1_5
+company: [lucan, brenna, tobin, jory]
+level: 4
+remove: [enemy:*, other:*]
+locked: []
+units:
+  avatar: { at: [9, 15] }
+  lucan: { at: [9, 16] }
+  brenna: { at: [8, 16] }
+  tobin: { at: [10, 16] }
+  jory: { at: [9, 17] }
+add:
+  - { id: lab_a, team: enemy, class: brigand, level: 3, at: [6, 13], items: [{ def: iron_axe }] }

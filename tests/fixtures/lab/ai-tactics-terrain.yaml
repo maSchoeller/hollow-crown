@@ -1,0 +1,14 @@
+# Simulated player, tactics track: terrain tie-break when only moving (tests/unit/ai-tactics.test.ts).
+# Frozen map copy of 1-1, open grass in the south. Brenna walks towards a foe far to the north-east that holds its place (no danger on
+# the way); the tiles on the diagonal are all equally near, the tests lay a fort or walls on one of them.
+question: Wählt die Figur beim Ziehen unter gleich nahen Feldern das mit Gelände oder enger Stelle?
+map: golden_m1_1
+company: [brenna]
+level: 3
+remove: [enemy:*]
+units:
+  brenna: { at: [8, 18] }
+  lucan: { at: [2, 19] }
+  avatar: { at: [1, 19] }
+add:
+  - { id: lab_h, team: enemy, class: brigand, level: 3, at: [11, 5], ai: { profile: hold }, items: [{ def: iron_axe }] }

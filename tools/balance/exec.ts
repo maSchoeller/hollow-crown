@@ -2,7 +2,7 @@
  * Balancing lab: the tasks the experiment runner hands to workers (or runs in-process), and the function that executes one.
  * A task is plain JSON; content with its overrides is built once per override set and kept by the executor.
  */
-import { nodeLevel, type CampaignState, type DeathMode, type Difficulty, type GameData } from '../../src/core';
+import { nodeLevel, type CampaignState, type DeathMode, type Difficulty, type GameData, type SimBattleStyle } from '../../src/core';
 import type { CellEnemy, CellSpec, Override, RunRow, UnitSummary } from '../../src/lab/balanceTypes';
 import { loadContentWithOverrides } from '../simOverrides';
 import { campaignAt } from '../simMap';
@@ -22,6 +22,8 @@ export interface SnapshotSpec {
   /** nodes whose company is wanted (all in `act`) */
   nodes: string[];
   seed: number;
+  /** a custom player's style fields over the profile's battle style (part of the snapshot cache key through the spec) */
+  style?: Partial<SimBattleStyle>;
 }
 
 export type Task =
@@ -74,6 +76,7 @@ export function takeSnapshots(data: GameData, s: SnapshotSpec): SnapshotTaskResu
     act: s.act,
     start: s.act > 1 ? s.start : 'chained',
     profile: s.profile,
+    ...(s.style ? { battleStyle: s.style } : {}),
     ...(sideNodes.length ? { order: sideNodes } : {}),
     stopAfter: s.nodes,
     onMission: (id, c) => {

@@ -71,6 +71,12 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
           <dd>
             {num(s.downsAvg)} je Lauf <span class="muted">(Korridor {v.corridor.downsChecked ? corridorDowns(v.corridor) : 'wird hier nicht geprüft'})</span>
           </dd>
+          {s.deathsAvg !== undefined && (
+            <>
+              <dt>Gefallene</dt>
+              <dd>{num(s.deathsAvg)} je Lauf <span class="muted">(endgültige Verluste)</span></dd>
+            </>
+          )}
           <dt>
             <Term text={GLOSSARY.lordDown}>Lord-Fall</Term>
           </dt>
@@ -123,6 +129,15 @@ export function CellDetail({ exp, cell, meta, onClose }: { exp: ExperimentResult
         <h3>Nebenziele</h3>
         <ShareBars rows={Object.entries(s.side).map(([k, r]) => ({ label: sideName(k), share: r, value: pct(r), title: k }))} />
         <p class="muted small">Anteil der angekommenen Läufe, die das Nebenziel erfüllt haben.</p>
+        {s.sideTried && (
+          <ul class="muted small">
+            {Object.keys(s.side).map((k) => (
+              <li key={k} title={k}>
+                {sideName(k)}: versucht {pct(s.sideTried![k] ?? 0)}, davon früh aufgegeben oder verloren {pct(s.sideGaveUp?.[k] ?? 0)} (Anteil aller Läufe)
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section class="drawer-sec">

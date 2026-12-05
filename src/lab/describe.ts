@@ -6,7 +6,9 @@
  *
  * Every event type, command type and action kind has a case in an exhaustive switch: a new one fails the typecheck here.
  */
-import type { Action, AiDecision, BattleUnit, Command, DefeatDef, GameEvent, ObjectiveDef, Pos, SideObjectiveDef } from '../core';
+import { isMistake, type Action, type AiDecision, BattleUnit, Command, DefeatDef, GameEvent, ObjectiveDef, Pos, SideObjectiveDef } from '../core';
+
+export { isMistake };
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The sentence table. `{name}` is replaced by the variable of that name.
@@ -120,6 +122,42 @@ export const SENTENCES = {
   decWait: 'Grund: hält die Stellung ({note})',
   decTrap: 'Grund: legt eine Falle ({note})',
   decEndPhase: 'Grund: niemand ist mehr am Zug',
+  decRejectedMistake: 'Bessere Pläne, die die Figur übergangen hat: {list}',
+  decMistakeAttack: 'Fehlgriff: der Anfänger wählt einen schlechteren Plan als den besten',
+  decMistakeMove: 'Fehlgriff: der Anfänger zieht auf ein beliebiges erreichbares Feld statt auf das beste',
+  // decisions of the support track
+  decStaff: 'Grund: heilt {t} mit dem Stab ({note})',
+  decCast: 'Grund: wirkt Feuer auf eine Gruppe ({note})',
+  decAim: 'Grund: zielt auf {t} aus dem Stand ({note})',
+  decRally: 'Grund: sammelt die Gefährten, ein Kampf steht bevor ({note})',
+  decCommand: 'Grund: gibt {t} einen weiteren Zug ({note})',
+  decCheer: 'Grund: feuert {t} an ({note})',
+  decPursue: 'Grund: setzt nach dem Angriff auf ein sichereres Feld nach ({note})',
+  decGive: 'Grund: gibt {t} einen Heiltrank ({note})',
+  decItem: 'Grund: setzt einen Gegenstand ein ({note})',
+  // decisions and tags of the tactics track
+  decPhase: 'Gemeinsamer Plan der Phase: {note}',
+  tagFocus: 'Gemeinsames Ziel: die Gruppe konzentriert ihren Schaden auf {t}',
+  tagFocusBy: 'Gemeinsames Ziel: Die Gruppe kann {t} in dieser Phase erledigen ({n} Figuren), den letzten Schlag führt {f}',
+  tagFocusFirst: 'Handelt zuerst: kann {t} allein erledigen',
+  tagFocusHurt: 'Zieht den Schaden auf einen bereits verletzten Gegner (kein Streuen)',
+  tagDangerValue: 'Gefahr auf dem Feld: {v} (nach erwartetem Schaden)',
+  tagDangerTop: 'Größte Gefahr dort: {f}',
+  tagLethal: 'Auf diesem Feld könnten die Gegner die Figur zusammen töten: sie sucht das sicherste erreichbare Feld',
+  tagTerrain: 'Gelände: wählt unter gleich nahen Feldern das mit dem besseren Gelände',
+  tagDangerDamage: 'Gefahr: nach erwartetem Schaden bewertet statt nach der Zahl der Gegner',
+  // decisions and tags of the side-objective track
+  decSide: 'Nebenziel: {note}',
+  tagSide: 'Nebenziel „{id}“ bestimmt diesen Zug',
+  tagSideVillage: 'Nebenziel „{id}“: geht zum Dorf, um es zu besuchen',
+  tagSideChest: 'Nebenziel „{id}“: geht zur Truhe für das Nebenziel',
+  tagSideRecruit: 'Nebenziel „{id}“: sucht das Gespräch, um den Gegner anzuwerben',
+  tagSideCareful: 'Nebenziel „{id}“: spielt vorsichtiger (früher Rückzug und Heiltrank), damit niemand zu Boden geht',
+  tagSideRush: 'Nebenziel „{id}“: drängt auf Tempo, weil das Rundenlimit näher rückt (riskiert mehr, lässt Besorgungen liegen)',
+  tagSideWard: 'Nebenziel „{id}“: bleibt beim Schützling und stellt sich den Gegnern in seiner Nähe',
+  tagSideKill: 'Nebenziel „{id}“: greift den Boss mit der geforderten Waffe an',
+  tagSideHold: 'Nebenziel „{id}“: spart den letzten Schlag auf den Boss für die geforderte Waffe auf',
+  tagSideLost: 'Nebenziel „{id}“ ist verloren oder aufgegeben, ab hier spielt die Figur ohne Rücksicht darauf',
 
   // objectives (the map's goals)
   goalRout: 'Besiege alle Gegner',
@@ -222,11 +260,33 @@ export function sceneLabel(ctx: DescribeContext, id: string): string {
   return t ? `„${t.length > 70 ? `${t.slice(0, 67)}...` : t}“` : id;
 }
 
+/** Notes of the support track (`autoSupport.ts`) in German; `undefined` for any other note. */
+const STATUS_DE: Record<string, string> = { burning: 'brennend', slowed: 'verlangsamt' };
+const SUPPORT_NOTES: Array<[RegExp, (m: RegExpExecArray) => string]> = [
+  [/^hp (\d+)% < (\d+)%, heals (\d+)$/, (m) => `LP ${m[1]} % unter der Schwelle von ${m[2]} %, stellt ${m[3]} LP her`],
+  [/^fire net=(\d+) at (\d+),(\d+)$/, (m) => `auf (${m[2]},${m[3]}): ${m[1]} Gegner mehr als Gefährten im Brandbereich`],
+  [/^better hit$/, () => 'das Ziel wäre auch so erreichbar, Zielen erhöht die Trefferchance'],
+  [/^beyond range$/, () => 'das Ziel liegt jenseits der normalen Reichweite, Zielen reicht weiter'],
+  [/^allies (\d+)$/, (m) => `${m[1]} Gefährten in Reichweite, Schadens- und Trefferbonus bis zum Ende der Gegnerphase`],
+  [/^ally score (\d+)$/, (m) => `sein nächster Angriff hat den Wert ${m[1]}`],
+  [/^score (\d+)(?:, second (.+))?$/, (m) => `bester kommender Angriff hat den Wert ${m[1]}${m[2] ? `, als Zweiter ${m[2]}` : ''}`],
+  [/^danger (\d+) -> (\d+)$/, (m) => `Gefahr ${m[1]} auf ${m[2]}`],
+  [/^bomb kills hp (\d+)$/, (m) => `Brandbombe tötet sicher (Gegner hat ${m[1]} LP)`],
+  [/^cure (\w+)$/, (m) => `heilt den Zustand ${STATUS_DE[m[1]!] ?? m[1]}`],
+];
+function supportNote(note: string): string | undefined {
+  for (const [re, f] of SUPPORT_NOTES) {
+    const m = re.exec(note);
+    if (m) return f(m);
+  }
+  return undefined;
+}
+
 /** Known AI notes (`AiDecision.note`) in German; any other note stays as the AI wrote it. */
 export function germanNote(note: string): string {
   const why: Record<string, string> = { goal: 'dem Ziel', errands: 'den Besorgungen', locks: 'den Schlössern', ward: 'dem Schützling', 'downed ally': 'dem gefallenen Gefährten', treasure: 'dem Schatz', enemies: 'den Feinden' };
   const rules: Array<[RegExp, (m: RegExpExecArray) => string]> = [
-    [/^towards (.+?), maxDanger (\w+)((?:, siege)?)(?:, trap at (\d+),(\d+))?$/, (m) => `auf dem Weg zu ${why[m[1]!] ?? m[1]}, höchste Gefahr ${m[2] === 'inf' ? 'unbegrenzt' : m[2]}${m[3] ? ', Belagerung' : ''}${m[4] ? `, Falle auf (${m[4]},${m[5]})` : ''}`],
+    [/^towards (.+?), maxDanger (\w+)((?:, siege)?)(?:, trap at (\d+),(\d+))?$/, (m) => `auf dem Weg zu ${why[m[1]!] ?? m[1]}, Gefahrengrenze ${m[2] === 'inf' ? 'unbegrenzt' : m[2]}${m[3] ? ', Belagerung' : ''}${m[4] ? `, Falle auf (${m[4]},${m[5]})` : ''}`],
     [/^hp (\d+)% < (\d+)%$/, (m) => `LP ${m[1]} % unter der Schwelle von ${m[2]} %`],
     [/^gate (.+)$/, (m) => `Tor ${m[1]}`],
     [/^opens door (.+)$/, (m) => `öffnet die Tür ${m[1]}`],
@@ -240,7 +300,7 @@ export function germanNote(note: string): string {
     const m = re.exec(note);
     if (m) return f(m);
   }
-  return note;
+  return supportNote(note) ?? note;
 }
 
 /** The name of a unit as the protocol writes it: its own name, generic units with their id (`Bandit h3`). */
@@ -524,6 +584,7 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
   const note = germanNote(raw);
   const score = d.score !== undefined ? Math.round(d.score * 10) / 10 : '?';
   const out: string[] = [];
+  const mistake = isMistake(d);
   switch (d.kind) {
     case 'goal':
       out.push(fill('decGoal', {}));
@@ -555,7 +616,7 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
       }
       if (d.rejected?.length)
         out.push(
-          fill('decRejected', {
+          fill(mistake ? 'decRejectedMistake' : 'decRejected', {
             list: d.rejected
               .map((r) => {
                 const a = r.action;
@@ -565,10 +626,12 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
               .join('; '),
           }),
         );
-      if (note) out.push(raw === 'mistake' ? 'Fehlgriff: der Anfänger wählt einen schlechteren Plan' : note);
+      if (mistake) out.push(fill('decMistakeAttack', {}));
+      else if (note) out.push(note);
       break;
     case 'approach':
       out.push(fill('decApproach', { note }));
+      if (mistake) out.push(fill('decMistakeMove', {}));
       break;
     case 'wait':
       out.push(fill('decWait', { note }));
@@ -579,8 +642,73 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
     case 'endPhase':
       out.push(fill('decEndPhase', {}));
       break;
+    // support track
+    case 'staff':
+      out.push(fill('decStaff', { t, note }));
+      break;
+    case 'cast':
+      out.push(fill('decCast', { note }));
+      break;
+    case 'aim':
+      out.push(fill('decAim', { t, note }));
+      if (d.parts) {
+        const parts = Object.entries(d.parts)
+          .filter(([, v]) => Math.abs(v) >= 0.05)
+          .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+          .map(([k, v]) => `${WORDS.part[k] ?? k} ${v >= 0 ? '+' : ''}${Math.round(v * 10) / 10}`)
+          .join(', ');
+        if (parts) out.push(fill('decAttackParts', { score, parts }));
+      }
+      break;
+    case 'rally':
+      out.push(fill('decRally', { note }));
+      break;
+    case 'command':
+      out.push(fill('decCommand', { t, note }));
+      break;
+    case 'cheer':
+      out.push(fill('decCheer', { t, note }));
+      break;
+    case 'pursue':
+      out.push(fill('decPursue', { note }));
+      break;
+    case 'give':
+      out.push(fill('decGive', { t, note }));
+      break;
+    case 'item':
+      out.push(fill('decItem', { note }));
+      break;
+    // tactics track
+    case 'phase':
+      out.push(fill('decPhase', { note }));
+      break;
+    // side-objective track
+    case 'side':
+      out.push(fill('decSide', { note }));
+      break;
     default:
       return exhaustive(d.kind);
+  }
+  // labels that ride on a decision (the tracks add theirs here); `mistake` is written by the kind above
+  for (const tag of d.tags ?? []) {
+    if (tag === 'focus') {
+      // with `focus-by:<finisher>:<n>` the longer sentence says who finishes the target
+      const by = (d.tags ?? []).find((x) => x.startsWith('focus-by:'));
+      const [, fin, n] = by ? by.split(':') : [];
+      out.push(by ? fill('tagFocusBy', { t, n: n ?? '?', f: fin === d.unit ? 'sie selbst' : unitLabel(ctx, fin) }) : fill('tagFocus', { t }));
+    } else if (tag === 'focus-first') out.push(fill('tagFocusFirst', { t }));
+    else if (tag === 'focus-hurt') out.push(fill('tagFocusHurt', {}));
+    else if (tag.startsWith('danger:') && tag !== 'danger:damage') out.push(fill('tagDangerValue', { v: tag.slice(7) }));
+    else if (tag.startsWith('danger-top:')) out.push(fill('tagDangerTop', { f: unitLabel(ctx, tag.slice(11)) }));
+    else if (tag === 'lethal') out.push(fill('tagLethal', {}));
+    else if (tag === 'terrain') out.push(fill('tagTerrain', {}));
+    else if (tag === 'danger:damage') out.push(fill('tagDangerDamage', {}));
+    else if (tag.startsWith('side:')) {
+      // `side:<objective id>` or `side:<objective id>:<what>`
+      const [id = '', what = ''] = tag.slice(5).split(':');
+      const keys: Record<string, keyof typeof SENTENCES> = { village: 'tagSideVillage', chest: 'tagSideChest', recruit: 'tagSideRecruit', careful: 'tagSideCareful', rush: 'tagSideRush', ward: 'tagSideWard', kill: 'tagSideKill', hold: 'tagSideHold', lost: 'tagSideLost' };
+      out.push(fill(keys[what] ?? 'tagSide', { id }));
+    }
   }
   return out;
 }

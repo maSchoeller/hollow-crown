@@ -1,6 +1,7 @@
 /** The protocol viewer: board, controls, timeline, synced protocol text, AI decision panel, per-unit summary, losses. */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { BattleRecord } from '../../../lab/balanceTypes';
+import { isMistake } from '../../../lab/describe';
 import { Tip } from '../Tip';
 import { DecisionPanel } from './DecisionPanel';
 import { GridBoard } from './GridBoard';
@@ -323,7 +324,7 @@ export function Viewer({ rec, initial, onFrame }: { rec: BattleRecord; initial: 
                 {s.frames.map((i) => {
                   const fr = rec.frames[i]!;
                   return (
-                    <div key={i} class={`pframe-lines${i === frame ? ' ptext-on' : ''}${fr.decision?.note === 'mistake' ? ' ptext-mistake' : ''}`} onClick={() => go(i)}>
+                    <div key={i} class={`pframe-lines${i === frame ? ' ptext-on' : ''}${(fr.decision && isMistake(fr.decision)) ? ' ptext-mistake' : ''}`} onClick={() => go(i)}>
                       <span class="pframe-no">{i + 1}</span>
                       <div class="pframe-text">
                         {(fr.text.length ? fr.text : ['(keine Ereignisse)']).map((l, k) => (

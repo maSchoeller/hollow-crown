@@ -1,0 +1,7 @@
+# Simulated player, side objectives no_downs and turn_limit (tests/unit/ai-side.test.ts). Frozen copy of 1-5 (survive, no_downs, chests).
+question: Spielt die Truppe vorsichtiger, solange niemand zu Boden gegangen ist?
+map: golden_m1_5
+company: [lucan, tobin, mira]
+level: 3
+units:
+  lucan: { at: [9, 12] }

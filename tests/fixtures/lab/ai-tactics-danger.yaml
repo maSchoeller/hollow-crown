@@ -1,0 +1,15 @@
+# Simulated player, tactics track: danger by damage (tests/unit/ai-tactics.test.ts).
+# Frozen map copy of 1-1, open grass in the south. The lord is hurt (the test sets his HP), three brigands close in from three sides:
+# every tile he can reach is threatened, the tiles differ in how many foes reach them.
+question: Weicht ein Schützling, der überall bedroht ist, auf ein Feld aus, auf dem die Gegner ihn nicht zusammen töten können?
+map: golden_m1_1
+company: [lucan]
+level: 3
+remove: [enemy:*]
+units:
+  lucan: { at: [8, 17], items: [] }
+  avatar: { at: [9, 19] }
+add:
+  - { id: lab_a, team: enemy, class: brigand, level: 9, at: [4, 15], items: [{ def: iron_axe }] }
+  - { id: lab_b, team: enemy, class: brigand, level: 9, at: [12, 15], items: [{ def: iron_axe }] }
+  - { id: lab_c, team: enemy, class: brigand, level: 9, at: [8, 11], items: [{ def: iron_axe }] }

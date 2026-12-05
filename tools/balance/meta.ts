@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { loadedActs, nodeLevel, type Difficulty, type GameData } from '../../src/core';
+import { loadedActs, nodeLevel, STANDARD_STYLE, type Difficulty, type GameData, type SimBattleStyle } from '../../src/core';
 import type { ArmyKindInfo, LabMeta, MetaNode, MetaProfile, PatchOpInfo, PresetInfo, StyleKnob } from '../../src/lab/balanceApi';
 import { parseExperiment, resolveExperiment } from '../../src/lab/balanceSpec';
 import { loadContentWithOverrides } from '../simOverrides';
@@ -19,6 +19,7 @@ export type ContentMeta = Omit<LabMeta, 'hashes' | 'limits'>;
 const PROFILE_LABELS: Record<string, string> = {
   standard: 'Standard-KI',
   average: 'Durchschnittsspieler',
+  'average-plain': 'Durchschnitt ohne neue Fähigkeiten',
   novice: 'Anfänger',
   optimizer: 'Optimierer',
   cautious: 'Vorsichtig',
@@ -35,6 +36,60 @@ export const STYLE_KNOBS: Array<Omit<StyleKnob, 'default'>> = [
   { key: 'errandDanger', label: 'Bedrohung für Besorgungen', hint: 'Wie viel Bedrohung eine Figur für Dörfer, Gespräche und Truhen annimmt.', type: 'number', min: 0, max: 6, step: 1 },
   { key: 'chests', label: 'Alle Truhen jagen', hint: 'Sammelt jede Truhe der Karte, nicht nur die der Schatz-Missionen.', type: 'boolean', min: 0, max: 1, step: 1 },
   { key: 'mistakes', label: 'Fehlzüge', hint: 'Anteil der Züge, in denen eine schlechtere Wahl getroffen wird (0 = nie).', type: 'number', min: 0, max: 1, step: 0.05 },
+  // Realismus-Schalter (Arbeit 2026-12-04): alle aus = die bisherige KI.
+  {
+    key: 'finishDowned',
+    label: 'Niedergestreckte',
+    hint: 'Wie der Spieler mit gefallenen Gegnern umgeht. Ohne Wahl gilt die Einstellung der Schwierigkeit (Schwer: bevorzugt, Leicht: nie).',
+    type: 'choice',
+    min: 0,
+    max: 0,
+    step: 1,
+    inherit: 'wie die Schwierigkeit',
+    options: [
+      { value: 'never', label: 'nie erledigen' },
+      { value: 'fallback', label: 'nur wenn nichts Besseres da ist' },
+      { value: 'prefer', label: 'bevorzugt erledigen' },
+    ],
+  },
+  {
+    key: 'dangerAware',
+    label: 'Zusatzabzug für bedrohte Felder',
+    hint: 'Zieht beim Angriff je bedrohendem Gegner zusätzlich Punkte ab. Ohne Wahl gilt die Einstellung der Schwierigkeit (nur Schwer: an).',
+    type: 'choice',
+    min: 0,
+    max: 0,
+    step: 1,
+    inherit: 'wie die Schwierigkeit',
+    options: [
+      { value: true, label: 'an' },
+      { value: false, label: 'aus' },
+    ],
+  },
+  { key: 'staves', label: 'Stäbe heilen', hint: 'Eine Figur mit Heilstab heilt verletzte Gefährten.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'staffHealBelow', label: 'Stab heilt unter', hint: 'Der Stab heilt nur Gefährten unter diesem Anteil der Lebenspunkte.', type: 'number', min: 0, max: 100, step: 5 },
+  { key: 'spells', label: 'Feuerzauber', hint: 'Elementaristen wirken Feuer, wenn mehr Gegner als Gefährten im Brandbereich stehen.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'aim', label: 'Zielen', hint: 'Schützen zielen aus dem Stand: mehr Reichweite und Trefferchance.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'support', label: 'Sammeln, Befehl, Anfeuern', hint: 'Hauptmann, Taktiker und Spielmann setzen ihre Unterstützung ein (Befehl nur, wenn der Taktiker spät in der Reihenfolge dran ist).', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'hitAndRun', label: 'Nachsetzen', hint: 'Nach einem Angriff, der es erlaubt, zieht die Figur auf ein sichereres Feld.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'items', label: 'Gegenstände einsetzen', hint: 'Wirft Bomben, wenn sie sicher töten, und trinkt Heilsalbe gegen Brand und Verlangsamung.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'allyHeal', label: 'Heiltrank weitergeben', hint: 'Gibt einem verletzten Nachbarn per Tausch einen Heiltrank.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'focusFire', label: 'Gemeinsames Ziel', hint: 'Wie stark die Gruppe ihre Reihenfolge und ihren Schaden auf ein Ziel pro Phase abstimmt (0 = jede Figur für sich).', type: 'number', min: 0, max: 1, step: 0.1 },
+  {
+    key: 'dangerModel',
+    label: 'Gefahr bemessen nach',
+    hint: 'Ob ein Feld nach der Zahl der Gegner, die es bedrohen, oder nach deren erwartetem Schaden als gefährlich gilt. Bei „erwartetem Schaden“ zählt für Figuren, die überleben müssen, auch die tödliche Summe aller Gegner.',
+    type: 'choice',
+    min: 0,
+    max: 0,
+    step: 1,
+    options: [
+      { value: 'count', label: 'Zahl der Gegner' },
+      { value: 'damage', label: 'erwartetem Schaden' },
+    ],
+  },
+  { key: 'terrain', label: 'Geländewahl', hint: 'Nur ein Gleichstand-Entscheider: unter gleich nahen Feldern bevorzugt die Figur gutes Gelände und enge Stellen. Wirkt selten (0 bis 2 Mal je Kampf), wiegt weniger als ein Schritt und ändert Siegquoten kaum.', type: 'number', min: 0, max: 1, step: 0.1 },
+  { key: 'sideObjectives', label: 'Nebenziele verfolgen', hint: 'Steuert Dörfer, Truhen, Gespräche und Bedingungen der Nebenziele an.', type: 'boolean', min: 0, max: 1, step: 1 },
 ];
 
 export const ARMY_KINDS: ArmyKindInfo[] = [
@@ -102,7 +157,7 @@ export function contentMeta(data?: GameData, de?: Record<string, string>): Conte
   const locale = de ?? loaded?.locales.de ?? {};
   const sim = d.balance.simulation;
   const std = sim.profiles.standard?.battle;
-  const standardStyle = { healBelow: 50, lowHp: 60, dangerWeight: 1, dangerShift: 0, errandDanger: 2, chests: false, mistakes: 0, ...std };
+  const standardStyle: Partial<SimBattleStyle> = { ...STANDARD_STYLE, ...std };
   const profiles = Object.entries(sim.profiles).map(([id, p]): MetaProfile => ({ id, label: PROFILE_LABELS[id] ?? id, battle: p.battle, home: p.home, reference: id === sim.referenceProfile }));
   return {
     nodes: nodesOf(d, locale),
@@ -113,7 +168,7 @@ export function contentMeta(data?: GameData, de?: Record<string, string>): Conte
     ],
     profiles,
     referenceProfile: sim.referenceProfile,
-    styleKnobs: STYLE_KNOBS.map((k) => ({ ...k, default: standardStyle[k.key] })),
+    styleKnobs: STYLE_KNOBS.map((k) => ({ ...k, default: standardStyle[k.key] ?? null })),
     presets: readPresets(),
     armyKinds: ARMY_KINDS,
     patchOps: PATCH_OPS,

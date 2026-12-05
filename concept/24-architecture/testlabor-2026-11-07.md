@@ -9,7 +9,7 @@
 - **Empfehlung:** zuerst S1 (Sim zeigt Nebenziele und Rundenverteilung, gibt JSON aus), S2 (`--set` für Balancewerte, parallele Läufe, `sim:diff`), dann M1 (`pnpm lab` mit Szenario-YAML, das auch im Browser startet). Kein Ausbau der Autoplay-KI zur Zielsuche jetzt (L, unsicherer Nutzen).
 
 
-> **Stand 2026-12-04:** Die Auswertung über Mission × Schwierigkeit × Spielertyp × Armee (Zellen-Cache, Paarvergleich, Protokoll verlorener Läufe, Oberfläche `/lab.html`) deckt das [Balancing-Labor](balancing-labor-2026-12-04.md) ab; es setzt S1/S2 fort. Offen bleiben M2 (Autoplay verfolgt Nebenziele) und L1.
+> **Stand 2026-12-04:** Die Auswertung über Mission × Schwierigkeit × Spielertyp × Armee (Zellen-Cache, Paarvergleich, Protokoll verlorener Läufe, Oberfläche `/lab.html`) deckt das [Balancing-Labor](balancing-labor-2026-12-04.md) ab; es setzt S1/S2 fort. M2 (Autoplay verfolgt Nebenziele) ist seit 2026-12-04 als Regler `sideObjectives` abgedeckt (Dörfer, Truhen, Rekrutierung, ohne Niedergestreckte, Zeitgrenze, Schutz-Aufträge; `kill_with` ohne Karte ungeprüft; Suche über Zugwege bleibt „nicht bauen“). Offen bleibt L1.
 
 ## 1. Bestand, im Code nachgemessen
 

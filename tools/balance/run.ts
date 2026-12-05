@@ -43,7 +43,7 @@ export function snapshotSpecOf(base: GameData, cell: CellSpec): { spec: Snapshot
   if (a.kind !== 'campaign') return undefined;
   const act = actOfNode(base, cell.node);
   return {
-    spec: { profile: a.profile, difficulty: a.difficulty ?? cell.difficulty, death: deathOf(cell), act, start: a.start ?? (act > 1 ? 'expected' : 'chained') },
+    spec: { profile: a.profile, difficulty: a.difficulty ?? cell.difficulty, death: deathOf(cell), act, start: a.start ?? (act > 1 ? 'expected' : 'chained'), ...(a.style && Object.keys(a.style).length ? { style: a.style } : {}) },
     overrides: cell.overrides ?? [],
   };
 }

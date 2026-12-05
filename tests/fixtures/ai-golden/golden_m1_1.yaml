@@ -1,0 +1,4 @@
+# Frozen start of the golden battle on the frozen map copy tests/fixtures/maps/golden_m1_1.yaml (seed and difficulty are set per case in tests/fixtures/aiGolden.ts).
+map: golden_m1_1
+company: [lucan, brenna, tobin, mira, fenn, liora, varek, ysolde]
+level: 2

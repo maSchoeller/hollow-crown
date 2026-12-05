@@ -130,6 +130,8 @@ describe('balance record: protocol text', () => {
       goal: { kind: 'goal' }, rescue: { kind: 'rescue', target: 'h3' }, errand: { kind: 'errand', note: 'visit' }, lever: { kind: 'lever', note: 'gate' }, door: { kind: 'door', note: 'x' }, heal: { kind: 'heal' },
       attack: { kind: 'attack', target: 'h3', score: 12.34, parts: { dealt: 10, kill: 4, threat: -1.7 }, rejected: [{ to: [1, 1], action: { kind: 'attack', target: 'h4' }, score: 9 }] },
       approach: { kind: 'approach', note: 'towards h3' }, wait: { kind: 'wait', note: 'hold' }, trap: { kind: 'trap', note: 'next' }, endPhase: { kind: 'endPhase' },
+      staff: { kind: 'staff', target: 'h3', note: 'hp 40% < 70%' }, cast: { kind: 'cast', note: 'fire' }, aim: { kind: 'aim', target: 'h3' }, rally: { kind: 'rally' }, command: { kind: 'command', target: 'h3' },
+      cheer: { kind: 'cheer', target: 'h3' }, pursue: { kind: 'pursue' }, give: { kind: 'give', target: 'h3' }, item: { kind: 'item', note: 'cure burning' }, phase: { kind: 'phase', note: 'focus h3' }, side: { kind: 'side', note: 'village' },
     };
     for (const d of Object.values(kinds)) expect(describeDecision(d, ctx)[0], d.kind).toMatch(/\S/);
     const attack = describeDecision(kinds.attack, ctx);

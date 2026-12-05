@@ -106,6 +106,7 @@ export function playCellRun(data: GameData, cell: CellSpec, run: number, seed: n
     lordDown: lords.some((id) => battle.events.some((e) => (e.t === 'downed' || e.t === 'died') && e.unit === id)),
     lastStand: battle.events.some((e) => e.t === 'lastStand'),
     side: m.side ?? {},
+    ...(m.sidePlan ? { sidePlan: m.sidePlan } : {}),
     armyLevel: level,
     armyPower: player.reduce((n, u) => n + unitFigures(data, u).power, 0),
     deployed: player.length,

@@ -1,0 +1,15 @@
+# Simulated player, tactics track: focus fire and activation order (tests/unit/ai-tactics.test.ts).
+# Frozen map copy of 1-1, open grass in the south. Three fighters and two foes: the weak one (lab_a) falls to two hits, the big one (lab_b) to none.
+question: Erledigen zwei Figuren gemeinsam einen Gegner, statt zwei zu verwunden, und handelt der Einzelkämpfer zuerst?
+map: golden_m1_1
+company: [lucan, brenna, tobin]
+level: 3
+remove: [enemy:*]
+units:
+  lucan: { at: [6, 17] }
+  brenna: { at: [7, 18] }
+  tobin: { at: [9, 18] }
+  avatar: { at: [8, 19] }
+add:
+  - { id: lab_a, team: enemy, class: brigand, level: 1, at: [7, 14], items: [{ def: iron_axe }] }
+  - { id: lab_b, team: enemy, class: brigand, level: 6, at: [9, 14], items: [{ def: iron_axe }] }

@@ -64,7 +64,7 @@ describe('enemies spread their attacks (D5)', () => {
     const from = lord.pos!;
     const origin: [number, number] = [from[0], from[1] + 1];
     const score = (map?: Map<string, number>) => {
-      const plan = attackPlans(data, s, raider, [origin], lord.uid, true, map)[0]!;
+      const plan = attackPlans(data, s, raider, [origin], lord.uid, true, undefined, map)[0]!;
       return { plan, penalty: plan.parts?.spread ?? 0 };
     };
     expect(score(spread).penalty).toBe(-2 * data.balance.ai.spreadPenalty);
@@ -81,7 +81,7 @@ describe('enemies spread their attacks (D5)', () => {
     const s = situation('hard');
     const raider = labUnit(s, 'lab_r1');
     const lord = labUnit(s, 'lab_lord');
-    const plan = attackPlans(data, s, raider, [[lord.pos![0], lord.pos![1] + 1]], lord.uid, true, new Map([[lord.uid, 3]]))[0]!;
+    const plan = attackPlans(data, s, raider, [[lord.pos![0], lord.pos![1] + 1]], lord.uid, true, undefined, new Map([[lord.uid, 3]]))[0]!;
     expect(plan.parts?.spread).toBeUndefined();
   });
 });

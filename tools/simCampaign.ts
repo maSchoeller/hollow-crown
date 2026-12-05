@@ -58,6 +58,7 @@ import {
   nextFloat,
   seedRng,
   type RngState,
+  type SimBattleStyle,
   type SimHomeStyle,
   type SimProfile,
 } from '../src/core';
@@ -90,6 +91,8 @@ export interface CampaignSimOptions {
   node?: string;
   /** `--profile`: the simulated player of `simulation.profiles` (battle and home); without it the run plays exactly as before */
   profile?: string;
+  /** Balancing lab: single battle-style fields that replace the profile's own (a custom player's sliders); needs `profile`. Without it the profile plays as defined. */
+  battleStyle?: Partial<SimBattleStyle>;
   /**
    * Balancing lab: node ids whose company the caller wants (via `onMission`). A run ends, unfinished, right after `onMission` has been
    * called for the last of them; without it nothing changes.
@@ -542,7 +545,10 @@ export function simulateCampaign(data: GameData, o: CampaignSimOptions): Campaig
   const act = o.act ?? 1;
   if (o.start === 'expected' && act === 1) throw new Error('--start expected needs a later act (--campaign act2)');
   const flags = parseFlags(data, o.flags);
-  const profile = simProfile(data, o.profile);
+  const base = simProfile(data, o.profile);
+  if (o.battleStyle && !base) throw new Error('battleStyle needs a profile');
+  // a custom style replaces single battle fields of the profile (campaign, haunts and the target battle all play it); none = the profile object as before
+  const profile = base && o.battleStyle ? { ...base, battle: { ...base.battle, ...o.battleStyle } } : base;
   const withHaunts = o.haunts || !!profile?.home.hauntsAlways;
   for (let run = 0; run < o.runs; run++) {
     const seed = o.seed + run;

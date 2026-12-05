@@ -66,6 +66,8 @@ export interface MapRun {
   recruited?: string[];
   /** side objective id → fulfilled (counts only on a victory, as in `finishBattle`) */
   side?: Record<string, boolean>;
+  /** with the knob `sideObjectives`: per side objective, was it pursued and when was it given up (not a fulfilment) */
+  sidePlan?: Record<string, { tried: boolean; lostAtTurn?: number }>;
   /** traps of the company that sprang (story 10.5) */
   traps?: number;
   ms?: number;
@@ -162,7 +164,7 @@ export function playMapBattle(data: GameData, c: CampaignState, nodeId: string, 
   const t0 = performance.now();
   const begun = beginBattle(data, c, nodeId, deploy);
   const start = begun.state;
-  const { state, events, stopped } = autoplay(data, start, undefined, battle, trace);
+  const { state, events, stopped, side: sidePlan } = autoplay(data, start, undefined, battle, trace);
   const ms = performance.now() - t0;
   const map = data.maps[state.mapId]!;
   const lost: string[] = [];
@@ -185,6 +187,7 @@ export function playMapBattle(data: GameData, c: CampaignState, nodeId: string, 
     villages: state.stats.villagesVisited.length,
     recruited: [...state.stats.recruited],
     side: Object.fromEntries(map.objectives.side.map((s) => [s.id, victory && sideObjectiveDone(data, state, s)])),
+    ...(sidePlan ? { sidePlan } : {}),
     traps: events.filter((e) => e.t === 'trapTriggered').length,
     ms,
   };

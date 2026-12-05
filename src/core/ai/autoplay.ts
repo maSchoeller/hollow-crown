@@ -17,18 +17,15 @@ import { wardLine } from './wardLine';
 import { enemyView } from './enemyView';
 import { trapTiles } from '../rules/traps';
 import type { SimBattleStyle } from '../balanceDefs';
-import { hash32, nextFloat, nextInt, seedRng, type RngState } from '../rng';
+import { STANDARD_STYLE, type AutoStyle, type ResolvedStyle, type UnitCtx } from './autoCtx';
+import { planKind, pursueStep, supportAtEnd, supportBeforeAttack, supportPlans } from './autoSupport';
+import { adjustPlans, approachTags, focusTags, planThreat, rosterFor, safestTile, tileBonus, unitDanger, updatePhase } from './autoTactics';
+import { sideChestHunt, sideExplain, sidePlans, sideSteering, type SideLog } from './autoSide';
+import { hash32, nextFloat, nextInt, seedRng } from '../rng';
 import type { AiCandidate, AiExplain, AutoStopped, AutoTrace } from './trace';
 import type { AiDecision } from './trace';
 
-/** Today's player: what `autoCommand` plays without a profile (`simulation.profiles` in balance.yaml only changes these). */
-const STANDARD_STYLE: SimBattleStyle = { healBelow: 50, lowHp: 60, dangerWeight: 1, dangerShift: 0, errandDanger: 2, chests: false, mistakes: 0 };
-
-/**
- * A simulated player profile for `autoCommand` (`pnpm sim --profile`): values left out play as today. `rng` is the profile's own
- * stream for the mistakes (never the battle's RNG, so the combat rolls stay as they are); without it no mistakes are made.
- */
-export type AutoStyle = Partial<SimBattleStyle> & { rng?: RngState };
+export { STANDARD_STYLE, type AutoStyle } from './autoCtx';
 
 /** Farther than any walk of a unit plus any walk and reach of a foe, boosts included. */
 const DANGER_REACH = 26;
@@ -161,7 +158,7 @@ function idleFoe(data: GameData, s: BattleState, o: BattleUnit): boolean {
   return !bestApproach(data, s, o, goals);
 }
 
-function approach(s: BattleState, u: BattleUnit, dests: Pos[], targets: Pos[], danger: Map<string, number>, maxDanger: number, field?: Map<string, number>): Pos {
+function approach(s: BattleState, u: BattleUnit, dests: Pos[], targets: Pos[], danger: Map<string, number>, maxDanger: number, field?: Map<string, number>, bonus?: (p: Pos) => number): Pos {
   let best = u.pos!;
   let bestScore = Infinity;
   for (const p of dests) {
@@ -169,7 +166,7 @@ function approach(s: BattleState, u: BattleUnit, dests: Pos[], targets: Pos[], d
     if (d > maxDanger) continue;
     const manhattan = Math.min(...targets.map((t) => dist(p, t)), 999);
     const near = field ? (field.get(posKey(p)) ?? 500 + manhattan) : manhattan;
-    const score = near * 10 + d;
+    const score = bonus ? near * 10 + d - bonus(p) : near * 10 + d;
     if (score < bestScore) {
       best = p;
       bestScore = score;
@@ -299,13 +296,13 @@ function errand(data: GameData, s: BattleState, u: BattleUnit, dests: Pos[], dan
  * into crowds, Lucan walks to reach/seize goals, protect units that must survive. Deterministic.
  */
 export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle, explain?: AiExplain): Command {
-  const style = { ...STANDARD_STYLE, ...profile };
+  const style: ResolvedStyle = { ...STANDARD_STYLE, ...profile };
   // a mistake (novice): drawn only when the profile makes them, so every other profile leaves its stream alone
   const slip = (): boolean => !!profile?.rng && style.mistakes > 0 && nextFloat(profile.rng) < style.mistakes;
   const map = data.maps[s.mapId]!;
   const v = activeVictory(map, s);
   const goal = v.type === 'reach' || v.type === 'seize' || v.type === 'escape' ? areaTiles(v.area) : null;
-  const danger = dangerCounts(data, s);
+  const dangerAll = dangerCounts(data, s);
   const enemies = s.units.filter((o) => o.team === 'enemy' && active(o) && o.pos);
   const villages = s.objects.filter((o) => o.type === 'village' && o.state === 'closed').map((o) => o.at);
   const recruitable = (u: BattleUnit) =>
@@ -315,7 +312,8 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
   const secured = v.type === 'treasure' && chestProgress(s, v.chests).have >= v.chests.length;
   const wanted = v.type !== 'treasure' ? [] : secured && chestHuntPending(data, s) ? s.objects.filter((o) => o.type === 'chest').map((o) => o.id) : v.chests;
   // a collector (profile `chests`) hunts the shut chests of any map as a treasure hunt
-  const hunted = style.chests && v.type !== 'treasure' ? s.objects.filter((o) => o.type === 'chest' && o.state === 'closed').map((o) => o.id) : [];
+  const sideHunt = sideChestHunt(data, s, style);
+  const hunted = (style.chests || sideHunt) && v.type !== 'treasure' ? s.objects.filter((o) => o.type === 'chest' && o.state === 'closed').map((o) => o.id) : [];
   const openable =
     v.type === 'treasure'
       ? new Set([...wanted, ...s.objects.filter((o) => o.type === 'door').map((o) => o.id)].filter((id) => s.objects.some((o) => o.id === id && o.state === 'closed')))
@@ -336,8 +334,22 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       .filter((o) => o.team === 'player' && active(o) && o.pos && !o.acted && !o.flags.includes('mustSurvive'))
       .sort((a, b) => dist(a.pos!, spot) - dist(b.pos!, spot) || (a.uid < b.uid ? -1 : 1))[0]?.uid;
   })();
-  for (const u of s.units) {
+  // support track: the follow-up of a hit-and-run attack comes before anybody else is evaluated
+  const follow = pursueStep(data, s, style, dangerAll, explain);
+  if (follow) return follow;
+  for (const u of rosterFor(data, s, style)) {
     if (u.team !== 'player' || !active(u) || u.acted || !u.pos) continue;
+    // tactics track: the danger map this unit plays by; side track: what the side objectives change for it (neutral by default)
+    const danger = unitDanger(data, s, u, style, dangerAll);
+    const steer = sideSteering(data, s, u, style);
+    // the explain sink of this unit carries the side-objective tags (neutral without the knob)
+    if (explain && style.sideObjectives) explain = sideExplain(explain, data, s, steer, style, () => hpPct);
+    const lowHp = style.lowHp + steer.lowHp;
+    const healBelow = style.healBelow + steer.healBelow;
+    const errandDanger = style.errandDanger + steer.errandDanger;
+    const dangerShift = style.dangerShift + steer.dangerShift;
+    // the hooks see the unit as it is when they are called (dests change while the unit is evaluated)
+    const ctx = (): UnitCtx => ({ data, s, u, style, ...(explain ? { explain } : {}), dests, danger, hpPct, vip, enemies });
     const reach = reachable(data, s, u);
     let dests = destinations(s, u, reach);
     const vip = u.flags.includes('mustSurvive');
@@ -389,7 +401,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
         return pick.action;
       }
     }
-    const job = line ? null : errand(data, s, u, dests, danger, vip ? 0 : style.errandDanger, openable);
+    const job = line || steer.dropErrands ? null : errand(data, s, u, dests, danger, vip ? 0 : errandDanger, sideHunt && !style.chests && isGoalUnit ? undefined : openable);
     if (job) {
       if (explain) {
         const a = (job as Command & { type: 'act' }).action as { kind: string; target?: string };
@@ -405,24 +417,34 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       }
     }
     const potion = u.bag.find((i) => itemDef(data, i).use?.heal && (i.charges ?? 1) > 0);
-    if (hpPct < style.healBelow && potion) {
+    if (hpPct < healBelow && potion) {
       const safe = approach(s, u, dests, [u.pos], danger, 0);
-      explain?.({ unit: u.uid, kind: 'heal', to: safe, note: `hp ${Math.round(hpPct)}% < ${style.healBelow}%` });
+      explain?.({ unit: u.uid, kind: 'heal', to: safe, note: `hp ${Math.round(hpPct)}% < ${healBelow}%` });
       return { type: 'act', unit: u.uid, to: safe, action: { kind: 'item', item: potion.uid } };
     }
+    // support track: heal, cast, give, throw before the unit attacks
+    const support = supportBeforeAttack(ctx());
+    if (support) return support;
     const spare = new Set(recruitable(u).map(posKey));
     const post = line?.posts.get(u.uid);
     // holding the line: the holders fight only from their tile, the rest from behind the line
     const placed = (to: Pos) => (!line ? true : post ? posKey(to) === posKey(post) : line.inside.has(posKey(to)));
     // a ballista shot counts like an attack and is taken when it scores better (story 11.6)
-    const plans = [...attackPlans(data, s, u, dests, undefined, !!explain), ...ballistaPlans(data, s, u, dests, !!explain)]
+    // the player decides on downed foes and danger avoidance itself when the profile says so; the difficulty flags are the enemy's
+    const over = style.finishDowned !== undefined || style.dangerAware !== undefined ? { finishDowned: style.finishDowned, dangerAware: style.dangerAware } : undefined;
+    // the support track's plans (aim, command) come first: on a tie of the score they win (aiming on the spot beats walking to the same result)
+    const planList = [...supportPlans(ctx()), ...attackPlans(data, s, u, dests, undefined, !!explain, over), ...ballistaPlans(data, s, u, dests, !!explain, over)]
       .filter((p) => placed(p.to))
       .filter((p) => (p.action.kind !== 'attack' && p.action.kind !== 'ballista') || !spare.has(posKey(s.units.find((o) => o.uid === (p.action as { target: string }).target)!.pos!)))
-      .map((p) => {
-        const threat = (danger.get(posKey(p.to)) ?? 0) * (vip || hpPct < style.lowHp ? 12 : 4) * style.dangerWeight;
+      // damage model: the foe an attack kills does not count at its tile, and a unit that must survive takes no attack on a lethal tile
+      .map((p) => ({ p, pt: planThreat(ctx(), p) }))
+      .filter(({ pt }) => !pt?.lethal)
+      .map(({ p, pt }) => {
+        const threat = (pt ? pt.danger : danger.get(posKey(p.to)) ?? 0) * (vip || hpPct < lowHp ? 12 : 4) * style.dangerWeight;
         return { ...p, score: p.score - threat, ...(p.parts ? { parts: { ...p.parts, threat: -threat } } : {}) };
-      })
-      .sort((a, b) => b.score - a.score);
+      });
+    // tactics track: focus bonus and the like on the finished plans
+    const plans = adjustPlans(ctx(), sidePlans(data, s, u, style, planList)).sort((a, b) => b.score - a.score);
     let plan = plans.find((p) => p.score > 0);
     let slipped = false;
     // a mistake: the second or third best plan instead of the best
@@ -437,41 +459,43 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
     if (plan && !(isGoalUnit && plan.score < 30 && !barred)) {
       if (explain) {
         const chosen = plan;
+        const focusTagList = focusTags(ctx(), chosen);
         const rejected: AiCandidate[] = plans.filter((p) => p !== chosen).slice(0, 3).map((p) => ({ to: p.to, action: p.action, score: p.score }));
         explain({
           unit: u.uid,
-          kind: 'attack',
+          kind: planKind(plan.action),
           target: (plan.action as { target?: string }).target,
           to: plan.to,
           score: plan.score,
+          ...(plan.note ? { note: plan.note } : {}),
           ...(plan.parts ? { parts: plan.parts } : {}),
           ...(rejected.length ? { rejected } : {}),
-          ...(slipped ? { note: 'mistake' } : {}),
+          ...(slipped || focusTagList.length ? { tags: [...(slipped ? ['mistake'] : []), ...focusTagList] } : {}),
         });
       }
       return { type: 'act', unit: u.uid, to: plan.to, action: plan.action };
     }
-    const ward = defended;
+    const ward = defended ?? steer.ward;
     // the unit closest to an unvisited village heads there; a unit that can recruit seeks its target
     const nearestTo = (p: Pos) =>
       s.units
         .filter((o) => o.team === 'player' && active(o) && o.pos && !o.acted)
         .sort((a, b) => dist(a.pos!, p) - dist(b.pos!, p))[0]?.uid;
     // defend: while a foe is within `ai.wardGuardRadius` of the ward, the company meets it there instead of running errands
-    const guarding = !!ward && enemies.some((o) => dist(o.pos!, ward.pos!) <= data.balance.ai.wardGuardRadius);
+    const guarding = !!ward && !steer.ignoreGuard && enemies.some((o) => dist(o.pos!, ward.pos!) <= data.balance.ai.wardGuardRadius);
     // treasure (story 9.8): a key dropped by a foe lies on the ground until somebody steps on it; the closest unit with room in its bag fetches it
     // (a full bag sends the pick-up to the convoy, out of reach during the battle)
     const keyLoot = openable ? s.loot.filter((l) => itemDef(data, l.item).use?.open).map((l) => l.at) : [];
     const fetchAt = plan0?.loot.get(u.uid);
-    const errands = guarding
+    const errands = guarding || steer.dropErrands
       ? []
-      : [...villages.filter((p) => nearestTo(p) === u.uid), ...(plan0 ? (fetchAt ? [fetchAt] : []) : keyLoot.filter((p) => nearestTo(p) === u.uid)), ...recruitable(u)];
+      : [...villages.filter((p) => nearestTo(p) === u.uid), ...(plan0 ? (fetchAt ? [fetchAt] : []) : keyLoot.filter((p) => nearestTo(p) === u.uid)), ...recruitable(u), ...steer.errands];
     // treasure: whoever can open a chest heads for the lock the allocation gave it
     const lockAt = plan0?.lock.get(u.uid);
     const keys = lockAt ? [lockAt] : [];
     const nearWard = guarding ? [...enemies].sort((a, b) => dist(a.pos!, ward!.pos!) - dist(b.pos!, ward!.pos!)).map((o) => o.pos!) : [];
     // one healthy unit (the closest) walks to a downed ally when nothing more urgent calls
-    const fetch = rescuer === u.uid && hpPct >= style.lowHp ? downedAllies.map((o) => o.pos!) : [];
+    const fetch = rescuer === u.uid && hpPct >= lowHp ? downedAllies.map((o) => o.pos!) : [];
     // treasure, no foe left: whoever has no key, no room and no errand walks on towards the locks and keys still open, but not onto the tiles next to a lock
     const treasureIdle = openable ? s.objects.filter((o) => openable.has(o.id)).map((o) => o.at) : [];
     const idleHunt = !!openable && !enemies.length && treasureIdle.length > 0;
@@ -504,25 +528,25 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       // escort: walk to the exit but end the turn within the radius the NPC follows in; too far off, walk back to it
       const radius = data.balance.ai.followRadius;
       const close = dests.filter((p) => dist(p, npc.pos!) <= radius);
-      const lead = close.length ? approach(s, u, close, areaTiles(v.area), danger, vip || hpPct < style.lowHp ? 0 : 1) : null;
+      const lead = close.length ? approach(s, u, close, areaTiles(v.area), danger, vip || hpPct < lowHp ? 0 : 1) : null;
       const to = lead ?? approach(s, u, dests, [npc.pos!], danger, 1);
       explain?.({ unit: u.uid, kind: 'wait', to, note: lead ? 'escort leads to exit' : 'escort returns to the npc' });
       return { type: 'act', unit: u.uid, to, action: { kind: 'wait' } };
     }
     let maxDanger =
-      guarding && hpPct >= style.lowHp
+      guarding && hpPct >= lowHp
         ? vip
           ? 1
           : 2
-        : errands.length && hpPct >= style.lowHp
-          ? Math.max(0, style.errandDanger - 1)
-          : vip || hpPct < style.lowHp
+        : errands.length && hpPct >= lowHp
+          ? Math.max(0, errandDanger - 1)
+          : vip || hpPct < lowHp
             ? 0
             : isGoalUnit
               ? 2
               : 1;
     // a careful player keeps further off the foes' reach, a bold one charges into it
-    if (!vip) maxDanger = Math.max(0, maxDanger + style.dangerShift);
+    if (!vip) maxDanger = Math.max(0, maxDanger + dangerShift);
     let aim = targets.length ? targets : [u.pos];
     let field: Map<string, number> | undefined = goalWay && (barred ? walkField(data, s, u, goal!, false) : goalWay);
     const hunting = !isGoalUnit && !errands.length && !keys.length && !ward;
@@ -533,12 +557,12 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       (v.type === 'seize' ? enemies.every((o) => staysPut(data, s, o)) : (v.type === 'rout' || v.type === 'boss') && enemies.every((o) => idleFoe(data, s, o)));
     if (siege) {
       const alone = v.type === 'seize' && !s.units.some((o) => o.team === 'player' && active(o) && o.pos && !o.flags.includes('mustSurvive'));
-      if ((!vip || alone) && hpPct >= style.lowHp) maxDanger = Infinity;
+      if ((!vip || alone) && hpPct >= lowHp) maxDanger = Infinity;
       field = walkField(data, s, u, aim, false);
     }
     // a map with levels: a foe on the wall above is reached over its stairs, not by standing under it
     if (hunting && !field && s.levels) field = walkField(data, s, u, aim, false);
-    if (gate?.uid === u.uid && hpPct >= style.lowHp) {
+    if (gate?.uid === u.uid && hpPct >= lowHp) {
       maxDanger = Infinity;
       aim = [gate.lever.at];
       field = walkField(data, s, u, aim, false);
@@ -596,14 +620,21 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       const rest = dests.filter((p) => !blocked.has(posKey(p)));
       if (rest.length) dests = rest;
     }
-    let to = approach(s, u, dests, aim, danger, maxDanger, field);
+    // tactics track: terrain tie-break (not for goal units), and a unit that must survive leaves a tile it cannot make safe for the safest one
+    const bonus = isGoalUnit ? undefined : tileBonus(ctx());
+    let to = safestTile(ctx(), approach(s, u, dests, aim, danger, maxDanger, field, bonus), maxDanger, aim);
     // a mistake: any tile the unit can stop on
-    if (dests.length > 1 && slip()) to = dests[nextInt(profile!.rng!, dests.length)]!;
+    const slippedMove = dests.length > 1 && slip();
+    if (slippedMove) to = dests[nextInt(profile!.rng!, dests.length)]!;
     const trap = trapSpot(data, s, u, to, enemies);
+    // support track: rally, cheer or command from the tile instead of a plain wait
+    const closing = trap ? null : supportAtEnd(ctx(), to);
+    if (closing) return closing;
     if (explain) {
       const why = isGoalUnit ? 'goal' : errands.length ? 'errands' : keys.length ? 'locks' : nearWard.length || ward ? 'ward' : fetch.length ? 'downed ally' : idleHunt ? 'treasure' : 'enemies';
       const limit = maxDanger === Infinity ? 'inf' : String(maxDanger);
-      explain({ unit: u.uid, kind: trap ? 'trap' : 'approach', to, note: `towards ${why}, maxDanger ${limit}${siege ? ', siege' : ''}${trap ? `, trap at ${trap[0]},${trap[1]}` : ''}` });
+      const moveTags = slippedMove ? [] : approachTags(ctx(), to, (d, b) => approach(s, u, dests, aim, d, maxDanger, field, b), dangerAll, bonus);
+      explain({ unit: u.uid, kind: trap ? 'trap' : 'approach', to, note: `towards ${why}, maxDanger ${limit}${siege ? ', siege' : ''}${trap ? `, trap at ${trap[0]},${trap[1]}` : ''}`, ...(slippedMove || moveTags.length ? { tags: [...(slippedMove ? ['mistake'] : []), ...moveTags] } : {}) });
     }
     return { type: 'act', unit: u.uid, to, action: trap ? { kind: 'trap', at: trap } : { kind: 'wait' } };
   }
@@ -637,10 +668,12 @@ export function autoplay(
   maxCommands = 2000,
   profile?: Partial<SimBattleStyle>,
   trace?: AutoTrace,
-): { state: BattleState; log: Command[]; events: GameEvent[]; stopped: AutoStopped } {
+): { state: BattleState; log: Command[]; events: GameEvent[]; stopped: AutoStopped; side?: SideLog } {
   const style: AutoStyle | undefined = profile && {
     ...profile,
     ...(profile.mistakes ? { rng: seedRng(hash32((start.rng[0] ^ start.rng[2]) >>> 0, (start.rng[1] ^ start.rng[3]) >>> 0)) } : {}),
+    // side track: what was pursued and what was given up (only with the knob)
+    ...(profile.sideObjectives ? { sideLog: {} } : {}),
   };
   let s = start;
   const log: Command[] = [];
@@ -648,19 +681,39 @@ export function autoplay(
   let decision: AiDecision | undefined;
   const explain: AiExplain | undefined = trace?.onStep ? (d) => void (decision = d) : undefined;
   trace?.onStart?.(start);
+  let lastEvents: readonly GameEvent[] | undefined;
+  // tactics knobs: a player phase in which nobody moved or acted twice in a row means everybody waits for a danger that never leaves (a
+  // hold foe that bars the way); the units then accept one more point of danger per further idle phase, like a player who loses patience
+  const patience = style && (style.dangerModel === 'damage' || style.focusFire) ? data.balance.simulation.player.stall.rounds : 0;
+  const baseShift = style?.dangerShift ?? STANDARD_STYLE.dangerShift;
+  let idle = 0;
+  let moved = false;
   for (let i = 0; i < maxCommands && !s.outcome; i++) {
+    // tactics track: the shared plan of the phase (only with focus fire on)
+    if (style?.focusFire) {
+      const plan = updatePhase(data, s, style, style.phase, lastEvents);
+      if (plan) style.phase = plan;
+    }
+    if (patience) style!.dangerShift = baseShift + Math.max(0, idle - patience + 1);
     const cmd = autoCommand(data, s, style, explain);
+    if (patience) {
+      if (cmd.type === 'endPhase') {
+        idle = moved ? 0 : idle + 1;
+        moved = false;
+      } else if (cmd.type !== 'act' || cmd.action.kind !== 'wait' || !samePos(s.units.find((o) => o.uid === cmd.unit)?.pos ?? cmd.to, cmd.to)) moved = true;
+    }
     const turn = s.turn;
     const phase = s.phase;
     const r = applyCommand(data, s, cmd);
     s = r.state;
     log.push(cmd);
     events.push(...r.events);
+    lastEvents = r.events;
     if (trace?.onStep) {
       trace.onStep({ index: i, command: cmd, turn, phase, events: r.events, state: s, ...(decision ? { decision } : {}) });
       decision = undefined;
     }
     if (s.turn > 40) break;
   }
-  return { state: s, log, events, stopped: s.outcome ? 'outcome' : s.turn > 40 ? 'turnLimit' : 'commandLimit' };
+  return { state: s, log, events, stopped: s.outcome ? 'outcome' : s.turn > 40 ? 'turnLimit' : 'commandLimit', ...(style?.sideLog ? { side: style.sideLog } : {}) };
 }

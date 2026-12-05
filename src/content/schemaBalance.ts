@@ -13,6 +13,21 @@ const simProfileSchema = z.strictObject({
       errandDanger: z.number().int().min(0).default(2),
       chests: z.boolean().default(false),
       mistakes: z.number().min(0).max(1).default(0),
+      // inherit the difficulty's flags when left out (today's coupling); set = the simulated player's own choice
+      finishDowned: z.enum(['never', 'fallback', 'prefer']).optional(),
+      dangerAware: z.boolean().optional(),
+      staves: z.boolean().default(false),
+      staffHealBelow: z.number().min(0).max(100).default(70),
+      spells: z.boolean().default(false),
+      aim: z.boolean().default(false),
+      support: z.boolean().default(false),
+      hitAndRun: z.boolean().default(false),
+      items: z.boolean().default(false),
+      allyHeal: z.boolean().default(false),
+      focusFire: z.number().min(0).max(1).default(0),
+      dangerModel: z.enum(['count', 'damage']).default('count'),
+      terrain: z.number().min(0).max(1).default(0),
+      sideObjectives: z.boolean().default(false),
     })
     .prefault({}),
   home: z
@@ -26,6 +41,32 @@ const simProfileSchema = z.strictObject({
     })
     .prefault({}),
 });
+
+/** Global tuning of the simulated player's abilities (`simulation.player`); sim-only, every number a guess [ASSUMPTION] 2026-12-04, kalibrieren. */
+const simPlayerSchema = z
+  .strictObject({
+    focusBonus: z.number().min(0).default(30),
+    focusFinishShare: z.number().min(0).default(0.9),
+    commandMinScore: z.number().default(40),
+    rallyMinAllies: z.number().int().min(1).default(2),
+    bombMinKill: z.number().min(0).default(1),
+    dangerFoeShare: z.number().positive().default(0.3),
+    dangerFoeCap: z.number().positive().default(3),
+    dangerFoeFloor: z.number().min(0).default(0.1),
+    lethalDanger: z.number().min(0).default(4),
+    lethalKillChance: z.number().min(0).max(1).default(0.5),
+    terrainWeight: z.number().min(0).default(1),
+    chokeWeight: z.number().min(0).default(1.5),
+    stall: z.object({ rounds: z.number().int().min(1) }).default({ rounds: 2 }),
+    sideDanger: z.number().int().min(0).default(1),
+    noDowns: z.strictObject({ lowHp: z.number().default(15), healBelow: z.number().default(15), dangerShift: z.number().int().default(-1) }).prefault({}),
+    turnLimit: z.strictObject({ slack: z.number().int().min(0).default(2), dangerShift: z.number().int().default(2) }).prefault({}),
+    killWith: z.strictObject({ bonus: z.number().default(60), hold: z.number().default(100), holdChance: z.number().min(0).max(1).default(0.3) }).prefault({}),
+    wardCalm: z.number().int().min(0).default(5),
+    wardCover: z.strictObject({ radius: z.number().int().min(1).default(4), units: z.number().int().min(0).default(2) }).prefault({}),
+    villageFoeDist: z.number().int().min(0).default(3),
+  })
+  .prefault({});
 
 /** Balance is validated structurally (all sections present, numbers numeric); see core/defs.ts Balance. */
 export const balanceSchema = z.object({
@@ -125,6 +166,7 @@ export const balanceSchema = z.object({
     craftIronOreAbove: z.number().int().min(0).default(4),
     hire: z.object({ reserve: z.number().int().min(0) }).default({ reserve: 0 }),
     profiles: z.record(z.string().min(1), simProfileSchema).default({}),
+    player: simPlayerSchema,
     /** the yardstick profile of the balancing lab (the traffic light measures this player); must be a key of `profiles` */
     referenceProfile: z.string().min(1).default('standard'),
   }).refine((sim) => sim.referenceProfile === 'standard' || sim.referenceProfile in sim.profiles, { message: 'simulation.referenceProfile is not a key of simulation.profiles', path: ['referenceProfile'] }),

@@ -1,0 +1,21 @@
+# Support track of the simulated player (tests/unit/ai-support.test.ts): spells
+# Frozen map copy 1-5 (grass everywhere around the camp), nothing on the board but the units named here; the test marks the units it does not look at as acted.
+question: Wirkt die Elementaristin Feuer, wenn drei Gegner dicht beieinander stehen?
+map: golden_m1_5
+company: [lucan, brenna, tobin, mira, liora, varek, ysolde]
+level: 4
+remove: [enemy:*, other:*]
+locked: []
+units:
+  avatar: { at: [1, 14] }
+  lucan: { at: [1, 15] }
+  brenna: { at: [2, 14] }
+  tobin: { at: [2, 15] }
+  mira: { at: [1, 16] }
+  liora: { at: [2, 16] }
+  varek: { at: [3, 14] }
+  ysolde: { at: [9, 17] }
+add:
+  - { id: lab_a, team: enemy, class: brigand, level: 3, at: [9, 15], items: [{ def: iron_axe }], ai: { profile: hold } }
+  - { id: lab_b, team: enemy, class: brigand, level: 3, at: [10, 15], items: [{ def: iron_axe }], ai: { profile: hold } }
+  - { id: lab_c, team: enemy, class: brigand, level: 3, at: [9, 14], items: [{ def: iron_axe }], ai: { profile: hold } }

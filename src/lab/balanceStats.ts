@@ -54,6 +54,13 @@ export function summarizeRuns(rows: RunRow[], sideIds: string[]): CellStats {
     timeoutRate: per(played.filter((r) => r.outcome === 'timeout').length, played.length),
     turns: turnStats(wins.map((r) => r.turns)),
     side: Object.fromEntries(sideIds.map((id) => [id, per(played.filter((r) => r.side[id]).length, played.length)])),
+    // pursued / given up: only where the runs were played with the knob `sideObjectives` (older rows have no `sidePlan`)
+    ...(played.some((r) => r.sidePlan)
+      ? {
+          sideTried: Object.fromEntries(sideIds.map((id) => [id, per(played.filter((r) => r.sidePlan?.[id]?.tried).length, played.length)])),
+          sideGaveUp: Object.fromEntries(sideIds.map((id) => [id, per(played.filter((r) => r.sidePlan?.[id]?.lostAtTurn !== undefined).length, played.length)])),
+        }
+      : {}),
     defeatReasons,
   };
 }
