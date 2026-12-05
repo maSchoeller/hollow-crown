@@ -144,13 +144,20 @@ describe('1-1 Steckbriefe', () => {
     expect([levelAt(data, s, [8, 0]), levelAt(data, s, [4, 0]), levelAt(data, s, [12, 0]), levelAt(data, s, [7, 7]), levelAt(data, s, [7, 17])]).toEqual([1, 2, 2, 0, 0]);
     expect([at(s, 6, 1), at(s, 9, 1), at(s, 5, 0), at(s, 11, 0)]).toEqual(['stairs', 'stairs', 'stairs', 'stairs']);
     expect([levelAt(data, s, [6, 1]), levelAt(data, s, [5, 0])]).toEqual([0, 1]);
-    // h8 stands on every difficulty, the second tower archer h9 only on hard (encounter redesign 2026-12-04)
+    // h8 stands on every difficulty; hard has no second tower archer, its extra bodies hold the post beside the leader (hard rebuild 2026-12-05)
     expect(unit(s, 'h8').classId).toBe('marksman');
     expect(levelAt(data, s, unit(s, 'h8').pos!)).toBe(2);
-    const h9 = data.maps.m1_1_steckbriefe!.units.find((u) => u.id === 'h9')!;
-    expect(h9.class).toBe('marksman');
-    expect(h9.difficulty).toEqual(['hard']);
-    expect(levelAt(data, s, h9.at)).toBe(2);
+    const m11 = data.maps.m1_1_steckbriefe!;
+    expect(m11.enemyTuning?.hard).toMatchObject({ levelOffset: 0, statPercent: 0 });
+    for (const id of ['h9', 'h14']) {
+      const g = m11.units.find((u) => u.id === id)!;
+      expect(g.difficulty).toEqual(['hard']);
+      expect(g.ai?.profile).toBe('guard');
+      expect(g.level).toBe(2);
+      expect(Math.abs(g.at[0] - 7) + Math.abs(g.at[1] - 2)).toBeLessThanOrEqual(1);
+    }
+    // no hard-only wave unit arrives in the squad's back: every wave unit is on normal as well
+    for (const w of m11.reinforcements ?? []) for (const u of w.units) expect(u.difficulty ?? ['easy', 'normal', 'hard']).not.toEqual(['hard']);
   });
 
   it('a walker climbs by the stairs, not through the wall, and strikes the tower archer from the upper stair', () => {
