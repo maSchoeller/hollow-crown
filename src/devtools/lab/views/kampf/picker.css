@@ -1,0 +1,10 @@
+.kpicker { display: flex; flex-direction: column; gap: var(--space-3); }
+.kpicker-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.kfield { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.kselect { width: 100%; min-height: var(--hit); padding: 0 var(--space-3); border-radius: var(--radius-m); border: 1px solid var(--sep); background: var(--surface-raised); color: var(--text); font: inherit; }
+.kselect:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.kpicker-runs { margin: var(--space-2) 0 0; font-weight: var(--fw-regular); }
+.kpicker-list { list-style: none; padding: 0; margin: 0; border-bottom: 1px solid var(--sep); }
+.kpicker-list .row { padding-left: var(--space-2); padding-right: var(--space-2); }
+.pmenu-panel .kpicker-fields { grid-template-columns: 1fr; }
+.pmenu-panel .kpicker-list { max-height: 320px; overflow: auto; }
