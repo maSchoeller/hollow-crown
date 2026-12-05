@@ -18,8 +18,8 @@ size: [16, 20]
 # Calibration scalar (2026-12-05, see the note at the top)
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
-  normal: { levelOffset: 1, statPercent: 0 }
-  hard: { levelOffset: 0, statPercent: 20 }
+  normal: { levelOffset: 1, statPercent: 5 }
+  hard: { levelOffset: 0, statPercent: 24 }
 interior: true
 fog: true
 legend:

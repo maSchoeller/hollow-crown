@@ -208,7 +208,7 @@ describe('haunt generator (story 5.5)', () => {
       const pool = data.hauntPools[1]!.factions.border_bands!;
       expect(c.haunts.length).toBeGreaterThan(0);
       for (const h of c.haunts) {
-        expect(h.level).toBe(data.acts[1]!.nodes.find((n) => n.id === 'm1_2')!.expectedLevel);
+        expect(h.level).toBe(data.acts[1]!.nodes.find((n) => n.id === 'm1_3')!.expectedLevel); // the front node: with 1-1 and 1-2 done, 1-3 is next (expected level 4 since 2026-12-05)
         for (const e of h.enemies.filter((x) => !x.lieutenant)) {
           const t = pool.find((p) => p.class === e.class && p.sprite === e.sprite)!;
           expect(t).toBeDefined();

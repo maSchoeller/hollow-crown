@@ -354,6 +354,21 @@ Jede Interaktion braucht höchstens 2 Taps; kein Raum ist Pflicht.
 - Gegnerstufe = erwartete effektive Armee-Stufe der Mission + Akt-Zuschlag (+0/+1/+2) `[ASSUMPTION]`; große Schlachten am oberen Rand des Korridors.
 - **Gegnerzuschlag je Schwierigkeit** (Produktinhaber 2026-11-21, `difficulty.<stufe>.enemyLevelBonus` je Akt): Normal hebt jeden Kartengegner der Story- und Nebenquest-Karten in Akt 1 um +0 (seit 2026-12-04, vorher +1; die Begegnungsentwürfe setzen die Stufen je Karte) und ab Akt 2 um +3 Stufen; Leicht und Schwer ohne Zuschlag (Schwer hat +15 % Werte). Ausgenommen sind Leutnants (sie skalieren mit der Truppe), anwerbbare Figuren, Heimsuchungen und Karten mit `enemyLevelBonus: false` (Finale 2-8). Grund: Die Karten von Akt 2 stellen die meisten Gegner auf P − 3 / P − 2, und Normal war im Spieltest deutlich zu leicht (Armee 10 Stufen über Plan).
 - **Begegnungsregel (Produktinhaber 2026-12-04):** Die Zahl der Gegner liegt auf Normal mindestens etwa beim Doppelten der eigenen Figuren im Feld, Leicht knapp darunter bis genau darauf, Schwer deutlich darüber; im Zweifel lieber ein bis zwei Gegner mehr, die schwächer sind, als wenige starke. Die einzelnen Gegner stehen eher unter der erwarteten Spielerstufe, Stahl und Elitewerte bleiben die Ausnahme. Je Karte gibt es ein bis zwei lesbare Bedrohungen (ein Anführer, ein Schütze auf der Anhöhe), keine Masse gleich gefährlicher Fernkämpfer. Die Leiter Leicht/Normal/Schwer entsteht über Zahl, Nachzügler-Wellen und Stufe/Wert-Zuschlag der Karte, nicht über Waffenklassen; je Karte und Stufe gibt es einen Eichwert (`enemyTuning`), an dem nach der Neuabstimmung des simulierten Spielers nachjustiert wird. Ziel ist ein Erfolgserlebnis auf allen drei Stufen.
+- **Begegnungstabelle Akt 1 (Stand 2026-12-05, Kalibrierdurchgang mit der Kampagnen-Armee):** Gegner = Start + nachrückende (Wellen), Verhältnis = Gegner gesamt je eigene Figur im Feld (Mittel der Kampagnen-Läufe, Durchschnittsspieler, Normal; 1-2 und 1-8 schwanken mit Beitritten), `enemyTuning` = Stufenabstand / Werte-Prozent der Karte zusätzlich zu `balance.yaml` (Leicht -15 %, Normal 0, Schwer +15 %). Zählung ohne Gefangene und anwerbbare Figuren, mit Leutnants und Anführern.
+
+| Mission | Eigene im Feld | Leicht: Gegner / Verhältnis / `enemyTuning` | Normal | Schwer |
+|---|---|---|---|---|
+| Prolog | 4 | 8 (7+1) / 2,0 / 0 St, 0 % | 10 (8+2) / 2,5 / 0 St, 0 % | 18 (11+7) / 4,5 / 0 St, -13 % |
+| 1-1 | 4 | 10 (9+1) / 2,5 / 0 St, 0 % | 14 (12+2) / 3,5 / 0 St, +4 % | 17 (14+3) / 4,3 / 0 St, +5 % |
+| 1-2 | 5,5 | 12 (9+3) / 2,2 / 0 St, 0 % | 18 (12+6) / 3,3 / 0 St, +13 % | 23 (16+7) / 4,2 / 0 St, +8 % |
+| 1-3 | 6,7 | 13 (11+2) / 1,9 / 0 St, 0 % | 17 (13+4) / 2,5 / 0 St, -3 % | 24 (17+7) / 3,6 / 0 St, +17 % |
+| 1-4 | 7,8 | 19 (16+3) / 2,4 / 0 St, 0 % | 22 (17+5) / 2,8 / 0 St, +4 % | 28 (20+8) / 3,6 / 0 St, +22 % |
+| 1-5 | 7,9 | 19 (9+10) / 2,4 / 0 St, 0 % | 24 (10+14) / 3,0 / 0 St, +7 % | 32 (17+15) / 4,1 / +1 St, +24 % |
+| 1-6 | 9 | 26 (23+3) / 2,9 / 0 St, -10 % | 32 (28+4) / 3,6 / -1 St, -3 % | 42 (35+7) / 4,7 / 0 St, +15 % |
+| 1-7 | 6 | 12 (10+2) / 2,0 / 0 St, 0 % | 18 (14+4) / 3,0 / +1 St, +5 % | 23 (19+4) / 3,8 / 0 St, +24 % |
+| 1-8 | 9,8 | 26 (13+13) / 2,7 / 0 St, 0 % | 36 (16+20) / 3,7 / 0 St, +3 % | 44 (19+25) / 4,5 / 0 St, +8 % |
+
+- **Zielwerte des Kalibrierdurchgangs 2026-12-05** (Labor, Kampagnen-Armee, Durchschnitts- und Anfänger-Profil, 24 Läufe): Leicht Sieg ≥ 95 % bei beiden, Niedergestreckte ≤ 0,5 je Lauf, Tote etwa 0. Normal: Durchschnitt 85–97 % Sieg, 0,4–1,0 Niedergestreckte (Prolog darf darunter liegen), Tote ≤ 0,15, Fürst-fällt ≤ 10 %; Anfänger ≥ 75 % Sieg und ≤ 1,5 Niedergestreckte `[ASSUMPTION]` (Untergrenze, vom Produktinhaber noch zu bestätigen). Schwer: Durchschnitt 45–70 %, Anfänger ≥ 25 % `[ASSUMPTION]`, klar härter als Normal. Rundenzahl (Median) höchstens +2 gegenüber vorher.
 - **Kalibrierziel Normal:** ohne Heimsuchungen Armee-Stufe im Plan (±1), mit allen Heimsuchungen höchstens etwa +2; gemessen mit `pnpm sim --campaign act2` und den Spielerprofilen (`--profiles`).
 - **Gegnerstufe nach Position (Akt 2):** In den Akt-2-Story-Missionen hängt die erwartete Stufe nicht am Knoten, sondern an der Zahl der schon erledigten Akt-2-Story-Missionen; die Kartengegner stehen +0 bis +2 Stufen darüber. Die Beitrittsstufe der Akt-2-Gefährten wächst genauso mit.
 

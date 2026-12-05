@@ -26,8 +26,8 @@ size: [30, 40]
 # Kalibrierung 2026-12-05 (Balancing-Labor): Stufen-Abstand und Stat-Prozent je Schwierigkeit, zusätzlich zu balance.yaml.
 enemyTuning:
   easy: { levelOffset: 0, statPercent: -10 }
-  normal: { levelOffset: -1, statPercent: -10 }
-  hard: { levelOffset: 0, statPercent: 5 }
+  normal: { levelOffset: -1, statPercent: -3 }
+  hard: { levelOffset: 0, statPercent: 15 }
 legend:
   ".": plain
   ",": grass

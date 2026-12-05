@@ -12,8 +12,8 @@ describe('m1_2 enemyTuning', () => {
   it('is softest on easy, harder on normal and hardest on hard, with the roster unchanged', () => {
     const t = data.maps.m1_2_erlbach!.enemyTuning!;
     expect(t.easy?.statPercent ?? 0).toBe(0);
-    expect(t.normal?.statPercent).toBe(5);
-    expect(t.hard?.statPercent).toBe(4);
+    expect(t.normal?.statPercent).toBe(13);
+    expect(t.hard?.statPercent).toBe(8);
     const count = (d: string) => data.maps.m1_2_erlbach!.units.filter((u) => u.team === 'enemy' && (!u.difficulty || u.difficulty.includes(d as never))).length;
     expect(count('easy')).toBeLessThan(count('normal'));
     expect(count('normal')).toBeLessThan(count('hard'));

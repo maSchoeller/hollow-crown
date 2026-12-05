@@ -15,8 +15,8 @@ fog: false
 # Normal -1 and hard -4: with the staggered wake turns (h11/h12 round 6, h13 round 7) the swarm no longer hits the lord in one round; the bare difficulty values were too hard for the novice (normal 79 %, hard 13 % wins). Level offsets stay 0, the roster is unchanged.
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
-  normal: { levelOffset: 0, statPercent: -1 }
-  hard: { levelOffset: 0, statPercent: -4 }
+  normal: { levelOffset: 0, statPercent: 4 }
+  hard: { levelOffset: 0, statPercent: 5 }
 legend:
   ".": plain
   ",": grass

@@ -89,7 +89,7 @@ describe('prologue', () => {
 
   it('hard is calibrated with weaker foes and late waves only on hard (calibration 2026-12-05)', () => {
     const m = data.maps.prologue_paktnacht!;
-    expect(m.enemyTuning?.hard?.statPercent).toBe(-20);
+    expect(m.enemyTuning?.hard?.statPercent).toBe(-13);
     expect(m.enemyTuning?.easy?.statPercent ?? 0).toBe(0);
     expect(m.enemyTuning?.normal?.statPercent ?? 0).toBe(0);
     const late = (m.reinforcements ?? []).filter((w) => (w.turn ?? 0) > 4);

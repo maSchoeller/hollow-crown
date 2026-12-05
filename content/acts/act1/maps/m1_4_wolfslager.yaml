@@ -21,8 +21,8 @@ size: [22, 26]
 # Calibration scalar (see the note above): hard's own +15 % stays, minus 5 here; normal a little softer for the novice floor.
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
-  normal: { levelOffset: 0, statPercent: -4 }
-  hard: { levelOffset: 0, statPercent: -5 }
+  normal: { levelOffset: 0, statPercent: 4 }
+  hard: { levelOffset: 0, statPercent: 22 }
 legend:
   ".": plain
   ",": grass

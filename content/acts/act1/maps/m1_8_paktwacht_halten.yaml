@@ -12,6 +12,11 @@
 id: m1_8_paktwacht_halten
 nameKey: map.m1_8_paktwacht_halten.name
 size: [30, 40]
+# Calibration scalar (2026-12-05, campaign army): hard only; normal and easy stay at the global values.
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: 0 }
+  normal: { levelOffset: 0, statPercent: 3 }
+  hard: { levelOffset: 0, statPercent: 8 }
 legend:
   ".": plain
   ",": grass
