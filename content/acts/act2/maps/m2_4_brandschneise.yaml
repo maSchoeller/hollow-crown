@@ -9,11 +9,20 @@
 # und mit den Figuren des Pools silver_sea, Grell als skirmisher mit steel_sword (Leutnant-Regel), Brann mit Stufe und Werten aus units.yaml,
 # Sable ohne Waffe auf einer Lichtung aus plain (F4), a0 mit Truhenschlüssel, Feuerfront (F1), Chronik a2_brandhang (F6), Gold 2 500 (F5), zwei Heimsuchungs-Anker.
 # Balancing [C] siehe Abschnitt „Übernahme Story 11.15“ der Abnahme-Datei (pnpm sim m2_4_brandschneise --campaign act2 --start expected, P = 15).
+# Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 15 und 16, Spielertypen average und novice, 16 Läufe; vorher Normal Neuling 3,2-4,2 Niedergestreckte je Kampf, durchschnittlich 3,7):
+#   Leicht und Normal haben dieselben 23 Gegner (Start 13 + Wellen 10 von Runde 3, 5 und 6), Schwer unverändert 44. Die Wellen der Runden 8, 9 und 10 (6 Mann, im Rücken der Truppe) und
+#   die Schützen der Wellen Runde 3 und 5 sowie die Plünderer r2/r6 gibt es nur noch auf Schwer; Leicht ⊂ Normal ⊂ Schwer bleibt. enemyTuning Leicht -4 %, Normal -15 %.
+#   Die Feuerfront bleibt (Trigger kennen keine Schwierigkeit). Ergebnis Normal: Neuling 0,6-1,2 Niedergestreckte, Durchschnitt 1,4-1,5, Siege 100 %.
 # Szenen: scn.m2_4.intro (Knoten pre), scn.m2_4.brann_break_west (R3), scn.m2_4.grell_battle (R6, Gegnerphase), scn.m2_4.brann_break_east (R6),
 # scn.m2_4.sable_watches (R7), scn.m2_4.page (Köhlertruhe), scn.m2_4.outro mit E7 (Knoten post).
 id: m2_4_brandschneise
 nameKey: map.m2_4_brandschneise.name
 size: [30, 40]
+# Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 15/16, Spielertypen average und novice): enemyTuning.
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: -4 }
+  normal: { levelOffset: 0, statPercent: -15 }
+  hard: { levelOffset: 0, statPercent: 0 }
 legend:
   ".": plain
   ",": grass
@@ -113,11 +122,11 @@ units:
   # Plünderer in den Flanken: gehen auf die Häuser, nicht auf die Truppe
   - { id: r0, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [3, 19], items: [{ def: iron_axe }], ai: { profile: raider } }
   - { id: r1, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [3, 21], items: [{ def: iron_sword }], ai: { profile: raider } }
-  - { id: r2, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [4, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [normal, hard] }
+  - { id: r2, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [4, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [hard] }
   - { id: r3, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [3, 26], items: [{ def: iron_sword }], ai: { profile: raider } }
   - { id: r4, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [26, 23], items: [{ def: iron_axe }], ai: { profile: raider } }
   - { id: r5, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [26, 25], items: [{ def: iron_sword }], ai: { profile: raider } }
-  - { id: r6, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [25, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [normal, hard] }
+  - { id: r6, nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [25, 24], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [hard] }
   - { id: r7, nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [26, 26], items: [{ def: iron_sword }], ai: { profile: raider } }
   # Süden: Grells Fußvolk kommt die Straße herauf
   - { id: s0, nameKey: unit.looter.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -3, at: [8, 33], items: [{ def: iron_lance }], ai: { profile: aggressive } }
@@ -144,7 +153,7 @@ reinforcements:
     units:
       - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [14, 0], items: [{ def: iron_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [15, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -2, at: [14, 1], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -2, at: [14, 1], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
       - { nameKey: unit.looter.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [15, 1], items: [{ def: iron_lance }], ai: { profile: aggressive } }
   # Westflanke
   - turn: 5
@@ -153,7 +162,7 @@ reinforcements:
     units:
       - { nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [2, 30], items: [{ def: iron_sword }], ai: { profile: raider } }
       - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [2, 31], items: [{ def: iron_axe }], ai: { profile: raider } }
-      - { nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -2, at: [2, 32], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -2, at: [2, 32], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
   # Grell selbst mit seinen Leuten
   - turn: 6
     phase: enemy
@@ -168,23 +177,23 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [14, 39], items: [{ def: iron_axe }], ai: { profile: aggressive } }
-      - { nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [15, 39], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.looter.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [14, 38], items: [{ def: iron_lance }], ai: { profile: aggressive } }
+      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [14, 39], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [15, 39], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.looter.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [14, 38], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
   # Letzte Welle Nord
   - turn: 9
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [14, 0], items: [{ def: iron_axe }], ai: { profile: aggressive } }
+      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [14, 0], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
       - { nameKey: unit.looter.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -2, at: [15, 0], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
   # Ostflanke
   - turn: 10
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [27, 30], items: [{ def: iron_sword }], ai: { profile: raider } }
-      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [27, 31], items: [{ def: iron_axe }], ai: { profile: raider } }
+      - { nameKey: unit.looter.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [27, 30], items: [{ def: iron_sword }], ai: { profile: raider }, difficulty: [hard] }
+      - { nameKey: unit.looter.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [27, 31], items: [{ def: iron_axe }], ai: { profile: raider }, difficulty: [hard] }
 objectives:
   victory: { type: defend, unit: brann, turns: 12 }
   defeat:

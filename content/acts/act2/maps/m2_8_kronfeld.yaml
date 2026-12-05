@@ -10,9 +10,18 @@
 # Balancing [C] siehe Abschnitt „Übernahme Story 11.19“ der Abnahme-Datei (pnpm sim --campaign act2 --runs 50).
 # Szenen: scn.m2_8.intro (Knoten pre), scn.m2_8.hollow_crown (R1, die Falle), scn.m2_8.rowena_hesitates (R6, Tor), scn.m2_8.ford (Furt betreten),
 # scn.m2_8.outro (Knoten post: Nordufer, Rowena, „Die Krone war hohl“, Ende von Akt 2).
+# Kalibrierung 2026-12-05 (Balancing-Labor, synthetische Armee Stufe 19 und 20, average und novice, 16 Läufe; vorher Normal Neuling 2,6 Niedergestreckte bei Stufe 19, 1,8 bei 20, Leicht Neuling 0,7):
+#   Die vier Leutnants Rowena, Grell, Brakka und Sable (auf Leicht und Normal auch der Hauptmann nach E7 warn) stehen auf Leicht und Normal auf P-1 statt P+1 (Stufe 18 statt 20);
+#   Schwer behält P+1 über eigene Zeilen mit difficulty. enemyTuning Leicht -5 % (0 % maß 0,9 Niedergestreckte im Durchschnitt), Normal -8 %. Dieselben 28 Gegner, Wellen unverändert. Leicht ⊂ Normal ⊂ Schwer bleibt.
+#   Ergebnis Normal: Neuling 1,0-1,1 Niedergestreckte, Durchschnitt 0,6-1,2, Siege 100 %.
 id: m2_8_kronfeld
 nameKey: map.m2_8_kronfeld.name
 size: [30, 40]
+# Kalibrierung 2026-12-05: enemyTuning (Balancing-Labor).
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: -5 }
+  normal: { levelOffset: 0, statPercent: -8 }
+  hard: { levelOffset: 0, statPercent: 0 }
 # Produktinhaber 2026-11-10 (Story 11.27): die vier Leutnants stehen fest auf P + levelOffset (+1), nicht nach Truppe + Groll; Groll-Waffen und -Fähigkeiten bleiben
 lieutenantLevel: position
 # Produktinhaber 2026-11-21: kein Gegnerzuschlag der Schwierigkeit (enemyLevelBonus); das Finale stand in der Simulation schon vorher bei 23–39 % Siegen
@@ -104,20 +113,23 @@ haunts:
     chests: [[22, 12], [26, 14]]
 units:
   # Norden: Rowena mit der Lanze vor dem Brückentor, ihre Lanzenritter und die Lanzenknechte der Krone
-  - { id: rowena, nameKey: unit.rowena.name, team: enemy, class: knight, levelOffset: 1, at: [14, 9], lieutenant: rowena, items: [{ def: steel_lance }], ai: { profile: trigger, radius: 6, then: aggressive } }
+  - { id: rowena, nameKey: unit.rowena.name, team: enemy, class: knight, levelOffset: -1, at: [14, 9], lieutenant: rowena, items: [{ def: steel_lance }], ai: { profile: trigger, radius: 6, then: aggressive }, difficulty: [easy, normal] }
+  - { id: rowena, nameKey: unit.rowena.name, team: enemy, class: knight, levelOffset: 1, at: [14, 9], lieutenant: rowena, items: [{ def: steel_lance }], ai: { profile: trigger, radius: 6, then: aggressive }, difficulty: [hard] }
   - { id: n1, nameKey: unit.lance_knight.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [10, 9], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 5, then: aggressive } }
   - { id: n2, nameKey: unit.lance_knight.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [19, 9], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 5, then: aggressive } }
   - { id: n3, nameKey: unit.lance_squire.name, team: enemy, class: knight, sprite: soldier, levelOffset: -2, at: [14, 12], items: [{ def: iron_lance }], ai: { profile: aggressive } }
   - { id: n5, nameKey: unit.lance_squire.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -3, at: [12, 12], items: [{ def: iron_bow }], ai: { profile: aggressive } }
   # Westen: Grell und seine Kaperfahrer (Maelis)
-  - { id: grell, nameKey: unit.grell.name, team: enemy, class: skirmisher, levelOffset: 1, at: [2, 21], lieutenant: grell, items: [{ def: steel_sword }], ai: { profile: trigger, radius: 5, then: aggressive } }
+  - { id: grell, nameKey: unit.grell.name, team: enemy, class: skirmisher, levelOffset: -1, at: [2, 21], lieutenant: grell, items: [{ def: steel_sword }], ai: { profile: trigger, radius: 5, then: aggressive }, difficulty: [easy, normal] }
+  - { id: grell, nameKey: unit.grell.name, team: enemy, class: skirmisher, levelOffset: 1, at: [2, 21], lieutenant: grell, items: [{ def: steel_sword }], ai: { profile: trigger, radius: 5, then: aggressive }, difficulty: [hard] }
   - { id: w1, nameKey: unit.privateer.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [3, 18], items: [{ def: iron_axe }], ai: { profile: aggressive } }
   - { id: w2, nameKey: unit.privateer.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [3, 24], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 5, then: aggressive } }
   - { id: w3, nameKey: unit.privateer.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [7, 16], items: [{ def: iron_axe }], ai: { profile: aggressive } }
   - { id: w4, nameKey: unit.privateer.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [7, 26], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 5, then: aggressive } }
   - { id: w5, nameKey: unit.privateer.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -3, at: [2, 15], items: [{ def: iron_bow }], ai: { profile: aggressive } }
   # Osten: Brakka an der Balliste auf der Felsnase (Stufe 2), ihre Freien Klingen darunter
-  - { id: brakka, nameKey: unit.brakka.name, team: enemy, class: marksman, levelOffset: 1, at: [23, 13], lieutenant: brakka, items: [{ def: steel_bow }], ai: { profile: hold } }
+  - { id: brakka, nameKey: unit.brakka.name, team: enemy, class: marksman, levelOffset: -1, at: [23, 13], lieutenant: brakka, items: [{ def: steel_bow }], ai: { profile: hold }, difficulty: [easy, normal] }
+  - { id: brakka, nameKey: unit.brakka.name, team: enemy, class: marksman, levelOffset: 1, at: [23, 13], lieutenant: brakka, items: [{ def: steel_bow }], ai: { profile: hold }, difficulty: [hard] }
   - { id: e1, nameKey: unit.free_blade.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [24, 15], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: e2, nameKey: unit.free_blade.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -3, at: [22, 14], items: [{ def: iron_bow }], ai: { profile: hold } }
   - { id: e3, nameKey: unit.free_blade.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [27, 18], items: [{ def: iron_axe }], ai: { profile: aggressive } }
@@ -126,9 +138,9 @@ units:
   # Süden: Sable mit dem Grenzheer, oder nach E7 warn (Sable ist übergelaufen) der Hauptmann mit gleichen Werten; genau eine Figur hält die Stelle.
   # 2026-11-21: auf Leicht und Normal bewacht sie den Süden (guard), auf Schwer stürmt sie wie zuvor den Hügel (Doppelschlag, 15 je Treffer, fällte Rhen
   # oder Lucan in 16 von 20 verketteten Läufen); die Flucht führt nach Norden, wer nicht nach Süden geht, trifft sie nicht
-  - { id: sable, nameKey: unit.sable.name, team: enemy, class: duelist, levelOffset: 1, at: [15, 34], lieutenant: sable, items: [{ def: steel_sword }], ai: { profile: guard }, requires: [{ not: { flag: { e07: warn } } }], difficulty: [easy, normal] }
+  - { id: sable, nameKey: unit.sable.name, team: enemy, class: duelist, levelOffset: -1, at: [15, 34], lieutenant: sable, items: [{ def: steel_sword }], ai: { profile: guard }, requires: [{ not: { flag: { e07: warn } } }], difficulty: [easy, normal] }
   - { id: sable, nameKey: unit.sable.name, team: enemy, class: duelist, levelOffset: 1, at: [15, 34], lieutenant: sable, items: [{ def: steel_sword }], ai: { profile: trigger, radius: 6, then: aggressive }, requires: [{ not: { flag: { e07: warn } } }], difficulty: [hard] }
-  - { id: captain, nameKey: unit.border_captain.name, team: enemy, class: duelist, sprite: mercenary, portrait: border_captain, levelOffset: 1, at: [15, 34], items: [{ def: steel_sword }], ai: { profile: guard }, requires: [{ flag: { e07: warn } }], difficulty: [easy, normal] }
+  - { id: captain, nameKey: unit.border_captain.name, team: enemy, class: duelist, sprite: mercenary, portrait: border_captain, levelOffset: -1, at: [15, 34], items: [{ def: steel_sword }], ai: { profile: guard }, requires: [{ flag: { e07: warn } }], difficulty: [easy, normal] }
   - { id: captain, nameKey: unit.border_captain.name, team: enemy, class: duelist, sprite: mercenary, portrait: border_captain, levelOffset: 1, at: [15, 34], items: [{ def: steel_sword }], ai: { profile: trigger, radius: 6, then: aggressive }, requires: [{ flag: { e07: warn } }], difficulty: [hard] }
   - { id: s1, nameKey: unit.border_soldier.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [14, 32], items: [{ def: iron_lance }], ai: { profile: aggressive } }
   - { id: s2, nameKey: unit.border_soldier.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [11, 30], items: [{ def: iron_axe }], ai: { profile: aggressive } }

@@ -51,8 +51,16 @@ describe('map m2_7_kontor', () => {
     expect(map().weather).toBe('rain');
   });
 
-  it('has 22 / 26 / 30 foes with the waves', () => {
-    for (const [d, n] of [['easy', 22], ['normal', 26], ['hard', 30]] as const) {
+  it('stands the three knights one step lower on easy and normal than on hard, and sends the wave of turn 7 on hard only', () => {
+    const lvl = (d: Difficulty) => ['n1', 'n2', 'i2'].map((id) => map().units.find((u) => u.id === id && (!u.difficulty || u.difficulty.includes(d)))?.levelOffset);
+    expect(lvl('normal')).toEqual([-3, -3, -3]);
+    expect(lvl('easy').slice(0, 2)).toEqual([-3, -3]);
+    expect(lvl('hard')).toEqual([-2, -2, -2]);
+    for (const u of map().reinforcements.find((r) => r.turn === 7)!.units) expect(u.difficulty).toEqual(['hard']);
+  });
+
+  it('has 20 / 24 / 30 foes with the waves', () => {
+    for (const [d, n] of [['easy', 20], ['normal', 24], ['hard', 30]] as const) {
       const s = battle(inAct2({}, d));
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map().reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
