@@ -24,6 +24,10 @@
 #   Messung 2026-12-05 (Labor, 16 Läufe je Zelle, synthetische Armee Stufe 7 und 8): Typ average 88 % Siege, 1,8 bis 2,1 Niederlagen und 0,4 bis 0,75 Tote je Kampf, Fürst fällt in 13 %, Runde p50 19 (Normal 17; spätere Kampagnen-Messung ohne Skalar-Aufschlag siehe unten); Typ novice 81 %, 2,2 Niederlagen, 0,6 Tote. Das Siegziel von 45 bis 70 % und die Grenze von 1,5 Niederlagen sind nicht erreicht (siehe Decision Log).
 #   Gegner insgesamt (Start + Wellen) Leicht/Normal/Schwer: 26 / 32 / 42, siehe Test m1-6-paktwacht.
 # Korrektur nach dem Review 2026-12-05: Schwer-Skalar −10 % (Normal −12 %, Schwer bleibt über Normal: 1,15 · 0,90 gegen 0,88). Bei +5 % war Ulvric auf Schwer das 1,33- bis 1,5-fache seiner Normal-Stärke und tötete Rhen allein. Die Welle R13 kommt jetzt in Runde 10 (kürzere Partie; Rundenfrist s_fast 18).
+# Schwer Runde 2 (2026-12-05, Produktinhaber: schwer zu gewinnen, aber ohne den Trupp aufzureiben): Vorher 100 % Siege, 0,46 Tote, 1,6 Niederlagen, kein Zeitdruck. Jetzt Druck auf das Ziel statt auf die Truppe:
+#   objectiveTuning.hard.deadline 20 (die Burg muss bis einschließlich Runde 20 fallen; Normal und Leicht ohne Frist). Die Wolfswelle R5 kam im Westwald in den Rücken der Flankengruppe und beendete dort angeschlagene Figuren;
+#   auf Schwer kommen die zwei Wölfe jetzt von Terrasse 2 ([6,24], [7,24], hinter der Stützmauer, vor der Truppe), die Westwölfe stehen nur noch auf Leicht und Normal (Tags unverändert gleich viele Gegner).
+#   Messung (Labor, average, Kampagnenarmee, 24 Läufe, Seed 1): 69 % Siege, 0,92 Niederlagen, 0,15 Tote, Runde p50 19 (Normal 17). Frist 18: 0 %, Frist 19: 38 %, Frist 20 mit Westwölfen: 54 % bei 0,46 Toten.
 id: m1_6_paktwacht
 nameKey: map.m1_6_paktwacht.name
 size: [30, 40]
@@ -32,6 +36,8 @@ enemyTuning:
   easy: { levelOffset: 0, statPercent: -10 }
   normal: { levelOffset: 0, statPercent: -12 }
   hard: { levelOffset: 0, statPercent: -10 }
+objectiveTuning:
+  hard: { deadline: 20 }
 legend:
   ".": plain
   ",": grass
@@ -176,8 +182,10 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [2, 28], items: [{ def: iron_lance }], ai: { profile: aggressive } }
-      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [2, 29], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [2, 28], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [easy, normal] }
+      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [2, 29], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal] }
+      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [6, 24], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [7, 24], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
   # Marodeure aus Hasks Lager kommen über den Ziegenpfad im Osten von Norden herab, vor den Augen der Truppe statt in ihrem Rücken (Kalibrierung 2026-12-05)
   - turn: 8
     phase: enemy
