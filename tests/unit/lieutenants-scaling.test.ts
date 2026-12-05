@@ -155,7 +155,7 @@ describe('the lieutenant on the board', () => {
     const { hask, c } = varnhold([5, 5, 5, 5], 2);
     expect(hask.level).toBe(lieutenantLevel(data, c, 2));
     expect(hask.level).toBe(7);
-    expect(hask.stats).toEqual(genericStats(data, 'brigand', 7, data.balance.difficulty.normal.enemyStatPercent, 'nearest'));
+    expect(hask.stats).toEqual(genericStats(data, 'brigand', 7, data.balance.difficulty.normal.enemyStatPercent + (data.maps.m1_2_erlbach!.enemyTuning?.normal?.statPercent ?? 0), 'nearest'));
     expect(activeSkillIds(data, hask, null)).toEqual(expect.arrayContaining(['brute_blow', 'brand_mark']));
     expect(activeSkillIds(data, hask, null)).not.toContain('fire_eats_all');
   });
@@ -246,8 +246,9 @@ describe('expected values', () => {
     const hask = s.units.find((u) => u.lieutenant === 'hask')!;
     // the twin gets the enemy level bonus on top of its map level, the lieutenant does not
     expect(twin.level).toBe(4 + enemyLevelBonus(data, s));
-    expect(twin.stats).toEqual(genericStats(data, 'brigand', twin.level, 0));
-    expect(hask.stats).toEqual(genericStats(data, 'brigand', 4, 0, 'nearest'));
+    const tune = data.maps.m1_2_erlbach!.enemyTuning?.normal?.statPercent ?? 0; // m1_2 carries a per-map stat percent (2026-12-05)
+    expect(twin.stats).toEqual(genericStats(data, 'brigand', twin.level, tune));
+    expect(hask.stats).toEqual(genericStats(data, 'brigand', 4, tune, 'nearest'));
   });
 });
 
