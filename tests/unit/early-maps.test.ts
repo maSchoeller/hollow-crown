@@ -87,6 +87,16 @@ describe('prologue', () => {
     expect(data.maps.prologue_paktnacht!.noDeath).toBe(true);
   });
 
+  it('hard is calibrated with weaker foes and late waves only on hard (calibration 2026-12-05)', () => {
+    const m = data.maps.prologue_paktnacht!;
+    expect(m.enemyTuning?.hard?.statPercent).toBe(-20);
+    expect(m.enemyTuning?.easy?.statPercent ?? 0).toBe(0);
+    expect(m.enemyTuning?.normal?.statPercent ?? 0).toBe(0);
+    const late = (m.reinforcements ?? []).filter((w) => (w.turn ?? 0) > 4);
+    expect(late.map((w) => w.turn)).toEqual([7, 10]);
+    for (const w of late) for (const u of w.units) expect(u.difficulty).toEqual(['hard']);
+  });
+
   const toRound3 = (s: BattleState): BattleState => {
     let cur = s;
     while (cur.turn < 3) cur = applyCommand(data, cur, { type: 'endPhase' }).state;
