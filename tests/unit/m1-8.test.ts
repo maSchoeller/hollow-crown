@@ -172,9 +172,9 @@ describe('map m1_8_paktwacht_halten', () => {
       const hask = lt(s, 'hask')!.ai!;
       const morra = lt(s, 'morra')!.ai!;
       if (difficulty === 'hard') {
-        // hard round 2: Hask hunts the steward, Morra still attacks at once
+        // hard round 2: Hask and Morra hunt the steward
         expect(hask).toMatchObject({ profile: 'hunt', target: 'steward' });
-        expect(morra.profile).toBe('aggressive');
+        expect(morra).toMatchObject({ profile: 'hunt', target: 'steward' });
       } else {
         expect(hask).toMatchObject({ profile: 'trigger', radius: 4, then: 'aggressive' });
         expect(morra).toMatchObject({ profile: 'trigger', radius: 3, wakeTurn: 9, then: 'aggressive' });

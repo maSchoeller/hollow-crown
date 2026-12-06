@@ -9,7 +9,7 @@
 # Abweichungen vom Entwurf: Gold kleiner (Korridor Akt 1: goldReward 1200, Hof 300, Nebenziel 500); Morra mit Eisenbogen statt Stahl, damit „+1 Stufe je Groll“ greift.
 # Balancing 2026-11-05 [C], Normal über die verkettete Kampagne: Morras Häscher Stufe 3 statt 4, Wellen R9/R10 Stufe 4 statt 5, zwei Häscher nur auf Schwer.
 # Finale: keine Heimsuchung (Produktinhaber 2026-10-26).
-# Schwer, zweite Runde 2026-12-05: Der Druck kommt aus dem Verwalter, nicht aus dem Aufreiben der Truppe. objectiveTuning.hard.targetHpPercent 60 (Verwalter hält nur 60 % TP); Hask und Ulvric (eigene Zeilen nur Schwer) sowie Morras Stahlschwert-Häscher R4, Ritter und Schütze R7 und der Ziegenpfad-Plänkler R10 jagen den Verwalter (`hunt`, Ziel steward) statt die Truppe. Die drei Schützen in den Feldern und im Süd-Nachschub R3 entfallen auf Schwer (sie erledigten Niedergestreckte). Leicht und Normal unverändert. Messung (Heer Kampagne, average, Seed 1, 10 von 24 Läufen am Knoten): vorher 100 % Siege, 2,60 Niedergestreckte, 1,10 Tote; jetzt 70 % (KI 40-89), 1,00, 0,30, Runde p50 13 (Normal 13).
+# Schwer, zweite Runde 2026-12-05: Der Druck kommt aus dem Verwalter, nicht aus dem Aufreiben der Truppe. objectiveTuning.hard.targetHpPercent 28 (Verwalter hält nur 28 % TP); Hask, Ulvric und Morra (eigene Zeilen nur Schwer) sowie Morras Stahlschwert-Häscher R4, Ritter und Schütze R7 und der Ziegenpfad-Plänkler R10 jagen den Verwalter (`hunt`, Ziel steward) statt die Truppe. Die drei Schützen in den Feldern und im Süd-Nachschub R3 entfallen auf Schwer (sie erledigten Niedergestreckte). Leicht und Normal unverändert. Messung (Heer Kampagne, average, Seed 1, 10 von 24 Läufen am Knoten): vorher 100 % Siege, 2,60 Niedergestreckte, 1,10 Tote; jetzt 70 % (KI 40-89), 1,00, 0,30, Runde p50 13 (Normal 13). Dritte Messung 2026-12-06 (Verwalter 60 %, Morra aggressiv: 100 % Siege, 1,73 Niedergestreckte, 0,53 Tote; Morras Pfeile erledigten Niedergestreckte): Morra jagt jetzt ebenfalls den Verwalter (Rückzugsgebiet bleibt als area), Verwalter 28 % TP; 24 Läufe, 15 am Knoten: 60 % (KI 36-80), 0,67 Niedergestreckte, 0,13 Tote, Runde p50 13 (Normal 13).
 id: m1_8_paktwacht_halten
 nameKey: map.m1_8_paktwacht_halten.name
 size: [30, 40]
@@ -19,7 +19,7 @@ enemyTuning:
   normal: { levelOffset: 0, statPercent: -3 }
   hard: { levelOffset: 0, statPercent: 0 }
 objectiveTuning:
-  hard: { targetHpPercent: 60 }
+  hard: { targetHpPercent: 28 }
 legend:
   ".": plain
   ",": grass
@@ -157,7 +157,7 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { id: morra, lieutenant: morra, nameKey: unit.morra.name, team: enemy, sprite: morra, portrait: morra, level: 7, at: [5, 0], items: [{ def: iron_bow }, { def: vulnerary }], drops: [1], ai: { profile: aggressive, area: { rect: [4, 0, 5, 1] } }, difficulty: [hard] }
+      - { id: morra, lieutenant: morra, nameKey: unit.morra.name, team: enemy, sprite: morra, portrait: morra, level: 7, at: [5, 0], items: [{ def: iron_bow }, { def: vulnerary }], drops: [1], ai: { profile: hunt, target: steward, area: { rect: [4, 0, 5, 1] } }, difficulty: [hard] }
       # Story 15.10 [C]: auf Leicht und Normal wartet Morra am Pass bis Runde 9 (oder bis jemand herankommt), sonst trafen ihre Pfeile Mira und Liora drei Runden lang; Schwer wie bisher
       - { id: morra, lieutenant: morra, nameKey: unit.morra.name, team: enemy, sprite: morra, portrait: morra, level: 7, at: [5, 0], items: [{ def: iron_bow }, { def: vulnerary }], drops: [1], ai: { profile: trigger, radius: 3, wakeTurn: 9, then: aggressive, area: { rect: [4, 0, 5, 1] } }, difficulty: [easy, normal] }
       - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [4, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
