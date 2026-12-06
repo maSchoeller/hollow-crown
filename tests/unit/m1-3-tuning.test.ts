@@ -36,9 +36,22 @@ describe('m1_3 encounter', () => {
     for (const u of hardOnly.filter((x) => x.class === 'marksman')) expect(['hold', 'guard']).toContain(u.ai?.then ?? u.ai?.profile);
   });
 
+  it('keeps the easy ambushers m5 and m9 as axe raiders, the lighter swordsmen are normal and hard only', () => {
+    const easy = present('easy').start;
+    for (const id of ['m5', 'm9']) {
+      const u = easy.find((x) => x.id === id)!;
+      expect(u.class).toBe('brigand');
+      expect(u.items?.[0]?.def).toBe('iron_axe');
+    }
+    for (const d of ['normal', 'hard'] as const) expect(present(d).start.find((x) => x.id === 'm5')!.class).toBe('skirmisher');
+  });
+
   it('puts the hard-only wave on the clearing in front of the shrine, not behind the squad', () => {
     const waves = (map().reinforcements ?? []).filter((w) => w.units.every((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard'));
     expect(waves.length).toBeGreaterThan(0);
-    for (const w of waves) for (const u of w.units) expect(u.at![1]).toBeLessThanOrEqual(8);
+    // the southern hunters of hard come late (round 7), so they never meet the squad while it still scouts the flanks
+    for (const w of waves) for (const u of w.units) if (w.turn < 7) expect(u.at![1]).toBeLessThanOrEqual(8);
+    const south = (map().reinforcements ?? []).filter((w) => w.units.some((u) => u.at![1] > 8));
+    for (const w of south) for (const u of w.units) if (u.difficulty?.includes('hard')) expect(w.turn >= 7 || u.difficulty.length > 1).toBe(true);
   });
 });

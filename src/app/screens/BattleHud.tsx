@@ -23,7 +23,7 @@ import { bleedsOut, hasLastStand } from '../../core/rules/effects';
 import { t } from '../../i18n';
 import { ElementIcon, Icon, TriMark } from '../../ui/icons';
 import { itemName, unitName } from '../../ui/components';
-import { sideLine } from '../../ui/goalText';
+import { sideLine, turnHeader } from '../../ui/goalText';
 import { asset } from '../../ui/asset';
 import { ItemChip } from '../../ui/pieces';
 import { artId } from './unitArt';
@@ -82,13 +82,13 @@ export function PhasePill({ turn, phase }: { turn: number; phase: Team }) {
   );
 }
 
-export function TurnPill({ turn, phase, goal, progress, onClick }: { turn: number; phase: Team; goal: string; progress: string; onClick: () => void }) {
+export function TurnPill({ turn, phase, goal, progress, limit, onClick }: { turn: number; phase: Team; goal: string; progress: string; limit?: number; onClick: () => void }) {
   return (
     <button type="button" class="hc-piece hud-turn" onClick={onClick} aria-label={t('ui.obj.title')}>
       <span class="hud-badge">{turn}</span>
       <span class="hud-turn__text">
         <span class={`hud-l1 ${teamClass(phase)}`}>
-          {t('ui.hud.round', { n: turn })} · {t(`ui.phase.${phase}`)}
+          {turnHeader(turn, phase, limit)}
         </span>
         <b class="hud-l2">
           {goal}

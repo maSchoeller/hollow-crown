@@ -3,6 +3,17 @@ import { chestProgress, escapeProgress, leftAlive, mapUnitNameKey, mustUnits, ty
 import { t } from '../i18n';
 import { unitName } from './components';
 
+/** The round limit of a mission ("lost after round N"): the `turn_limit` defeat of the objectives as resolved for the difficulty (`objectivesOf`), if any. */
+export function turnLimitOf(o: { defeat: readonly { type: string; turns?: number }[] }): number | undefined {
+  return o.defeat.find((d) => d.type === 'turn_limit')?.turns;
+}
+
+/** The first line of the turn pill: "Round 5 · Player phase", or "Round 5 of 14 · Player phase" when the mission has a round deadline (also in the enemy phase). */
+export function turnHeader(turn: number, phase: string, limit?: number): string {
+  const round = limit === undefined ? t('ui.hud.round', { n: turn }) : t('ui.hud.roundOf', { n: turn, turns: limit });
+  return `${round} · ${t(`ui.phase.${phase}`)}`;
+}
+
 /** The text key of a goal (`ui.world.goal.<key>`, `ui.map.tag.<key>`): its type, `survive_escape` for a survive with a second phase (story 11.8). */
 export function goalKey(v: ObjectiveDef): string {
   return v.type === 'survive' && v.then ? 'survive_escape' : v.type;

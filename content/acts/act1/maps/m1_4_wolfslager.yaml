@@ -1,3 +1,6 @@
+# Schwer (Runde 2, 2026-12-05, Ziel Durchschnittsspieler mit Kampagnenarmee 45-70 % Sieg, höchstens 1,5 Niedergestreckte und 0,3 Tote je Kampf): Verlieren soll an der Zeit liegen, nicht am Aufreiben der Truppe.
+# Frist Runde 9 (`objectiveTuning`): vorher 100 % Sieg ohne Druck. Ulvric ist auf Schwer ein eigener Eintrag (gleiche Kennung, nur Schwer): Radius 1 statt 2 und zwei Felder weiter zurück [10, 12], so wecken ihn Fernkämpfer nicht und er schlägt nicht in Runde 2-3 allein auf Liora oder Edda ein (vorher 2,3 Niedergestreckte, 0,44 Tote).
+# Messung (Labor, Durchschnitt, Kampagnenarmee, 40 Läufe, Seed 1, 2026-12-06 nach den Anpassungen der Nachbarkarten): 59 % Sieg, 0,88 Niedergestreckte, 0,09 Tote, Runden p50 8 (Normal 7); 24 Läufe: 60 % / 0,70 / 0,05. Alle Niederlagen durch die Frist. Das Nebenziel Truhen wird nur selten erreicht (6 %), Ysolde 13 %.
 # Kalibrierung 2026-12-05 (Gegnerseite nach den Regeln des Produktinhabers: mehr, aber schwächere Körper, wenige lesbare Gefahren, Schwierigkeits-Tags verschachtelt leicht < normal < schwer):
 # Gewöhnliche Gegner sind Stufe 2, Ulvric und Dunn Stufe 4; Wolfsreiter sind nur Ulvric, wr1 und (normal, schwer) wr3, alles in den Wellen sind Äxte und Schwerter zu Fuß (angekündigt an den Höhlen, eine Welle je Höhle).
 # Ulvric hält die Anhöhe, bis jemand auf 2 Felder herankommt.
@@ -26,6 +29,9 @@ enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 4 }
   hard: { levelOffset: 0, statPercent: 0 }
+# Schwer: Frist Runde 9 (Normal-Median 7; ohne Frist siegte Schwer zu 100 % in Runde 10-11).
+objectiveTuning:
+  hard: { deadline: 9 }
 legend:
   ".": plain
   ",": grass
@@ -131,7 +137,9 @@ units:
   - { id: w7, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: w8, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [11, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
   # Mittelterrasse: Ulvric auf der Anhöhe, Wolfsreiter (wr1, wr3), wr2 und wr4 sind Wolfsbanditen (Klasse brigand, die Kennung stammt aus einer früheren Fassung), Äxte im Wald. wr3, wr4 und g4 entfallen bei E2 „ausliefern“ (der Ring zeigt den Hintereingang und die Wachwechsel).
-  - { id: ulvric, nameKey: unit.ulvric.name, team: enemy, class: wolf_rider, sprite: ulvric, portrait: ulvric, level: 4, at: [10, 14], lieutenant: ulvric, items: [{ def: iron_lance }], ai: { profile: trigger, radius: 2, then: aggressive } }
+  - { id: ulvric, nameKey: unit.ulvric.name, team: enemy, class: wolf_rider, sprite: ulvric, portrait: ulvric, level: 4, at: [10, 14], lieutenant: ulvric, items: [{ def: iron_lance }], ai: { profile: trigger, radius: 2, then: aggressive }, difficulty: [easy, normal] }
+  # Nur Schwer: Ulvric wartet auf der Anhöhe, bis jemand neben ihm steht (Fernkämpfer wecken ihn nicht)
+  - { id: ulvric, nameKey: unit.ulvric.name, team: enemy, class: wolf_rider, sprite: ulvric, portrait: ulvric, level: 4, at: [10, 12], lieutenant: ulvric, items: [{ def: iron_lance }], ai: { profile: trigger, radius: 1, then: aggressive }, difficulty: [hard] }
   - { id: wr1, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [8, 13], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive } }
   - { id: wr4, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [13, 13], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive }, requires: [{ not: { flag: { e02: hand_over } } }] }
   - { id: wr3, nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 2, at: [9, 16], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [normal, hard], requires: [{ not: { flag: { e02: hand_over } } }] }

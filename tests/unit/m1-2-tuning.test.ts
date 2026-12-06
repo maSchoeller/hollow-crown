@@ -35,7 +35,10 @@ describe('m1_2 enemyTuning', () => {
     }
     // the hard-only stragglers wake one after the other, not all in the last rounds
     const wake = ['h1', 'h2', 'h3'].map((id) => m.units.find((u) => u.id === id)!.ai?.wakeTurn);
-    expect(wake).toEqual([3, 4, 5]);
+    expect(wake).toEqual([2, 3, 3]);
+    // round 2b: hard holds the elder two rounds longer than normal
+    expect(m.objectiveTuning?.hard?.victoryTurns).toBe(10);
+    expect(m.objectives.victory).toMatchObject({ type: 'defend', turns: 8 });
     // no regular hard-only foe above the expected level + 1; hard-only waves arrive in the south, never on the northern bank
     for (const u of [...m.units.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard'), ...(m.reinforcements ?? []).flatMap((w) => w.units.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard'))]) {
       if (u.id !== 'hask') expect(u.level).toBeLessThanOrEqual(4);

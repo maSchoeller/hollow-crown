@@ -51,11 +51,13 @@ describe('map m1_6_paktwacht', () => {
     const m = data.maps[MAP]!;
     const all = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy');
     const ids = (d: 'easy' | 'normal' | 'hard') => all.filter((u) => !u.difficulty || u.difficulty.includes(d));
-    const key = (u: (typeof all)[number]) => `${u.id ?? ''}${u.at}${u.class ?? ''}`;
-    const [easy, normal, hard] = (['easy', 'normal', 'hard'] as const).map((d) => new Set(ids(d).map(key)));
-    for (const k of easy!) expect(normal!.has(k)).toBe(true);
-    for (const k of normal!) expect(hard!.has(k)).toBe(true);
-    expect(easy!.size).toBeGreaterThanOrEqual(18);
+    const key = (u: (typeof all)[number]) => `${u.id ?? ''}${u.id ? u.at : ''}${u.class ?? ''}`; // wave units have no id: they nest by class (hard's R5 wolves spawn elsewhere than normal's, round 2)
+    // counted per key, so a wave unit of normal that hard drops (or moves into another class) is found, not only a missing key
+    const tally = (d: 'easy' | 'normal' | 'hard') => ids(d).reduce((m2, u) => m2.set(key(u), (m2.get(key(u)) ?? 0) + 1), new Map<string, number>());
+    const [easy, normal, hard] = (['easy', 'normal', 'hard'] as const).map(tally);
+    for (const [k, n] of easy!) expect(normal!.get(k) ?? 0).toBeGreaterThanOrEqual(n);
+    for (const [k, n] of normal!) expect(hard!.get(k) ?? 0).toBeGreaterThanOrEqual(n);
+    expect(ids('easy').length).toBeGreaterThanOrEqual(18);
     for (const w of m.reinforcements) for (const u of w.units) expect(u.at[1]).toBeLessThan(31); // the squad starts at y 38 and 39
     expect(m.enemyTuning).toEqual({ easy: { levelOffset: 0, statPercent: -10 }, normal: { levelOffset: 0, statPercent: -12 }, hard: { levelOffset: 0, statPercent: -10 } });
   });
@@ -253,12 +255,12 @@ describe('Hask withdraws through the east postern (product owner 2026-11-06)', (
   it('builds hard from weak bodies at the objective instead of runners and stat scalars (rebuild 2026-12-05)', () => {
     const m = data.maps[MAP]!;
     const hardOnly = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy' && u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
-    expect(hardOnly.length).toBe(10);
+    expect(hardOnly.length).toBe(12); // ten bodies plus the two R5 wolves that replace the west pair (round 2, 2026-12-05)
     const expected = 7; // expectedLevel of node m1_6
     for (const u of hardOnly) {
       expect(u.level ?? 1).toBeLessThanOrEqual(expected + 1);
       expect(u.class).not.toBe('marksman'); // no extra archers
-      expect(u.class).not.toBe('wolf_rider'); // no extra wolves
+      if (u.class === 'wolf_rider') expect(u.at[1]).toBeLessThan(31); // the R5 wolves of hard come from terrace 2 in front of the squad, not from the west forest behind it
     }
     // every on-map hard-only body holds a post in the castle (y <= 10), none roams in the fields or on the terraces
     for (const u of m.units.filter((x) => x.difficulty?.length === 1 && x.difficulty[0] === 'hard')) {
@@ -270,5 +272,9 @@ describe('Hask withdraws through the east postern (product owner 2026-11-06)', (
     expect(wave.map((r) => r.turn)).toEqual([10]); // review 2026-12-05: round 10 instead of 13 (shorter battle)
     for (const u of wave.flatMap((r) => r.units)) expect(u.at[1]).toBeLessThanOrEqual(10);
     expect(m.enemyTuning?.hard).toEqual({ levelOffset: 0, statPercent: -10 });
+    // round 2 (2026-12-05): hard-only time pressure, round 20 at the latest
+    expect(m.objectiveTuning?.hard).toEqual({ deadline: 20 });
+    expect(m.objectiveTuning?.easy).toBeUndefined();
+    expect(m.objectiveTuning?.normal).toBeUndefined();
   });
 });

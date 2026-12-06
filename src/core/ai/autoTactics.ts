@@ -12,6 +12,7 @@
  * Trace: decisions carry the tags `focus` (+ `focus-by:<finisher>:<n>`, `focus-first`), `terrain`, `danger:damage` (+ `danger:<value>`,
  * `danger-top:<foe>`, `lethal`).
  */
+import { resolvedMap } from '../battle/difficultyMap';
 import { activeVictory } from '../battle/activeVictory';
 import type { GameEvent } from '../events';
 import type { GameData } from '../gameData';
@@ -66,7 +67,7 @@ export function planPhase(data: GameData, s: BattleState, style: Pick<AutoStyle,
       byTarget.set(t.uid, list);
     }
   }
-  const victory = activeVictory(data.maps[s.mapId]!, s);
+  const victory = activeVictory(resolvedMap(data, s), s);
   const objectiveUnit = victory.type === 'defend' || victory.type === 'escort' ? victory.unit : undefined;
   const finishable: Array<{ t: BattleUnit; cands: Cand[]; value: number }> = [];
   for (const [tid, cands] of byTarget) {

@@ -5,6 +5,7 @@ import type { Condition } from '../core/storyDefs';
 import { ladderTop } from '../core/ladders';
 import { areaTiles, posKey } from '../core/util';
 import type { Locales } from './load';
+import { objectivesOf, protectedUnitIds } from '../core/battle/difficultyMap';
 import { validateFormat } from './validateFormat';
 import { validateHaunts } from './validateHaunts';
 import { validateUnitLevels } from './validateLevels';
@@ -28,6 +29,7 @@ export function validateMap(
   conditions: (f: string, conds: Condition[] | undefined, ctx: string) => void,
 ): void {
   const f = `maps/${map.id}`;
+  validateObjectiveTuning(map, (m) => err(f, m));
   const [w, h] = map.size;
   const rows = map.terrain.replace(/\r/g, '').split('\n').filter((r) => r.length > 0);
   if (rows.length !== h) err(f, `terrain has ${rows.length} rows, size says ${h}`);
@@ -289,5 +291,63 @@ export function validateMapFlags(data: GameData, { flag }: ContentRefs): void {
     map.reinforcements.forEach((r, i) => {
       if (r.unlessFlag) flag(`maps/${map.id}`, r.unlessFlag, `reinforcement ${i}.unlessFlag`);
     });
+  }
+}
+
+/**
+ * `objectiveTuning` (2026-12-05): each entry must change something that exists on the map, and the pressure never eases toward the
+ * harder difficulty (easy is not tighter than normal, normal not tighter than hard): a later deadline, a shorter survive or defend
+ * count, a longer treasure hunt, more HP of the protected unit or more rounds for a `sideTurns` side objective is looser.
+ */
+function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
+  if (!map.objectiveTuning) return;
+  const v = map.objectives.victory;
+  for (const d of ALL_DIFFICULTIES) {
+    const t = map.objectiveTuning[d];
+    if (!t) continue;
+    if (t.victoryTurns !== undefined && v.type !== 'defend' && v.type !== 'survive' && v.type !== 'treasure') err(`objectiveTuning.${d}.victoryTurns: the goal ${v.type} has no round count`);
+    for (const id of Object.keys(t.sideTurns ?? {})) {
+      const o = map.objectives.side.find((x) => x.id === id);
+      if (!o) err(`objectiveTuning.${d}.sideTurns: no side objective ${id} on the map`);
+      else if (o.type !== 'turn_limit') err(`objectiveTuning.${d}.sideTurns: the side objective ${id} is ${o.type}, not turn_limit`);
+    }
+    if (t.targetHpPercent !== undefined && !protectedUnitIds(map).some((id) => map.units.some((u) => u.id === id && u.team !== 'enemy'))) {
+      err(`objectiveTuning.${d}.targetHpPercent: no protected unit of the player's side stands on the map`);
+    }
+  }
+  // a round limit that falls on or before the round the goal is won in cannot be won (`checkObjectives` tests the limit first);
+  // a survive with an escape phase needs a round after its count
+  for (const d of ALL_DIFFICULTIES) {
+    const o = objectivesOf(map, d);
+    const w = o.victory;
+    if (w.type !== 'defend' && w.type !== 'survive') continue;
+    const need = w.type === 'survive' && w.then ? w.turns + 1 : w.turns;
+    for (const x of o.defeat) if (x.type === 'turn_limit' && x.turns <= need) err(`objectiveTuning.${d}: the round limit ${x.turns} falls on or before the ${w.type} count ${w.turns}${need > w.turns ? ' plus the escape round' : ''}, the goal cannot be won`);
+  }
+  // a side objective "finish within N rounds" at or beyond the round limit is free: every won battle completes it
+  for (const d of ALL_DIFFICULTIES) {
+    const o = objectivesOf(map, d);
+    const limit = Math.min(...o.defeat.flatMap((x) => (x.type === 'turn_limit' ? [x.turns] : [])), Infinity);
+    for (const x of o.side) if (x.type === 'turn_limit' && x.turns !== undefined && x.turns >= limit) err(`objectiveTuning.${d}: the side objective ${x.id} (${x.turns} rounds) is not below the round limit ${limit}, so it is free`);
+  }
+  const looseness = (d: Difficulty) => {
+    const o = objectivesOf(map, d);
+    const turns = o.victory.type === 'defend' || o.victory.type === 'survive' ? -o.victory.turns : o.victory.type === 'treasure' ? o.victory.turns : 0;
+    const limit = Math.min(...o.defeat.flatMap((x) => (x.type === 'turn_limit' ? [x.turns] : [])), Infinity);
+    const hp = map.objectiveTuning?.[d]?.targetHpPercent ?? 100;
+    const side = Object.fromEntries(o.side.flatMap((x) => (x.type === 'turn_limit' && x.turns !== undefined ? [[x.id, x.turns] as const] : [])));
+    return { turns, limit, hp, side };
+  };
+  const pairs: Array<[Difficulty, Difficulty]> = [
+    ['normal', 'easy'],
+    ['hard', 'normal'],
+  ];
+  for (const [tight, loose] of pairs) {
+    const a = looseness(tight);
+    const b = looseness(loose);
+    if (a.turns > b.turns) err(`objectiveTuning: ${tight} has a looser round count than ${loose}`);
+    if (a.limit > b.limit) err(`objectiveTuning: ${tight} has a later deadline than ${loose}`);
+    if (a.hp > b.hp) err(`objectiveTuning: ${tight} protects its unit with more HP than ${loose}`);
+    for (const [id, n] of Object.entries(a.side)) if (n > (b.side[id] ?? Infinity)) err(`objectiveTuning: ${tight} has a looser round count for the side objective ${id} than ${loose}`);
   }
 }

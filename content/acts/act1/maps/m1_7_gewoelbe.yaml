@@ -14,6 +14,7 @@
 # Höchstens zwei umherziehende Schützen je Schwierigkeit (p14 hält seinen Posten); p11 hält statt zu ziehen; die Welle in Runde 5 kommt im Osten vor die Truppe (13,6 / 12,8). Leicht und Normal sind unverändert (Normal +10 % Werte, keine Stufenverschiebung).
 # Messung 2026-12-05 (synthetisches Heer, Profil average, 16 Läufe): Stufe 8: 63 % Siege, 1,69 Niedergestreckte, 0,56 Tote, Runde p50 11; Stufe 9: 100 %, 1,44, 0,44, p50 11. Novize auf Schwer 6 % (kein Ziel). Normal bei average: 100 %, 0,19 Niedergestreckte, p50 9.
 # Offen: Tote je Kampf (0,4) und Niedergestreckte (1,5) liegen bei Stufe 8 darüber, weil die geteilten Plünderer (p5, p12, Wellen) Schwer-Fokusfeuer bekommen und nicht verändert werden durften; Kampagnenheer (Messung vor der letzten Runde, 20 Läufe): 92 % Siege, 0,62 Niedergestreckte.
+# Schwer, zweite Runde 2026-12-05: objectiveTuning.hard.victoryTurns 10 (Normal und Leicht 12): Die Chronik muss auf Schwer zwei Runden früher geöffnet sein. Der Druck kommt aus der Frist, nicht aus mehr Gegnern; Einheiten unverändert. Messung (Heer Kampagne, average, 24 Läufe, Seed 1): vorher 91 % Siege, 0,66 Niedergestreckte, 0,23 Tote; jetzt 58 % (KI 32-81), 0,50, 0,25, Runde p50 9 (Normal 9).
 id: m1_7_gewoelbe
 nameKey: map.m1_7_gewoelbe.name
 size: [16, 20]
@@ -22,6 +23,8 @@ enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 10 }
   hard: { levelOffset: 0, statPercent: 10 }
+objectiveTuning:
+  hard: { victoryTurns: 10 }
 interior: true
 fog: true
 legend:

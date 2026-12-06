@@ -1,6 +1,8 @@
 /** Mission 1-5 "Das Hungerlager" and decision E3 (story 9.6): line-up, children, the outro with Grosk. Levels and Varek's move: act1-side-maps.test.ts. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
+import { objectivesOf } from '../../src/core/battle/difficultyMap';
+import { findNode } from '../../src/core/campaign/acts';
 import { applyCampaign, conditionContext, consequenceLines, createBattle, evalCondition, newCampaign, resolveScene, type CampaignState, type Difficulty, type GameData } from '../../src/core';
 
 let data: GameData;
@@ -17,11 +19,11 @@ beforeAll(() => {
 });
 
 describe('map m1_5_hungerlager', () => {
-  // hard has ten more than normal (hard-only bodies, rebuilt 2026-12-05)
-  it('has 19 / 24 / 34 foes with the waves and Grosk', () => {
+  // hard has eight more than normal (the lance hunters on Rhen and the one-round-later wave copies, hard round 3, 2026-12-06)
+  it('has 19 / 24 / 32 foes with the waves and Grosk', () => {
     const map = data.maps.m1_5_hungerlager!;
     expect(map.units.some((u) => u.id === 'grosk' && u.lieutenant === 'grosk')).toBe(true);
-    for (const [d, n] of [['easy', 19], ['normal', 24], ['hard', 34]] as const) {
+    for (const [d, n] of [['easy', 19], ['normal', 24], ['hard', 32]] as const) {
       const s = createBattle(data, fresh(d), 'm1_5', ['avatar', 'lucan']);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map.reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
@@ -41,26 +43,33 @@ describe('map m1_5_hungerlager', () => {
       // roaming archers (not on guard): at most two on easy and normal, none added on hard
       const roaming = on(d).filter((u) => u.class === 'marksman' && u.ai?.profile !== 'guard' && u.ai?.profile !== 'hold').length;
       expect(roaming, d).toBeLessThanOrEqual(2);
-      // only a few elites: level above 2 besides Grosk
-      expect(on(d).filter((u) => (u.level ?? 1) > 2 && u.id !== 'grosk').length, d).toBeLessThanOrEqual(2);
+      // only a few elites: level above 2 besides Grosk (hard: the eight lance hunters on Rhen, at most the expected level + 2)
+      expect(on(d).filter((u) => (u.level ?? 1) > 2 && u.id !== 'grosk').length, d).toBeLessThanOrEqual(d === 'hard' ? 8 : 2);
     }
   });
 
-  it('builds hard from weak, staggered bodies: no elites, scalar small, north guards hold the causeway (2026-12-05)', () => {
+  it('builds hard from the normal bodies plus lance hunters at the expected level + 2 and wave copies that all hunt Rhen, with a longer hold (round 3, 2026-12-06)', () => {
     const map = data.maps.m1_5_hungerlager!;
     expect(map.enemyTuning!.hard).toEqual({ levelOffset: 0, statPercent: 8 });
     expect((map.enemyTuning!.hard!.statPercent ?? 0)).toBeGreaterThanOrEqual((map.enemyTuning!.normal!.statPercent ?? 0));
     const foes = [...map.units.filter((u) => u.team === 'enemy'), ...map.reinforcements.flatMap((r) => r.units)];
     const hardOnly = foes.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
-    expect(hardOnly.length).toBe(18); // 10 originals + 8 one-round-later copies of the shared waves (review 2026-12-05)
-    expect(hardOnly.every((u) => (u.level ?? 1) <= 2)).toBe(true);
-    const guards = hardOnly.filter((u) => u.ai?.profile === 'guard').map((u) => u.at);
-    expect(guards).toEqual([[9, 6], [10, 6]]);
-    expect(hardOnly.filter((u) => u.ai?.profile === 'trigger').every((u) => (u.ai?.wakeTurn ?? 0) >= 3)).toBe(true);
+    expect(hardOnly.length).toBe(16); // 8 one-round-later copies of the shared waves + 5 lance hunters in round 3 + 3 in round 5
+    const expected = findNode(data, 'm1_5')!.expectedLevel!;
+    const hunters = hardOnly.filter((u) => u.class === 'vanguard');
+    expect(hunters).toHaveLength(8);
+    expect(hunters.every((u) => u.class === 'vanguard' && u.ai?.profile === 'hunt' && u.ai.target === 'avatar')).toBe(true);
+    // GDD encounter rule: no hidden level lever, enemy level is the expected army level +0..+2
+    for (const u of hardOnly) expect(u.level ?? 1).toBeLessThanOrEqual(expected + 2);
+    expect(hunters.every((u) => (u.level ?? 1) >= expected)).toBe(true);
+    expect(hardOnly.filter((u) => u.class !== 'vanguard').every((u) => u.ai?.profile === 'hunt' && u.ai.target === 'avatar')).toBe(true);
   });
 
-  it('survives eight rounds: goal survive, no kill needed', () => {
-    expect(data.maps.m1_5_hungerlager!.objectives.victory).toEqual({ type: 'survive', turns: 8 });
+  it('survives eight rounds (hard: ten, objectiveTuning.hard.victoryTurns): goal survive, no kill needed', () => {
+    const map = data.maps.m1_5_hungerlager!;
+    expect(map.objectives.victory).toEqual({ type: 'survive', turns: 8 });
+    expect(objectivesOf(map, 'hard').victory).toEqual({ type: 'survive', turns: 10 });
+    expect(objectivesOf(map, 'normal').victory).toEqual({ type: 'survive', turns: 8 });
   });
 });
 

@@ -9,6 +9,7 @@ import {
   finishBattle,
   findNode,
   levelUp,
+  mapOf,
   newCampaign,
   nodeAct,
   nodeLevel,
@@ -26,6 +27,7 @@ import {
   type GameEvent,
   type SimBattleStyle,
 } from '../src/core';
+import { mapForDifficulty } from '../src/core/battle/difficultyMap';
 import { percentile, turnStats } from '../src/lab/balanceStats';
 import type { TurnStats } from '../src/lab/balanceTypes';
 import { applyNodeRewards, entryCampaign, simProfile } from './simCampaign';
@@ -166,7 +168,7 @@ export function playMapBattle(data: GameData, c: CampaignState, nodeId: string, 
   const start = begun.state;
   const { state, events, stopped, side: sidePlan } = autoplay(data, start, undefined, battle, trace);
   const ms = performance.now() - t0;
-  const map = data.maps[state.mapId]!;
+  const map = mapOf(data, state);
   const lost: string[] = [];
   if (state.outcome === 'defeat')
     for (const d of map.objectives.defeat) {
@@ -248,7 +250,7 @@ export function summarizeMap(data: GameData, o: MapSimOptions & { runs: number; 
     for (const u of r.recruited ?? []) add(recruited, u);
   }
   const node = findNode(data, o.node)!;
-  const sideDefs = data.maps[node.map]!.objectives.side;
+  const sideDefs = mapForDifficulty(data.maps[node.map]!, o.difficulty).objectives.side;
   const side = Object.fromEntries(
     sideDefs.map((s) => {
       const done = played.filter((r) => r.side?.[s.id]).length;

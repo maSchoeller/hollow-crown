@@ -9,6 +9,8 @@
 # Abweichungen vom Entwurf: Gold kleiner (Korridor Akt 1: goldReward 1200, Hof 300, Nebenziel 500); Morra mit Eisenbogen statt Stahl, damit „+1 Stufe je Groll“ greift.
 # Balancing 2026-11-05 [C], Normal über die verkettete Kampagne: Morras Häscher Stufe 3 statt 4, Wellen R9/R10 Stufe 4 statt 5, zwei Häscher nur auf Schwer.
 # Finale: keine Heimsuchung (Produktinhaber 2026-10-26).
+# Schwer, zweite Runde 2026-12-05: Der Druck kommt aus dem Verwalter, nicht aus dem Aufreiben der Truppe. objectiveTuning.hard.targetHpPercent 28 (Verwalter hält nur 28 % TP); Hask, Ulvric und Morra (eigene Zeilen nur Schwer) sowie Morras Stahlschwert-Häscher R4, Ritter und Schütze R7 und der Ziegenpfad-Plänkler R10 jagen den Verwalter (`hunt`, Ziel steward) statt die Truppe. Die drei Schützen in den Feldern und im Süd-Nachschub R3 entfallen auf Schwer (sie erledigten Niedergestreckte). Leicht und Normal unverändert. Messung (Heer Kampagne, average, Seed 1, 10 von 24 Läufen am Knoten): vorher 100 % Siege, 2,60 Niedergestreckte, 1,10 Tote; jetzt 70 % (KI 40-89), 1,00, 0,30, Runde p50 13 (Normal 13). Dritte Messung 2026-12-06 (Verwalter 60 %, Morra aggressiv: 100 % Siege, 1,73 Niedergestreckte, 0,53 Tote; Morras Pfeile erledigten Niedergestreckte): Morra jagt jetzt ebenfalls den Verwalter (Rückzugsgebiet bleibt als area), Verwalter 28 % TP; 24 Läufe, 15 am Knoten: 60 % (KI 36-80), 0,67 Niedergestreckte, 0,13 Tote, Runde p50 13 (Normal 13).
+# Schwer Runde 3 (2026-12-06, Review: 5 TP genügten, ein einziger Pfeil beendete den Kampf, und -72 % lagen weit außerhalb der Skalar-Regel): Verwalter jetzt 50 % TP (9 statt 5). Nach der Änderung von 1-5 (Stufe 8 statt 14, Frist 10) kommt eine stärkere Armee an: 24 Läufe, 12 am Knoten: 83 % Sieg (28, 34, 40, 50 % TP gleich), 0,83 Niedergestreckte, 0,17 Tote, Runde p50 13; 48 Läufe, 24 am Knoten: 92 % [74-98], 0,67, 0,17. Das ist ÜBER dem Korridor 45-70 %, und die TP des Verwalters sind nicht der Hebel: Morra und die Häscher erreichen ihn nur gegen eine schwächere Armee. Verworfen: Frist 14 (kein Effekt), Verwalter 60-70 % (92 %), zweiter Trupp aus dem Wachpass in Runde 5 (Plänkler und Schütze 83 % mit 0,33 Tote, zwei Schützen 92 % mit 0,42 Tote). Offen, siehe Entscheidungslog.
 id: m1_8_paktwacht_halten
 nameKey: map.m1_8_paktwacht_halten.name
 size: [30, 40]
@@ -17,6 +19,8 @@ enemyTuning:
   easy: { levelOffset: 0, statPercent: -8 }
   normal: { levelOffset: 0, statPercent: -3 }
   hard: { levelOffset: 0, statPercent: 0 }
+objectiveTuning:
+  hard: { targetHpPercent: 50 }
 legend:
   ".": plain
   ",": grass
@@ -116,7 +120,7 @@ deploy:
 units:
   - { id: steward, nameKey: unit.paktwacht_steward.name, team: other, class: healer, sprite: paktwacht_steward, level: 8, at: [15, 5], items: [{ def: heal_staff }], ai: { profile: hold } }
   # Hasks Bande in den Feldern (Mitte)
-  - { id: hask, lieutenant: hask, nameKey: unit.hask.name, team: enemy, sprite: hask, portrait: hask, level: 7, at: [15, 33], items: [{ def: iron_axe }, { def: vulnerary }], drops: [1], ai: { profile: aggressive }, difficulty: [hard] }
+  - { id: hask, lieutenant: hask, nameKey: unit.hask.name, team: enemy, sprite: hask, portrait: hask, level: 7, at: [15, 33], items: [{ def: iron_axe }, { def: vulnerary }], drops: [1], ai: { profile: hunt, target: steward }, difficulty: [hard] }
   # Story 15.10 [C]: auf Leicht und Normal wartet Hask in den Feldern, bis jemand herankommt, spätestens bis Runde 6 (ai.sleeperWakePercent); die Leutnants stellten dort fast alle Niedergestreckten
   - { id: hask, lieutenant: hask, nameKey: unit.hask.name, team: enemy, sprite: hask, portrait: hask, level: 7, at: [15, 33], items: [{ def: iron_axe }, { def: vulnerary }], drops: [1], ai: { profile: trigger, radius: 4, then: aggressive }, difficulty: [easy, normal] }
   - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [17, 32], items: [{ def: iron_axe }], ai: { profile: aggressive } }
@@ -124,11 +128,10 @@ units:
   - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [16, 30], items: [{ def: iron_sword }], ai: { profile: aggressive } }
   - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [13, 30], items: [{ def: iron_sword }], ai: { profile: aggressive } }
   - { nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [15, 31], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal, hard] }
-  - { nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 3, at: [18, 34], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
-  - { nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 3, at: [11, 34], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
   - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 4, at: [14, 34], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [hard] }
   # Ulvric und Wölfe (Westfelder)
-  - { id: ulvric, lieutenant: ulvric, nameKey: unit.ulvric.name, team: enemy, sprite: ulvric, portrait: ulvric, level: 7, at: [5, 32], items: [{ def: iron_lance }], ai: { profile: aggressive } }
+  - { id: ulvric, lieutenant: ulvric, nameKey: unit.ulvric.name, team: enemy, sprite: ulvric, portrait: ulvric, level: 7, at: [5, 32], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [easy, normal] }
+  - { id: ulvric, lieutenant: ulvric, nameKey: unit.ulvric.name, team: enemy, sprite: ulvric, portrait: ulvric, level: 7, at: [5, 32], items: [{ def: iron_lance }], ai: { profile: hunt, target: steward }, difficulty: [hard] }
   - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 3, at: [7, 33], items: [{ def: iron_lance }], ai: { profile: aggressive } }
   - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 3, at: [4, 30], items: [{ def: iron_lance }], ai: { profile: aggressive } }
   - { nameKey: unit.wolf_rider.name, team: enemy, class: wolf_rider, sprite: wolf_rider, level: 3, at: [3, 33], items: [{ def: iron_lance }], ai: { profile: aggressive } }
@@ -150,13 +153,12 @@ reinforcements:
       - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [14, 39], items: [{ def: iron_sword }], ai: { profile: aggressive } }
       - { nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [25, 39], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [normal, hard] }
       - { nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 3, at: [4, 39], items: [{ def: iron_axe }], ai: { profile: aggressive } }
-      - { nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 3, at: [16, 39], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
   # Wachpass im Rücken: Morra und ihre Häscher. Morra zieht in Runde 10 ab (Trigger t_morra_retreat setzt das Profil flee; der Pass ist ihr Rückzugsgebiet).
   - turn: 4
     phase: enemy
     announce: true
     units:
-      - { id: morra, lieutenant: morra, nameKey: unit.morra.name, team: enemy, sprite: morra, portrait: morra, level: 7, at: [5, 0], items: [{ def: iron_bow }, { def: vulnerary }], drops: [1], ai: { profile: aggressive, area: { rect: [4, 0, 5, 1] } }, difficulty: [hard] }
+      - { id: morra, lieutenant: morra, nameKey: unit.morra.name, team: enemy, sprite: morra, portrait: morra, level: 7, at: [5, 0], items: [{ def: iron_bow }, { def: vulnerary }], drops: [1], ai: { profile: hunt, target: steward, area: { rect: [4, 0, 5, 1] } }, difficulty: [hard] }
       # Story 15.10 [C]: auf Leicht und Normal wartet Morra am Pass bis Runde 9 (oder bis jemand herankommt), sonst trafen ihre Pfeile Mira und Liora drei Runden lang; Schwer wie bisher
       - { id: morra, lieutenant: morra, nameKey: unit.morra.name, team: enemy, sprite: morra, portrait: morra, level: 7, at: [5, 0], items: [{ def: iron_bow }, { def: vulnerary }], drops: [1], ai: { profile: trigger, radius: 3, wakeTurn: 9, then: aggressive, area: { rect: [4, 0, 5, 1] } }, difficulty: [easy, normal] }
       - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [4, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
@@ -164,7 +166,7 @@ reinforcements:
       - { nameKey: unit.bounty_hunter.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [4, 1], items: [{ def: iron_lance }], ai: { profile: aggressive } }
       - { nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 3, at: [5, 2], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [normal, hard] }
       # Nur Schwer, Balancing 2026-11-05: Morras Leute stärker, sie kommen dem Verwalter am nächsten
-      - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 6, at: [4, 2], items: [{ def: steel_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 6, at: [4, 2], items: [{ def: steel_sword }], ai: { profile: hunt, target: steward }, difficulty: [hard] }
   - turn: 6
     phase: enemy
     announce: true
@@ -179,8 +181,8 @@ reinforcements:
     units:
       - { nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 3, at: [5, 0], items: [{ def: iron_sword }], ai: { profile: aggressive } }
       - { nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 3, at: [4, 0], items: [{ def: iron_bow }], ai: { profile: aggressive } }
-      - { nameKey: unit.bounty_hunter.name, team: enemy, class: knight, sprite: soldier, level: 6, at: [5, 1], items: [{ def: steel_lance }], ai: { profile: aggressive }, difficulty: [hard] }
-      - { nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 6, at: [4, 1], items: [{ def: iron_bow }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: knight, sprite: soldier, level: 6, at: [5, 1], items: [{ def: steel_lance }], ai: { profile: hunt, target: steward }, difficulty: [hard] }
+      - { nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 6, at: [4, 1], items: [{ def: iron_bow }], ai: { profile: hunt, target: steward }, difficulty: [hard] }
   - turn: 9
     phase: enemy
     announce: true
@@ -195,7 +197,7 @@ reinforcements:
     announce: true
     units:
       - { nameKey: unit.marauder.name, team: enemy, class: scout, sprite: mercenary, level: 4, at: [28, 30], items: [{ def: iron_dagger }], ai: { profile: aggressive } }
-      - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 5, at: [28, 29], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [hard] }
+      - { nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 5, at: [28, 29], items: [{ def: iron_sword }], ai: { profile: hunt, target: steward }, difficulty: [hard] }
 objectives:
   victory: { type: defend, unit: steward, turns: 12 }
   defeat:

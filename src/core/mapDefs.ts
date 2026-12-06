@@ -186,6 +186,8 @@ export interface TriggerDef {
   once?: boolean;
   when: TriggerWhen;
   then: TriggerAction[];
+  /** the trigger fires only on these difficulties (absent: on all) */
+  difficulty?: Difficulty[];
 }
 
 export interface ReinforcementDef {
@@ -194,7 +196,20 @@ export interface ReinforcementDef {
   announce?: boolean;
   /** the wave stays away when this battle flag is set by then */
   unlessFlag?: string;
+  /** the wave comes only on these difficulties (absent: on all) */
+  difficulty?: Difficulty[];
   units: MapUnitDef[];
+}
+
+export interface ObjectiveTuning {
+  /** replaces `turns` of a `defend`, `survive` or `treasure` goal */
+  victoryTurns?: number;
+  /** round limit: replaces the `turn_limit` defeat or adds one (the battle is lost when the round is over without victory) */
+  deadline?: number;
+  /** HP of the protected unit (`defend`/`escort` unit, `unit_dies` unit) in percent of its own; the units the map places with that id */
+  targetHpPercent?: number;
+  /** replaces `turns` of the `turn_limit` side objectives named here (id to round count), so a side objective can stay tight under a hard deadline without easing the other difficulties */
+  sideTurns?: Record<string, number>;
 }
 
 export interface MapDef {
@@ -212,6 +227,8 @@ export interface MapDef {
   enemyLevelBonus?: false;
   /** calibration scalar of the mission per difficulty: `levelOffset` on top of the enemy level, `statPercent` on top of the difficulty's `enemyStatPercent` */
   enemyTuning?: Partial<Record<'easy' | 'normal' | 'hard', { levelOffset?: number; statPercent?: number }>>;
+  /** pressure of the objective per difficulty (2026-12-05): round count of defend/survive/treasure, round limit, HP of the protected unit in percent */
+  objectiveTuning?: Partial<Record<Difficulty, ObjectiveTuning>>;
   legend: Record<string, string>;
   terrain: string;
   /** tiles standing a level other than their terrain's (a stairs on the wall walk, a terrace of ordinary ground) */

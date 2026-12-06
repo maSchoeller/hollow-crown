@@ -216,7 +216,12 @@ describe('m1_4 encounter shape', () => {
     for (const n of counts) expect(n).toBeGreaterThanOrEqual(14);
     expect(counts[0]!).toBeLessThanOrEqual(counts[1]!);
     expect(counts[1]!).toBeLessThanOrEqual(counts[2]!);
-    for (const u of data.maps[MAP]!.units) if (u.difficulty?.includes('easy') || u.difficulty?.includes('normal')) expect(u.difficulty).toContain('hard');
+    // a unit of easy or normal is on hard too, or hard has its own row with the same id (Ulvric: radius 1 instead of 2)
+    const units = data.maps[MAP]!.units;
+    for (const u of units) {
+      if (!(u.difficulty?.includes('easy') || u.difficulty?.includes('normal')) || u.difficulty.includes('hard')) continue;
+      expect(units.some((x) => x !== u && x.id !== undefined && x.id === u.id && x.difficulty?.includes('hard')), String(u.id)).toBe(true);
+    }
   });
   it('keeps the foes weak: nobody above level 4, at most two roaming archers, at most three riders', () => {
     for (const d of ['easy', 'normal', 'hard'] as const) {
@@ -232,8 +237,10 @@ describe('m1_4 encounter shape', () => {
     const hardOnly = [...map.units, ...map.reinforcements.flatMap((w) => w.units)].filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
     expect(hardOnly.length).toBeGreaterThanOrEqual(8);
     for (const u of hardOnly) {
-      expect(['guard', 'hold']).toContain(u.ai?.profile);
-      expect(u.at[1]).toBeLessThanOrEqual(6);
+      // the one exception is Ulvric: a trigger unit that wakes only when somebody stands next to him (radius 1)
+      if (u.id === 'ulvric') expect(u.ai).toMatchObject({ profile: 'trigger', radius: 1 });
+      else expect(['guard', 'hold']).toContain(u.ai?.profile);
+      expect(u.at[1]).toBeLessThanOrEqual(u.id === 'ulvric' ? 12 : 6);
     }
     expect(foes('hard').length).toBeGreaterThan(foes('normal').length);
     expect(map.enemyTuning?.hard?.statPercent).toBeLessThanOrEqual(10);

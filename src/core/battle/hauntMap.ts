@@ -117,8 +117,8 @@ export function buildHauntMap(data: GameData, mapId: string, variant: string, lt
   if (anchor.variant === 'defend' || anchor.variant === 'escort') defeat.push({ type: 'unit_dies', unit: HAUNT_CIVILIAN });
   // the place itself comes over whole (terrain, `levels`, ladders, props); a field listed one by one got lost the day it was
   // added to the map (fix 2026-11-09: the terraces of 1-5 rendered flat and their rules were level 0). Left behind: the
-  // story's cast, goals and texts, and the hour and weather of the story day (a haunt has always had plain light)
-  const { haunts: _haunts, noHaunts: _noHaunts, devNote: _devNote, timeOfDay: _timeOfDay, weather: _weather, ...place } = base;
+  // story's cast, goals, objective tuning (haunts tune through `balance.haunt`) and texts, and the hour and weather of the story day (a haunt has always had plain light)
+  const { haunts: _haunts, noHaunts: _noHaunts, objectiveTuning: _objectiveTuning, devNote: _devNote, timeOfDay: _timeOfDay, weather: _weather, ...place } = base;
   return {
     ...place,
     id: hauntMapId(mapId, variant, lt),

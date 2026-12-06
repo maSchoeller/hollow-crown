@@ -207,6 +207,10 @@ describe('m1_7 encounter shape (calibration 2026-12-05)', () => {
     expect(foes('normal').length).toBeLessThan(foes('hard').length);
   });
 
+  it('gives hard a shorter treasure limit (10 rounds) and leaves easy and normal at 12', () => {
+    expect(m().objectiveTuning).toEqual({ hard: { victoryTurns: 10 } });
+  });
+
   it('has at most two roaming archers per difficulty (archers that hold a post do not count)', () => {
     for (const d of ['easy', 'normal', 'hard'] as const) {
       const roaming = foes(d).filter((u) => u.class === 'marksman' && !['hold', 'guard'].includes(u.ai?.profile ?? 'aggressive'));
