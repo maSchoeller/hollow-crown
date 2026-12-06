@@ -290,7 +290,7 @@ const indexEntry = (r: ExperimentResult, file: string): ExperimentIndexEntry => 
   title: r.spec.title,
   cells: r.cells.length,
   runs: r.spec.runs,
-  ...(maxAttempts(r) > CAMPAIGN_ATTEMPTS || minAttempts(r) < CAMPAIGN_ATTEMPTS ? { attempts: maxAttempts(r) } : {}),
+  ...(maxAttempts(r) > CAMPAIGN_ATTEMPTS || minAttempts(r) < CAMPAIGN_ATTEMPTS ? { attempts: maxAttempts(r) > CAMPAIGN_ATTEMPTS ? maxAttempts(r) : minAttempts(r) } : {}),
   startedAt: r.startedAt,
   finishedAt: r.finishedAt,
   file,
