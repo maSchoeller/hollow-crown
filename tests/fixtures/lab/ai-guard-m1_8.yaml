@@ -1,0 +1,21 @@
+# Simulated player, guard track (tests/unit/ai-guard.test.ts): 1-8 on hard, the position of the lost run of seed 1 (round 4 replay): the hunter Morra stands
+# one free lane from the steward with 10 HP, the company is next to the line. The test fells her.
+question: Erschlägt die Truppe die verwundete Jägerin am Verwalter, statt hinter der Linie zu warten?
+map: m1_8_paktwacht_halten
+difficulty: hard
+company: expected
+level: 8
+turn: 8
+remove: [enemy:*]
+units:
+  tobin: { at: [16, 6] }
+  brenna: { at: [12, 5] }
+  ysolde: { at: [17, 6] }
+  mira: { at: [12, 6] }
+  fenn: { at: [17, 5] }
+  liora: { at: [13, 5] }
+  varek: { at: [16, 5] }
+  lucan: { at: [12, 4] }
+  avatar: { at: [17, 4] }
+add:
+  - { id: lab_hunter, team: enemy, class: marksman, level: 7, at: [14, 8], items: [{ def: iron_bow }], ai: { profile: hunt, target: steward } }

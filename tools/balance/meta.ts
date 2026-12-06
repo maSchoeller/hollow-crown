@@ -90,6 +90,7 @@ export const STYLE_KNOBS: Array<Omit<StyleKnob, 'default'>> = [
   },
   { key: 'terrain', label: 'Geländewahl', hint: 'Nur ein Gleichstand-Entscheider: unter gleich nahen Feldern bevorzugt die Figur gutes Gelände und enge Stellen. Wirkt selten (0 bis 2 Mal je Kampf), wiegt weniger als ein Schritt und ändert Siegquoten kaum.', type: 'number', min: 0, max: 1, step: 0.1 },
   { key: 'sideObjectives', label: 'Nebenziele verfolgen', hint: 'Steuert Dörfer, Truhen, Gespräche und Bedingungen der Nebenziele an.', type: 'boolean', min: 0, max: 1, step: 1 },
+  { key: 'guardWard', label: 'Schutzbefohlene bewachen', hint: 'Behütet die Figur, deren Tod den Kampf verliert (Verteidigungsziel, Geleitete, Schutzauftrag): erschlägt oder schwächt einen Gegner, der sie treffen kann, besetzt die freien Angriffsfelder auf sie und lässt Figuren, die so ein Feld halten, nicht für Tränke oder Besorgungen davonlaufen. 0,5 = nur erschlagen und schwächen, 1 = plus Posten halten, 1,5 = plus freie Angriffsfelder besetzen (Durchschnittsspieler), 2 = wie 1,5 mit größerer Reichweite (Optimierer).', type: 'number', min: 0, max: 2, step: 0.5 },
 ];
 
 export const ARMY_KINDS: ArmyKindInfo[] = [

@@ -146,6 +146,11 @@ export const SENTENCES = {
   tagLethal: 'Auf diesem Feld könnten die Gegner die Figur zusammen töten: sie sucht das sicherste erreichbare Feld',
   tagTerrain: 'Gelände: wählt unter gleich nahen Feldern das mit dem besseren Gelände',
   tagDangerDamage: 'Gefahr: nach erwartetem Schaden bewertet statt nach der Zahl der Gegner',
+  // tags of the guard track (knob guardWard)
+  tagGuardKill: 'Wache: schlägt mit den anderen einen Gegner nieder, der einen Schützling treffen kann',
+  tagGuardWeaken: 'Wache: schwächt einen Gegner, der einen Schützling treffen kann',
+  tagGuardBlock: 'Wache: besetzt ein freies Angriffsfeld auf einen Schützling',
+  tagGuardPost: 'Wache: bleibt auf dem Feld, das einen Gegner vom Schützling fernhält',
   // decisions and tags of the side-objective track
   decSide: 'Nebenziel: {note}',
   tagSide: 'Nebenziel „{id}“ bestimmt diesen Zug',
@@ -700,6 +705,10 @@ export function describeDecision(d: AiDecision, ctx: DescribeContext): string[] 
     else if (tag === 'focus-hurt') out.push(fill('tagFocusHurt', {}));
     else if (tag.startsWith('danger:') && tag !== 'danger:damage') out.push(fill('tagDangerValue', { v: tag.slice(7) }));
     else if (tag.startsWith('danger-top:')) out.push(fill('tagDangerTop', { f: unitLabel(ctx, tag.slice(11)) }));
+    else if (tag === 'guard:kill') out.push(fill('tagGuardKill', {}));
+    else if (tag === 'guard:weaken') out.push(fill('tagGuardWeaken', {}));
+    else if (tag === 'guard:block') out.push(fill('tagGuardBlock', {}));
+    else if (tag === 'guard:post') out.push(fill('tagGuardPost', {}));
     else if (tag === 'lethal') out.push(fill('tagLethal', {}));
     else if (tag === 'terrain') out.push(fill('tagTerrain', {}));
     else if (tag === 'danger:damage') out.push(fill('tagDangerDamage', {}));

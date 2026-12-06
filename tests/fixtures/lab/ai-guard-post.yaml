@@ -1,0 +1,14 @@
+# Simulated player, guard track (tests/unit/ai-guard.test.ts): the only tile the axeman can hit the elder from is held by a wounded Brenna with a potion.
+# Frozen map copy of 1-2 (defend, the elder holds at [9,8]); the axeman at [9,13] reaches [9,9] and no other neighbour of the elder.
+question: Bleibt der Halter des einzigen Angriffsfelds auf seinem Feld, auch wenn er einen Trank trinken will und ein Dorf in der Nähe liegt?
+map: golden_m1_2
+company: [brenna, tobin]
+level: 3
+remove: [enemy:*]
+units:
+  brenna: { at: [9, 9], hp: 8, items: [vulnerary] }
+  tobin: { at: [5, 6] }
+  lucan: { at: [3, 3] }
+  avatar: { at: [14, 4] }
+add:
+  - { id: lab_axe, team: enemy, class: brigand, level: 8, at: [9, 13], items: [{ def: iron_axe }] }

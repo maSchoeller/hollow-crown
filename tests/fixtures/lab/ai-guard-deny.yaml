@@ -1,0 +1,16 @@
+# Simulated player, guard track (tests/unit/ai-guard.test.ts): a strong axeman out of reach can hit the elder from the two free tiles beside him.
+# Frozen map copy of 1-2 (defend, the elder holds at [9,8]); Lucan and Brenna hold two of the four neighbours, Tobin is next to the village at [12,11].
+question: Besetzen zwei Figuren die beiden freien Angriffsfelder auf den Dorfältesten, und bleiben die zwei Halter auf ihren Feldern?
+map: golden_m1_2
+company: [lucan, brenna, tobin, mira, ysolde]
+level: 3
+remove: [enemy:*]
+units:
+  lucan: { at: [8, 8] }
+  brenna: { at: [9, 7] }
+  tobin: { at: [12, 10] }
+  mira: { at: [7, 10] }
+  ysolde: { at: [5, 8] }
+  avatar: { at: [14, 4] }
+add:
+  - { id: lab_axe, team: enemy, class: brigand, level: 8, at: [10, 13], items: [{ def: iron_axe }] }

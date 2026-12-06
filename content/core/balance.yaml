@@ -218,6 +218,7 @@ simulation:
   #   hitAndRun: Nachsetzen auf ein sichereres Feld; items: Bomben werfen, Heilsalbe; allyHeal: Heiltrank per Tausch weitergeben
   #   focusFire 0..1: gemeinsames Phasenziel und Reihenfolge; dangerModel count|damage: Gefahr als Anzahl oder nach Schaden;
   #   terrain 0..1: Geländewahl beim Ziehen; sideObjectives: Nebenziele verfolgen
+  #   guardWard 0..2: bewacht Figuren, deren Tod verliert (0 aus, 0,5 erschlagen/schwächen, 1 plus Posten halten, 1,5 plus freie Angriffsfelder besetzen, 2 wie 1,5 mit weiterer Reichweite)
   # player: gemeinsame Zahlen dieser Fähigkeiten, nur die Simulation, alles geschätzt.
   # [ASSUMPTION] 2026-12-04, kalibrieren
   player:
@@ -242,6 +243,18 @@ simulation:
     wardCalm: 5            # Nebenziele: Besorgungen neben einem Schutzbefohlenen nur, wenn alle Gegner weiter weg sind (Felder)
     wardCover: { radius: 4, units: 2 }   # ... und mindestens so viele andere Einheiten im Umkreis bleiben
     villageFoeDist: 3      # ein Dorf mit Gegner in dieser Nähe überlässt die Truppe dem Kampf
+    # guardWard (Runde 4, 2026-12-06): Wache an der Figur, deren Tod verliert (src/core/ai/autoGuard.ts). Alles geschätzt. [ASSUMPTION] kalibrieren
+    guard:
+      killBonus: 200       # Planpunkte für einen Treffer, der zu einem Kill an einem Gegner gehört, der den Schützling treffen kann
+      weakenBonus: 25      # Planpunkte je ganzem Gegner-LP, das ein Treffer an einem solchen Gegner abträgt (nur ohne Kill)
+      maxGuarded: 3        # Schützlinge zugleich
+      maxThreats: 4        # Gegner je Schützling zugleich (die schwächsten zuerst)
+      foeRadius: 12        # Gegner jenseits dieses Abstands zum Schützling bleiben außer Betracht (Felder)
+      postRadius: 6        # eigene Figuren jenseits dieses Abstands halten keinen Posten (Felder)
+      leaveCost: 120       # Planpunkte Abzug, wenn ein Posten sein Feld verlässt (außer für den Kill des Gegners, den das Feld fernhielt)
+      reach:               # höchstens so viele Angreifer für einen Kill / so viele freie Angriffsfelder zu besetzen
+        average: { attackers: 2, block: 3 }
+        optimizer: { attackers: 4, block: 6 }
   profiles:
     standard: {}
     # Durchschnittsspieler (Referenz des Balancing-Labors, Produktinhaber 2026-12-04): Standard-KI im Kampf, in der Heimat zwischen
@@ -263,6 +276,7 @@ simulation:
         dangerModel: damage
         terrain: 0.5
         sideObjectives: true
+        guardWard: 1.5
         finishDowned: fallback
         dangerAware: false
       home: { haunts: 0.6, healItems: 0.75, upgrades: 0.65, promoteDelay: 2 }
@@ -293,6 +307,7 @@ simulation:
         dangerModel: damage
         terrain: 1
         sideObjectives: true
+        guardWard: 2
         finishDowned: prefer
         dangerAware: false
       home: { hauntsAlways: true }

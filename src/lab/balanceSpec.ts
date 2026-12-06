@@ -65,6 +65,7 @@ const style = z
     dangerModel: z.enum(['count', 'damage']),
     terrain: z.number(),
     sideObjectives: z.boolean(),
+    guardWard: z.number(),
   })
   .partial()
   .strict();

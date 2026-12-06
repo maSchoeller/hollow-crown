@@ -97,6 +97,7 @@ export const NEW_KNOBS_OFF: Record<string, unknown> = {
   dangerModel: 'count',
   terrain: 0,
   sideObjectives: false,
+  guardWard: 0,
   // the redefined profiles pin these two: undefined = the difficulty's flags, as in the old code
   finishDowned: undefined,
   dangerAware: undefined,
