@@ -87,14 +87,37 @@ describe('prologue', () => {
     expect(data.maps.prologue_paktnacht!.noDeath).toBe(true);
   });
 
-  it('hard is calibrated with weaker foes and late waves only on hard (calibration 2026-12-05)', () => {
+  it('hard is rebuilt on structure, not on the scalar (rebuild 2026-12-05)', () => {
     const m = data.maps.prologue_paktnacht!;
-    expect(m.enemyTuning?.hard?.statPercent).toBe(-13);
+    const hard = m.enemyTuning?.hard;
+    expect(hard?.levelOffset ?? 0).toBe(0);
+    expect(hard?.statPercent ?? 0).toBeGreaterThanOrEqual(0); // never weaker than normal
+    expect(hard?.statPercent ?? 0).toBeLessThanOrEqual(10);
     expect(m.enemyTuning?.easy?.statPercent ?? 0).toBe(0);
     expect(m.enemyTuning?.normal?.statPercent ?? 0).toBe(0);
-    const late = (m.reinforcements ?? []).filter((w) => (w.turn ?? 0) > 4);
-    expect(late.map((w) => w.turn)).toEqual([7, 10]);
-    for (const w of late) for (const u of w.units) expect(u.difficulty).toEqual(['hard']);
+    // no late waves any more: the only hard-only wave is the rear guard of round 5, in the south row (the goal), tagged hard
+    expect((m.reinforcements ?? []).map((w) => w.turn)).toEqual([4, 5]);
+    const guard = m.reinforcements!.find((w) => w.turn === 5)!;
+    expect(guard.units).toHaveLength(2);
+    for (const u of guard.units) {
+      expect(u.difficulty).toEqual(['hard']);
+      expect(u.at[1]).toBe(17);
+      expect(u.level).toBe(1);
+    }
+    // hard-only starters hold their posts at level 1 (tg11 at the gate: expected level + 1)
+    for (const id of ['tg3', 'tg9']) {
+      const u = m.units.find((x) => x.id === id)!;
+      expect(u.difficulty).toEqual(['hard']);
+      expect(u.level).toBe(1);
+      // review 2026-12-05: tg3 waits for the squad (trigger radius 3) so the west garden exit is not blocked for the whole battle; tg9 holds
+      expect(u.ai).toEqual(id === 'tg3' ? { profile: 'trigger', radius: 3, then: 'aggressive' } : { profile: 'hold' });
+    }
+    // counts nest: easy 8 <= normal 10 <= hard 16, at least twice the four player units
+    const count = (d: 'easy' | 'normal' | 'hard') => {
+      const on = (u: { difficulty?: string[] }) => !u.difficulty || u.difficulty.includes(d);
+      return m.units.filter((u) => u.team === 'enemy' && on(u)).length + (m.reinforcements ?? []).flatMap((w) => w.units).filter(on).length;
+    };
+    expect([count('easy'), count('normal'), count('hard')]).toEqual([8, 10, 16]);
   });
 
   const toRound3 = (s: BattleState): BattleState => {
@@ -144,13 +167,20 @@ describe('1-1 Steckbriefe', () => {
     expect([levelAt(data, s, [8, 0]), levelAt(data, s, [4, 0]), levelAt(data, s, [12, 0]), levelAt(data, s, [7, 7]), levelAt(data, s, [7, 17])]).toEqual([1, 2, 2, 0, 0]);
     expect([at(s, 6, 1), at(s, 9, 1), at(s, 5, 0), at(s, 11, 0)]).toEqual(['stairs', 'stairs', 'stairs', 'stairs']);
     expect([levelAt(data, s, [6, 1]), levelAt(data, s, [5, 0])]).toEqual([0, 1]);
-    // h8 stands on every difficulty, the second tower archer h9 only on hard (encounter redesign 2026-12-04)
+    // h8 stands on every difficulty; hard has no second tower archer, its extra bodies hold the post beside the leader (hard rebuild 2026-12-05)
     expect(unit(s, 'h8').classId).toBe('marksman');
     expect(levelAt(data, s, unit(s, 'h8').pos!)).toBe(2);
-    const h9 = data.maps.m1_1_steckbriefe!.units.find((u) => u.id === 'h9')!;
-    expect(h9.class).toBe('marksman');
-    expect(h9.difficulty).toEqual(['hard']);
-    expect(levelAt(data, s, h9.at)).toBe(2);
+    const m11 = data.maps.m1_1_steckbriefe!;
+    expect(m11.enemyTuning?.hard).toMatchObject({ levelOffset: 0, statPercent: 0 });
+    for (const id of ['h9', 'h14']) {
+      const g = m11.units.find((u) => u.id === id)!;
+      expect(g.difficulty).toEqual(['hard']);
+      expect(g.ai).toEqual({ profile: 'trigger', radius: 3, then: 'aggressive' }); // review 2026-12-05: no longer guards beside the leader
+      expect(g.level).toBe(2);
+      expect(Math.abs(g.at[0] - 7) + Math.abs(g.at[1] - 2)).toBeLessThanOrEqual(1);
+    }
+    // no hard-only wave unit arrives in the squad's back: every wave unit is on normal as well
+    for (const w of m11.reinforcements ?? []) for (const u of w.units) expect(u.difficulty ?? ['easy', 'normal', 'hard']).not.toEqual(['hard']);
   });
 
   it('a walker climbs by the stairs, not through the wall, and strikes the tower archer from the upper stair', () => {

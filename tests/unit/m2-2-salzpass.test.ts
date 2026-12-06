@@ -65,11 +65,11 @@ beforeAll(() => {
 });
 
 describe('map m2_2_salzpass', () => {
-  it('is the map of node m2_2 in act 2: open the seal chest within 11 rounds, Avatar or Lucan falling loses, 7 places, fog', () => {
+  it('is the map of node m2_2 in act 2: open the seal chest within 13 rounds, Avatar or Lucan falling loses, 7 places, fog', () => {
     const node = data.acts[2]!.nodes.find((n) => n.id === 'm2_2')!;
     expect(node).toMatchObject({ map: 'm2_2_salzpass', place: 'salzpass', pre: 'scn.m2_2.intro', post: 'scn.m2_2.outro', requires: [{ completed: 'm2_1' }] });
     expect(map().act).toBe(2);
-    expect(map().objectives.victory).toEqual({ type: 'treasure', chests: ['c_seal'], turns: 11 });
+    expect(map().objectives.victory).toEqual({ type: 'treasure', chests: ['c_seal'], turns: 13 });
     expect(map().objectives.defeat).toEqual([
       { type: 'unit_dies', unit: 'avatar' },
       { type: 'unit_dies', unit: 'lucan' },
@@ -78,8 +78,8 @@ describe('map m2_2_salzpass', () => {
     expect(map()).toMatchObject({ fog: true, weather: 'fog', size: [16, 20] });
   });
 
-  it('has 13 / 16 / 19 foes with the rearguard, Grell among them as lieutenant, no riders or fliers', () => {
-    for (const [d, n] of [['easy', 13], ['normal', 16], ['hard', 19]] as const) {
+  it('has 13 / 18 / 21 foes with the rearguard, Grell among them as lieutenant, no riders or fliers', () => {
+    for (const [d, n] of [['easy', 13], ['normal', 18], ['hard', 21]] as const) {
       const s = battle(d);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map().reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
@@ -146,20 +146,21 @@ describe('map m2_2_salzpass', () => {
     expect(r.state.outcome).toBeNull();
   });
 
-  it('is lost when round 11 ends with the seal chest shut', () => {
+  it('is lost when round 13 ends with the seal chest shut', () => {
     const s = quiet(battle());
-    s.turn = 11;
+    s.turn = 13;
     const r = applyCommand(data, s, { type: 'endPhase' });
     expect(r.state.outcome).toBe('defeat');
     expect(r.state.defeatReason).toBe('turns');
   });
 
-  it('has Grell’s rearguard in round 6 from the south edge, announced, 2 on easy/normal and 3 on hard', () => {
+  it('has Grell’s rearguard in round 6 from the south edge, announced, 2 on easy, 4 on normal, 5 on hard', () => {
     expect(map().reinforcements.map((r) => ({ turn: r.turn, phase: r.phase, rows: [...new Set(r.units.map((u) => u.at[1]))], announce: r.announce }))).toEqual([
       { turn: 6, phase: 'enemy', rows: [19], announce: true },
     ]);
     const n = (d: Difficulty) => map().reinforcements[0]!.units.filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
-    expect([n('easy'), n('normal'), n('hard')]).toEqual([2, 2, 3]);
+    expect([n('easy'), n('normal'), n('hard')]).toEqual([2, 4, 5]);
+    expect(map().reinforcements[0]!.units.filter((u) => u.levelOffset === -3).length).toBe(2);
   });
 
   it('lets scouts and marksmen see 5 tiles in the fog, everyone else 3', () => {

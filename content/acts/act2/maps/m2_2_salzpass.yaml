@@ -9,10 +9,16 @@
 # Balancing [C] siehe Abschnitt „Übernahme Story 11.13“ der Abnahme-Datei (pnpm sim m2_2_salzpass --campaign act2 --start expected).
 # Szenen: scn.m2_2.intro vor der Karte (Knoten pre), scn.m2_2.rockfall_south (R3), scn.m2_2.rockfall_warn (R4), scn.m2_2.rockfall_ledge (R8),
 # scn.m2_2.seal_found (Siegeltruhe), scn.m2_2.scouts_chart (Truhe der Kundschafter), scn.m2_2.outro nach dem Sieg.
+# Abstimmung 2026-12-05 (Messung 16 Läufe, synthetische Armee P und P+1): Vorher Normal Neuling 81 % / 94 % Sieg (Zeitablauf bei der Siegeltruhe), Normal Durchschnitt 0,38 Niedergestreckte (zu leicht).
+# Jetzt: Frist 13 statt 11 Runden, Kundschafter k1 weckt mit Radius 2 statt 3 (der Späher fiel schon in Runde 2 an), die Nachhut in R6 hat auf Normal/Schwer zwei schwache Männer mehr (P-3; Normal 18 Gegner gegen 10 Figuren, 1,8:1).
+# Nachher Normal Neuling 94 % / 100 % Sieg, 1,25 / 1,19 Niedergestreckte, Durchschnitt 0,56 / 0,56; Leicht 0,06-0,19. Schwer hat dieselben Zusätze (21 Gegner), die Schwer-Neugestaltung steht aus.
 id: m2_2_salzpass
 nameKey: map.m2_2_salzpass.name
 size: [16, 20]
 fog: true
+# Kalibrierung 2026-12-05 (Review: Kampagnen-Armee, Normal Neuling 81 % Sieg, 1,75 Niedergestreckte): enemyTuning Normal -8 %.
+enemyTuning:
+  normal: { levelOffset: 0, statPercent: -8 }
 legend:
   ".": plain
   ",": grass
@@ -92,7 +98,7 @@ units:
   - { id: s1, nameKey: unit.smuggler.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [5, 13], items: [{ def: iron_sword }], ai: { profile: guard } }
   - { id: s2, nameKey: unit.smuggler.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [6, 13], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [normal, hard] }
   # Kundschafter aus Kharesh im Westwinkel bei ihrer Truhe (Saat); Profil des Entwurfs, der Winkel ist eine Sackgasse. Niemand tritt bei.
-  - { id: k1, nameKey: unit.kharesh_scout.name, team: enemy, class: scout, sprite: mercenary, levelOffset: -1, at: [4, 9], items: [{ def: iron_dagger }, { def: door_key }], drops: [1], ai: { profile: trigger, radius: 3, then: aggressive } }
+  - { id: k1, nameKey: unit.kharesh_scout.name, team: enemy, class: scout, sprite: mercenary, levelOffset: -1, at: [4, 9], items: [{ def: iron_dagger }, { def: door_key }], drops: [1], ai: { profile: trigger, radius: 2, then: aggressive } }
   - { id: k2, nameKey: unit.kharesh_scout.name, team: enemy, class: marksman, sprite: bandit_archer, levelOffset: -1, at: [3, 10], items: [{ def: iron_bow }], ai: { profile: trigger, radius: 3, then: aggressive } }
   # Nur Schwer
   - { id: h1, nameKey: unit.smuggler.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [8, 10], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [hard] }
@@ -105,9 +111,11 @@ reinforcements:
     units:
       - { nameKey: unit.smuggler.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -2, at: [5, 19], items: [{ def: iron_axe }], ai: { profile: aggressive } }
       - { nameKey: unit.smuggler.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -2, at: [6, 19], items: [{ def: iron_sword }], ai: { profile: aggressive } }
+      - { nameKey: unit.smuggler.name, team: enemy, class: skirmisher, sprite: mercenary, levelOffset: -3, at: [4, 19], items: [{ def: iron_sword }], ai: { profile: aggressive }, difficulty: [normal, hard] }
+      - { nameKey: unit.smuggler.name, team: enemy, class: brigand, sprite: brigand, levelOffset: -3, at: [8, 19], items: [{ def: iron_axe }], ai: { profile: aggressive }, difficulty: [normal, hard] }
       - { nameKey: unit.smuggler.name, team: enemy, class: vanguard, sprite: soldier, levelOffset: -2, at: [7, 19], items: [{ def: iron_lance }], ai: { profile: aggressive }, difficulty: [hard] }
 objectives:
-  victory: { type: treasure, chests: [c_seal], turns: 11 }
+  victory: { type: treasure, chests: [c_seal], turns: 13 }
   defeat:
     - { type: unit_dies, unit: avatar }
     - { type: unit_dies, unit: lucan }
@@ -172,7 +180,7 @@ design:
     - { at: [3, 9], label: K, note: "Kundschafter aus Kharesh, in ihrer Truhe die Seekarte aus Silbermeer (Saat)." }
   notes:
     - "Stufen über levelOffset (Produktinhaber 2026-11-05: Start P−3, Wellen P−2, Elite P−1, Leutnants P+1, Boss P+2); P = 13 nach 2-1, 14 nach 2-1 und 2-3."
-    - "Normal 16 Gegner (2 davon R6) gegen 7 eigene, P−3 bis P−1, Grell nach der Leutnant-Regel; Leicht 13, Schwer 19."
+    - "Normal 18 Gegner (4 davon R6) gegen 7 eigene, P−3 bis P−1, Grell nach der Leutnant-Regel; Leicht 13, Schwer 21. Frist 13 Runden (2026-12-05)."
     - "Die Straße bleibt immer offen: Steinschlag engt nur ein, sperrt nie ganz. Laut Regel bleibt ein besetztes Feld unverändert."
     - "Drei Truhen, drei Schlüsselträger (purser, n3, k1): der Sieg an c_seal kann nicht verloren gehen, wenn ein Schlüssel an der falschen Truhe verbraucht wird (QA 2026-11-13, [ASSUMPTION])."
     - "Das Siegel ist kein Gegenstand: die Truhe c_seal ist leer, Szene und Flag m2_2_seal tragen es. c_page trägt die Chronik-Seite a2_salzpass."

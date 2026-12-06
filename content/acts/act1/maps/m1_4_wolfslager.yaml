@@ -1,7 +1,11 @@
-# Calibration 2026-12-05 (enemy side redone by the product owner's rules: more but weaker bodies, few readable threats, tags nest easy < normal < hard):
-# Generic foes are level 2 (hard hunters level 2, Ulvric 4, Dunn 4); the wolf riders are Ulvric, wr1 and (normal, hard) wr3 only, everything else of the waves are axes and swords that walk (announced at the caves, one wave per cave).
-# Ulvric holds the hill until someone comes within 2 fields (he killed Liora in round 2 before). Hard hunts {avatar} with wr2, w16, w17 (two archers) and brigand waves instead of level-5 riders; the first hunter wave is a walking brigand, not a rider.
-# Measured with the lab on a synthetic army of level 4 and 3, average and novice, 16 runs; enemyTuning below is the scalar that fixes the last few percent (integrated values: normal +4 %, hard +22 % on top of the +15 % of hard; measurements in the GDD decision log).
+# Kalibrierung 2026-12-05 (Gegnerseite nach den Regeln des Produktinhabers: mehr, aber schwächere Körper, wenige lesbare Gefahren, Schwierigkeits-Tags verschachtelt leicht < normal < schwer):
+# Gewöhnliche Gegner sind Stufe 2, Ulvric und Dunn Stufe 4; Wolfsreiter sind nur Ulvric, wr1 und (normal, schwer) wr3, alles in den Wellen sind Äxte und Schwerter zu Fuß (angekündigt an den Höhlen, eine Welle je Höhle).
+# Ulvric hält die Anhöhe, bis jemand auf 2 Felder herankommt.
+# Schwer (Umbau 2026-12-05, Ziel Durchschnittsspieler 45-70 % Sieg, höchstens 1,5 Niedergestreckte und 0,4 Tote je Kampf): Keine Jäger mehr, die {avatar} aus Flanke oder Rücken nachlaufen (vorher wr2, w16, w17, ein Axtkämpfer der Osthöhle und die Westwelle R8 mit hunt; sie
+# erledigten {avatar} in Runde 4-5, Niederlage 56 %, 2,4 Niedergestreckte). Stattdessen halten acht Schwer-Figuren den Zugang zu Dunn: wr2 und zwei Lanzenträger (w18, w19) im Gang x 10-11, die Schützen w16, w17 als hold neben der Höhle (keine Schützen auf Wanderschaft)
+# und eine Nachhut R8 aus Dunns Höhle (drei Wache-Figuren, kein Kontakt in der Ankunftsphase). Schwer hat 22 + 8 Gegner (Leicht 16 + 3, Normal 17 + 5), gegen 7-8 eigene etwa 4 je Figur, alles Stufe 2 außer Ulvric und Dunn.
+# enemyTuning schwer 0 % (vorher +22 %, zusätzlich zu den +15 % der Schwierigkeit): Die Strukturteile tragen die Last, Ulvric und die Wolfsreiter töten mit dem Skalar nicht mehr in Runde 2-4.
+# Messung (Labor, synthetische Armee Stufe 5 und 6, 16 Läufe): Durchschnitt 100 % / 2,0 Niedergestreckte / 0,38 Tote und 81 % / 1,2 / 0,19; Anfänger 88 % / 2,8 und 94 % / 3,0. Offen: Sieg liegt über 70 %, Anfänger ist kein Ziel.
 # Mission 1-4 – Die Spur des Maklers (Knoten m1_4). Entwurf s1_1_4_wolfshuegel (abgenommen 2026-11-01), Missionsliste: M 22×26, boss Osric Dunn, 8 / 22, Leutnant Ulvric. Startwerte [C].
 # Wolfshügel: zwei Felskämme teilen die Karte in drei Stufen (Höhenstufen, GDD): Fuß Süd = 0, Mittelterrasse y 10–19 = 1, Oberterrasse und Höhlen y 0–9 = 2.
 # Die Kämme sind zwei Reihen dick: Die Lücken sind je ein Rampenfeld in der unteren Kammreihe (y 20 auf Stufe 0, y 10 auf Stufe 1), das Feld darüber (y 19, y 9) gehört schon zur höheren Stufe.
@@ -11,18 +15,17 @@
 # Team der Gefangenen wie bisher: enemy + hold + keine Waffe + ignoreForRout. Im Kampf ist Dunn nur besiegt; sein Tod und Rhens Geständnis stehen in der Nachszene scn.m1_4.outro.
 # Entscheidung E2 (Szene scn.m1_4.intro, Flag e02): „ausliefern“ (e02 = hand_over) lässt wr3, wr4, g3, g4 entfallen (`requires`); Fenn geht dann.
 # Abweichung vom Entwurf: w4 steht über der Mittelrampe statt auf der Ruine [14,7], damit +1 Reichweite von oben zählt: Er trifft die Rampe [11,10], von dort reicht ein Bogen nicht zurück.
-# Balancing 2026-11-05 [C]: wr3 wartet (trigger, Radius 5) statt anzugreifen, s_ysolde 300 Gold wie auf der alten Karte (Normal vorher 1,44 Niedergestreckte, Korridor bis 1,3); Schwer: die drei Figuren nur für Schwer Stufe 4 statt 3 (Sieg blieb bei 94 %, Korridor bis 70 %; Messung nur über die 18 von 100 Läufen, die 1-4 erreichen, offen).
-# Balancing 2026-11-05 [C], Schwer über die verkettete Kampagne: 100 % Sieg, der Simulator-Spieler hält {avatar} zurück, verloren wird nur über ihn. Die Schwer-Figuren wr2, w16, die zweite Osthöhlen-Welle und neu w17 sowie eine Welle aus der Westhöhle (R8, zwei Wolfsreiter)
-# jagen {avatar} (hunt) mit Stufe 5. Danach 66 % Sieg, 3,1 Niedergestreckte (41 Läufe). Schwer hat damit drei Gegner mehr als vorher.
+# Balancing 2026-11-05 [C]: wr3 wartet (trigger, Radius 5) statt anzugreifen, s_ysolde 300 Gold wie auf der alten Karte.
 # Szenen: scn.m1_4.intro vor der Karte (Knoten pre, E2), scn.m1_4.dunn_battle, scn.m1_4.ysolde_talk, scn.m1_4.rockfall (Hebel), scn.m1_4.outro nach dem Sieg.
+# Korrektur nach dem Review 2026-12-05: Der Skalar +8 % ließ die Siege kaum fallen (100 → 89 %) und erhöhte Niedergestreckte/Tote deutlich (1,9 → 3,1 / 0,5 → 1,1); Schwer-Skalar wieder 0 %.
 id: m1_4_wolfslager
 nameKey: map.m1_4_wolfslager.name
 size: [22, 26]
-# Calibration scalar (see the note above): integrated values normal +4 %, hard +22 % (on top of hard's own +15 %).
+# Kalibrierskalar (siehe oben): Normal +4 %, Schwer 0 % (nach der Rücknahme der Anpassungsrunde; zusätzlich zu den +15 % der Schwierigkeit).
 enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 4 }
-  hard: { levelOffset: 0, statPercent: 22 }
+  hard: { levelOffset: 0, statPercent: 0 }
 legend:
   ".": plain
   ",": grass
@@ -136,10 +139,12 @@ units:
   - { id: g4, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [16, 15], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive }, requires: [{ not: { flag: { e02: hand_over } } }] }
   # Erste Rampe
   - { id: w14, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 18], items: [{ def: iron_lance }], ai: { profile: guard } }
-  # Nur Schwer
-  - { id: wr2, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [12, 16], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
-  - { id: w16, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [3, 18], items: [{ def: iron_bow }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
-  - { id: w17, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [18, 18], items: [{ def: iron_bow }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+  # Nur Schwer: halten den Gang zu Dunn
+  - { id: wr2, nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [10, 5], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: w16, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [8, 2], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [hard] }
+  - { id: w17, nameKey: unit.wolf_bandit.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [13, 3], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [hard] }
+  - { id: w18, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [11, 5], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
+  - { id: w19, nameKey: unit.wolf_bandit.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [10, 6], items: [{ def: iron_lance }], ai: { profile: guard }, difficulty: [hard] }
 pairs: []
 reinforcements:
   # Osthöhle (fällt weg, wenn der Felsrutsch ausgelöst ist): Äxte vorweg, ein Reiter dahinter erst ab Normal
@@ -164,14 +169,14 @@ reinforcements:
     unlessFlag: m1_4_rockfall
     units:
       - { nameKey: unit.wolf_bandit.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [21, 14], items: [{ def: iron_sword }], ai: { profile: aggressive } }
-      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [21, 15], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
-  # Nur Schwer: Ulvrics Jäger aus der Westhöhle, sie suchen {avatar} und Lucan (Balancing 2026-11-05 [C])
+  # Nur Schwer: Dunns Nachhut aus der Höhle im Norden, sie hält den Zugang zum Boss (kein Gegner erreicht die Truppe in der Ankunftsphase)
   - turn: 8
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 14], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
-      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [0, 15], items: [{ def: iron_axe }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [9, 1], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [11, 1], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
+      - { nameKey: unit.wolf_bandit.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [12, 1], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
 objectives:
   victory: { type: boss, unit: osric }
   defeat:

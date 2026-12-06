@@ -123,7 +123,7 @@ export function notPast(s: BattleState, turn: number, phase: Team): boolean {
  */
 function noFoesToCome(map: MapDef, s: BattleState): boolean {
   if (s.units.some((u) => u.team === 'enemy' && onMap(u) && !u.ignoreForRout)) return false;
-  const waveDue = map.reinforcements.some((r, i) => !s.reinforcementsDone.includes(i) && notPast(s, r.turn, r.phase) && !(r.unlessFlag && s.flags.includes(r.unlessFlag)));
+  const waveDue = map.reinforcements.some((r, i) => !s.reinforcementsDone.includes(i) && notPast(s, r.turn, r.phase) && !(r.unlessFlag && s.flags.includes(r.unlessFlag)) && onDifficulty(r.units, s.settings.difficulty).length > 0);
   if (waveDue) return false;
   return !map.triggers.some(
     (t) =>

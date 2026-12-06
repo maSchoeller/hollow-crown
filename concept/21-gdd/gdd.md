@@ -122,7 +122,7 @@ Die Kampfregeln des Proof of Concept gelten unverändert; Formeln und alle Werte
 | Kampf | wie normale Gegner |
 | Bei 0 TP | **Flucht** statt Tod; verlässt die Karte; zählt für Ziele als besiegt; die Vorschau zeigt „flieht“ |
 | Tod | nie; Leutnants kehren unbegrenzt wieder |
-| Stufe | Durchschnitt der 6 stärksten Einheiten der Armee + Groll. Ausnahme Akt-2-Finale 2-8: fest P + 1 (Missionsstufe), ohne Groll-Aufschlag; Groll-Tier und Groll-Fähigkeiten gelten dort weiter (Karte `lieutenantLevel: position`, 2026-11-10) |
+| Stufe | Durchschnitt der 6 stärksten Einheiten der Armee + Groll. Ausnahme Akt-2-Finale 2-8: fest P + 1 (Missionsstufe) auf allen Schwierigkeiten, ohne Groll-Aufschlag; Groll-Tier und Groll-Fähigkeiten gelten dort weiter (Karte `lieutenantLevel: position`, 2026-11-10) |
 | Groll | 0–3; +1 je Vertreibung. Jede Groll-Stufe gibt +1 Ausrüstungs-Tier und schaltet eine der 3 Groll-Fähigkeiten frei. Entscheidungen können Groll um 1 senken |
 | Groll-Ziel | die Einheit, die ihn zuletzt vertrieben hat; die KI gewichtet sie mit +20; beim Wiedersehen spricht er eine Groll-Zeile. Stirbt das Ziel, bleibt der Groll und richtet sich nach der nächsten Vertreibung neu aus; bis dahin eine Gedenk-Spottzeile |
 | Kopfgeld | 200 × (Groll + 1) Gold + 1–2 Material des Akts `[ASSUMPTION]` |
@@ -358,17 +358,18 @@ Jede Interaktion braucht höchstens 2 Taps; kein Raum ist Pflicht.
 
 | Mission | Eigene im Feld | Leicht: Gegner / Verhältnis / `enemyTuning` | Normal | Schwer |
 |---|---|---|---|---|
-| Prolog | 4 | 8 (7+1) / 2,0 / 0 St, 0 % | 10 (8+2) / 2,5 / 0 St, 0 % | 18 (11+7) / 4,5 / 0 St, -13 % |
-| 1-1 | 4 | 10 (9+1) / 2,5 / 0 St, 0 % | 14 (12+2) / 3,5 / 0 St, 0 % | 17 (14+3) / 4,3 / 0 St, +5 % |
-| 1-2 | 5,5 | 12 (9+3) / 2,2 / 0 St, 0 % | 18 (12+6) / 3,3 / 0 St, +13 % | 23 (16+7) / 4,2 / 0 St, +8 % |
-| 1-3 | 6,7 | 13 (11+2) / 1,9 / 0 St, -8 % | 17 (13+4) / 2,5 / 0 St, -3 % | 24 (17+7) / 3,6 / 0 St, +17 % |
-| 1-4 | 7,8 | 19 (16+3) / 2,4 / 0 St, 0 % | 22 (17+5) / 2,8 / 0 St, +4 % | 28 (20+8) / 3,6 / 0 St, +22 % |
-| 1-5 | 7,9 | 19 (9+10) / 2,4 / 0 St, 0 % | 24 (10+14) / 3,0 / 0 St, +7 % | 32 (17+15) / 4,1 / +1 St, +24 % |
-| 1-6 | 9 | 26 (23+3) / 2,9 / 0 St, -10 % | 32 (28+4) / 3,6 / 0 St, -12 % | 42 (35+7) / 4,7 / 0 St, +15 % |
-| 1-7 | 6 | 12 (10+2) / 2,0 / 0 St, 0 % | 18 (14+4) / 3,0 / 0 St, +10 % | 23 (19+4) / 3,8 / 0 St, +24 % |
+| Prolog | 4 | 8 (7+1) / 2,0 / 0 St, 0 % | 10 (8+2) / 2,5 / 0 St, 0 % | 16 (11+5) / 4,0 / 0 St, +5 % |
+| 1-1 | 4 | 10 (9+1) / 2,5 / 0 St, 0 % | 14 (12+2) / 3,5 / 0 St, 0 % | 17 (15+2) / 4,3 / 0 St, 0 % |
+| 1-2 | 5,5 | 12 (9+3) / 2,2 / 0 St, 0 % | 18 (12+6) / 3,3 / 0 St, +13 % | 23 (16+7) / 4,2 / 0 St, +10 % |
+| 1-3 | 6,7 | 13 (11+2) / 1,9 / 0 St, -8 % | 17 (13+4) / 2,5 / 0 St, +3 % | 27 (20+7) / 4,0 / 0 St, 0 % |
+| 1-4 | 7,8 | 19 (16+3) / 2,4 / 0 St, 0 % | 22 (17+5) / 2,8 / 0 St, +4 % | 30 (22+8) / 3,8 / 0 St, 0 % |
+| 1-5 | 7,9 | 19 (9+10) / 2,4 / 0 St, 0 % | 24 (10+14) / 3,0 / 0 St, +7 % | 34 (17+17) / 4,3 / 0 St, +8 % |
+| 1-6 | 9 | 26 (23+3) / 2,9 / 0 St, -10 % | 32 (28+4) / 3,6 / 0 St, -12 % | 42 (35+7) / 4,7 / 0 St, -10 % |
+| 1-7 | 6 | 12 (10+2) / 2,0 / 0 St, 0 % | 18 (14+4) / 3,0 / 0 St, +10 % | 27 (23+4) / 4,5 / 0 St, +10 % |
 | 1-8 | 9,8 | 26 (13+13) / 2,7 / 0 St, -8 % | 36 (16+20) / 3,7 / 0 St, -3 % | 44 (19+25) / 4,5 / 0 St, 0 % |
 
-- **Zielwerte des Kalibrierdurchgangs 2026-12-05** (Labor, Kampagnen-Armee, Durchschnitts- und Anfänger-Profil, 24 Läufe): Leicht Sieg ≥ 95 % bei beiden, Niedergestreckte ≤ 0,5 je Lauf, Tote etwa 0. Normal: Durchschnitt 85–97 % Sieg, 0,4–1,0 Niedergestreckte (Prolog darf darunter liegen), Tote ≤ 0,15, Fürst-fällt ≤ 10 %; Anfänger ≥ 75 % Sieg und ≤ 1,5 Niedergestreckte `[ASSUMPTION]` (Untergrenze, vom Produktinhaber noch zu bestätigen). Schwer: Durchschnitt 45–70 %, Anfänger ≥ 25 % `[ASSUMPTION]`, klar härter als Normal. Rundenzahl (Median) höchstens +2 gegenüber vorher.
+- **Schwer Akt 1 (Stand 2026-12-05, Integration):** Die Schwer-Spalte oben gilt nach dem Umbau über Aufbau (weniger tödliche Wellen, Wachen vor dem Ziel, gestaffelte Auslöser) und der Anpassung nach der Kampagnenmessung; `enemyTuning.hard.statPercent` bleibt im Band −10 bis +10, Stufenversatz 0. Gemessen (Kampagnen-Armee, Durchschnitt, 24 Läufe): Sieg 58–100 %, Tote 0,16–1,11 je Kampf; das Arbeitsziel Sieg 45–70 % und Tote ≤ 0,4 ist nur teilweise erreicht (Details im Entscheidungslog 2026-12-05).
+- **Zielwerte des Kalibrierdurchgangs 2026-12-05** (Labor, Kampagnen-Armee, Durchschnitts- und Anfänger-Profil, 24 Läufe): Leicht Sieg ≥ 95 % bei beiden, Niedergestreckte ≤ 0,5 je Lauf, Tote etwa 0. Normal: Durchschnitt nahe 100 % Sieg erlaubt (Produktinhaber 2026-12-05, löst „85–97 %“ ab), 0,4–1,0 Niedergestreckte (Prolog darf darunter liegen), Tote ≤ 0,15, Fürst-fällt ≤ 10 %; Anfänger ≥ 75 % Sieg und ≤ 1,5 Niedergestreckte (Produktinhaber 2026-12-05, entschieden; der Durchschnitt darf nahe 100 % liegen). Schwer (Arbeitsziele des Orchestrators 2026-12-05 `[ASSUMPTION]`, Details im Decision-Log): Durchschnitt 45–70 % Sieg, Niedergestreckte ≤ 1,5, Tote ≤ 0,4; der Anfänger auf Schwer wird berichtet, ist kein Ziel; klar härter als Normal. Die Schwer-Missionen werden über weniger tödliche Wellen und Druck auf das Missionsziel gebaut, nicht über große Wert-Skalare. Rundenzahl: Schwer-Median höchstens +3 über dem Normal-Median derselben Mission; eine Rundenfrist-Nebenaufgabe bleibt erreichbar.
 - **Kalibrierziel Normal:** ohne Heimsuchungen Armee-Stufe im Plan (±1), mit allen Heimsuchungen höchstens etwa +2; gemessen mit `pnpm sim --campaign act2` und den Spielerprofilen (`--profiles`).
 - **Gegnerstufe nach Position (Akt 2):** In den Akt-2-Story-Missionen hängt die erwartete Stufe nicht am Knoten, sondern an der Zahl der schon erledigten Akt-2-Story-Missionen; die Kartengegner stehen +0 bis +2 Stufen darüber. Die Beitrittsstufe der Akt-2-Gefährten wächst genauso mit.
 

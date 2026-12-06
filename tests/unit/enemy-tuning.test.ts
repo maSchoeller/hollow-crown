@@ -39,7 +39,7 @@ describe('haunts', () => {
 });
 
 describe('m1_1 calibration (2026-12-05)', () => {
-  it('keeps easy at the global values (campaign calibration: normal +4 %, hard +5 %), and hard stays above normal in count and strength', () => {
+  it('keeps easy at the global values (campaign calibration: easy and normal at 0 %, hard at 0 %), and hard stays above normal in count and strength', () => {
     const fresh = loadContentFromDisk().data;
     const map = fresh.maps.m1_1_steckbriefe!;
     const t = map.enemyTuning!;

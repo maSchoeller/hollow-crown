@@ -10,9 +10,16 @@
 # Balancing [C] siehe Abschnitt „Übernahme Story 11.19“ der Abnahme-Datei (pnpm sim --campaign act2 --runs 50).
 # Szenen: scn.m2_8.intro (Knoten pre), scn.m2_8.hollow_crown (R1, die Falle), scn.m2_8.rowena_hesitates (R6, Tor), scn.m2_8.ford (Furt betreten),
 # scn.m2_8.outro (Knoten post: Nordufer, Rowena, „Die Krone war hohl“, Ende von Akt 2).
+# Kalibrierung 2026-12-05 (Balancing-Labor): Die Leutnants Rowena, Grell, Brakka, Sable (und der Hauptmann) bleiben auf allen Schwierigkeiten bei P+1 (Produktinhaber 2026-11-10, GDD); ein früherer Zwischenstand mit P-1 auf Leicht und Normal ist zurückgenommen.
+#   Die Last trägt der Skalar: enemyTuning Leicht -5 %, Normal -15 % (Messung 16 Läufe, synthetische Armee E+0: Normal Durchschnitt/Neuling 0,88/0,69 Niedergestreckte, Leicht 0,50/0,31, Siege 100 %; Kampagnen-Armee liegt darüber, Normal 1,75/2,00, offen). Dieselben 28 Gegner, Wellen unverändert. Leicht ⊂ Normal ⊂ Schwer bleibt. Messwerte siehe Decision Log.
 id: m2_8_kronfeld
 nameKey: map.m2_8_kronfeld.name
 size: [30, 40]
+# Kalibrierung 2026-12-05: enemyTuning (Balancing-Labor).
+enemyTuning:
+  easy: { levelOffset: 0, statPercent: -5 }
+  normal: { levelOffset: 0, statPercent: -15 }
+  hard: { levelOffset: 0, statPercent: 0 }
 # Produktinhaber 2026-11-10 (Story 11.27): die vier Leutnants stehen fest auf P + levelOffset (+1), nicht nach Truppe + Groll; Groll-Waffen und -Fähigkeiten bleiben
 lieutenantLevel: position
 # Produktinhaber 2026-11-21: kein Gegnerzuschlag der Schwierigkeit (enemyLevelBonus); das Finale stand in der Simulation schon vorher bei 23–39 % Siegen
