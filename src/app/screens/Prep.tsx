@@ -231,7 +231,7 @@ export function Prep({ node, from, haunt }: { node: string; from: From; haunt?: 
               <b class="prp-info__title">{t(`map.${nd.map}.name`)}</b>
               <span class="prp-info__goal">
                 {goalLine(resolved.victory, map)}
-                {limit !== undefined && ` · ${t('ui.obj.turnLimit', { turns: limit })}`}
+                {limit !== undefined && ` · ${t('ui.obj.turnLimitGoal', { turns: limit })}`}
               </span>
             </Piece>
             <button type="button" class={`hc-piece hud-round ${danger ? 'is-on' : ''}`} aria-pressed={danger} aria-label={t('ui.danger')} onClick={() => setDanger(!danger)}>

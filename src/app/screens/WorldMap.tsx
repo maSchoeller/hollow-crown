@@ -660,7 +660,7 @@ function NodeCard({ id }: { id: string }) {
           <Icon name={GOAL_ICON[goal] ?? 'target'} size={15} />
           {t(`ui.map.tag.${tag}`)}
         </span>
-        {limit !== undefined && <span class="wm-tag">{t('ui.obj.turnLimit', { turns: limit })}</span>}
+        {limit !== undefined && <span class="wm-tag">{t('ui.obj.turnLimitGoal', { turns: limit })}</span>}
         <span class="wm-tag">
           <Icon name="company" size={15} />
           {t('ui.map.places', { n: map.deploy.max })}

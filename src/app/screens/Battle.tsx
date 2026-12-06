@@ -95,9 +95,9 @@ export function Battle() {
       : victory.type === 'survive'
         ? t('ui.obj.turnOf', { turn: s.turn, turns: victory.turns })
         : '';
-  // a round limit of the resolved map (the hard deadlines): the pill counts "round 5 of 14" next to the foes left, so a player plans against it
+  // a round limit of the resolved map (the hard deadlines): the pill header counts "round 5 of 14", so a player plans against it
   const limit = turnLimitOf(map.objectives);
-  const limitProgress = limit === undefined || victory.type === 'survive' ? '' : t('ui.obj.turnOf', { turn: s.turn, turns: limit });
+  const headerLimit = victory.type === 'survive' || victory.type === 'defend' ? undefined : limit;
   // a treasure hunt and a counting escape (story 11.8) show their stand instead of the long sentence: "2/5 chests · turn 3 of 8",
   // "0/6 out" (the sentence is on the goals sheet); the survive part of a two-phase goal says only "Survive 3 turns" (the sheet says "then escape")
   const goalText =
@@ -390,7 +390,7 @@ export function Battle() {
           ) : (
             <>
               <div class="hud-topbar">
-                <TurnPill turn={shownTurn} phase={shownPhase} goal={goalText} progress={[goalProgress, limitProgress].filter(Boolean).join(' · ')} onClick={() => setObjectives(true)} />
+                <TurnPill turn={shownTurn} phase={shownPhase} goal={goalText} limit={headerLimit} progress={goalProgress} onClick={() => setObjectives(true)} />
                 <OverviewStone on={whole} onClick={() => boardRef.current?.wholeMap()} />
                 <MenuStone onClick={() => setMenu(true)} />
               </div>
