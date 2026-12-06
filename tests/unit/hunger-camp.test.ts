@@ -18,10 +18,10 @@ beforeAll(() => {
 
 describe('map m1_5_hungerlager', () => {
   // hard has five more than normal (five lance hunters on Lucan, hard round 2, 2026-12-05)
-  it('has 19 / 24 / 29 foes with the waves and Grosk', () => {
+  it('has 19 / 24 / 32 foes with the waves and Grosk', () => {
     const map = data.maps.m1_5_hungerlager!;
     expect(map.units.some((u) => u.id === 'grosk' && u.lieutenant === 'grosk')).toBe(true);
-    for (const [d, n] of [['easy', 19], ['normal', 24], ['hard', 29]] as const) {
+    for (const [d, n] of [['easy', 19], ['normal', 24], ['hard', 32]] as const) {
       const s = createBattle(data, fresh(d), 'm1_5', ['avatar', 'lucan']);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map.reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
@@ -41,22 +41,22 @@ describe('map m1_5_hungerlager', () => {
       // roaming archers (not on guard): at most two on easy and normal, none added on hard
       const roaming = on(d).filter((u) => u.class === 'marksman' && u.ai?.profile !== 'guard' && u.ai?.profile !== 'hold').length;
       expect(roaming, d).toBeLessThanOrEqual(2);
-      // only a few elites: level above 2 besides Grosk (hard: the five lance hunters on Lucan)
-      expect(on(d).filter((u) => (u.level ?? 1) > 2 && u.id !== 'grosk').length, d).toBeLessThanOrEqual(d === 'hard' ? 5 : 2);
+      // only a few elites: level above 2 besides Grosk (hard: the eight level 14 lance hunters on Rhen)
+      expect(on(d).filter((u) => (u.level ?? 1) > 2 && u.id !== 'grosk').length, d).toBeLessThanOrEqual(d === 'hard' ? 8 : 2);
     }
   });
 
-  it('builds hard from the normal bodies plus lance hunters on Lucan and wave copies that hunt Rhen (round 2, 2026-12-05)', () => {
+  it('builds hard from the normal bodies plus level 14 lance hunters and wave copies that all hunt Rhen (round 2b, 2026-12-06)', () => {
     const map = data.maps.m1_5_hungerlager!;
     expect(map.enemyTuning!.hard).toEqual({ levelOffset: 0, statPercent: 8 });
     expect((map.enemyTuning!.hard!.statPercent ?? 0)).toBeGreaterThanOrEqual((map.enemyTuning!.normal!.statPercent ?? 0));
     const foes = [...map.units.filter((u) => u.team === 'enemy'), ...map.reinforcements.flatMap((r) => r.units)];
     const hardOnly = foes.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
-    expect(hardOnly.length).toBe(13); // 8 one-round-later copies of the shared waves + 5 lance hunters in round 3
-    const hunters = hardOnly.filter((u) => u.level === 3);
-    expect(hunters).toHaveLength(5);
-    expect(hunters.every((u) => u.class === 'vanguard' && u.ai?.profile === 'hunt' && u.ai.target === 'lucan')).toBe(true);
-    expect(hardOnly.filter((u) => u.level !== 3).every((u) => u.ai?.profile === 'hunt' && u.ai.target === 'avatar')).toBe(true);
+    expect(hardOnly.length).toBe(16); // 8 one-round-later copies of the shared waves + 5 lance hunters in round 3 + 3 in round 5
+    const hunters = hardOnly.filter((u) => u.level === 14);
+    expect(hunters).toHaveLength(8);
+    expect(hunters.every((u) => u.class === 'vanguard' && u.ai?.profile === 'hunt' && u.ai.target === 'avatar')).toBe(true);
+    expect(hardOnly.filter((u) => u.level !== 14).every((u) => u.ai?.profile === 'hunt' && u.ai.target === 'avatar')).toBe(true);
   });
 
   it('survives eight rounds: goal survive, no kill needed', () => {

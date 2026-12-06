@@ -11,6 +11,7 @@
 # Schwächer statt weniger: Hungernde führen Eisenaxt, nur Vorratsmeister, g1 und g6 die Handaxt (Reichweite 1-2: eine Masse davon wäre eine Masse Fernkämpfer, die auch Bogenschützen und Magier im Nahkampf kontern); höchstens zwei Schützen streifen (g3, Welle R5), der Schütze g4 hält seinen Posten im Lager (guard).
 # Schwer neu gebaut 2026-12-05 (Produktinhaber: weniger tödliche Wellen, Druck statt Zahlen): enemyTuning Schwer Stufe +0 und +8 % (Normal +7 %, Schwer nie schwächer). Keine Elite mehr (g11/g12 Stufe 1 mit Eisenaxt statt Stufe 3 mit Stahlaxt); alle zehn Nur-Schwer-Figuren sind Stufe 1-2. Die Insel-Gegner g9-g12, g14 warten (trigger, wakeTurn 3/4/5) und kommen gestaffelt statt alle in Runde 2; g13 und g15 halten als Wachen den Nordsteg ([9,6], [10,6]) und bremsen das Lager. Zwei zusätzliche Nur-Schwer-Welle-Figuren (Stufe 1) in R5 aus dem Norden, die Nur-Schwer-Figur von R6 kommt jetzt ebenfalls aus dem Norden [7,0] statt aus dem Rücken der Truppe [0,16]. Schützen: weiter höchstens zwei streifende je Schwierigkeit.
 # Messung Schwer 2026-12-05 (16 Läufe, synthetisch Stufe 6/7, Durchschnitt/Anfänger): Sieg 69/69 % bzw. 88/94 %, Niedergestreckte 3,4/5,2 bzw. 2,3/4,1 (Tote 1,1/2,1 bzw. 0,8/1,6), Runde p50 9. Vorher (Stufe +1, +24 %): 56/25 % und 81/56 %, Niedergestreckte 6,1/9,8 und 4,0/7,9. Ziel Tote ≤ 0,4 und Niedergestreckte ≤ 1,5 ist NICHT erreicht: Normal kostet in derselben Messung 0,31, die Nur-Schwer-Figuren und der Rückgang auf +8 % senken die Verluste nur auf etwa 3.
+# Schwer Runde 2b (2026-12-06): Die fünf Jäger (R3) und drei weitere Jäger (R5) sind Vorkämpfer Stufe 14 und jagen Rhen statt Lucan: Lucan ist gepanzert und nahm von Stufe-3- und Stufe-8-Lanzen 0-1 Schaden (Lucan fiel nie), Rhen (25 TP) ist der schwache Lord. Stufe 8 und 12 senkten den Sieg nur auf 90 und 70 %; Stufe 14: Sieg 55 % [34-74], Niedergestreckte 1,00, Tote 0,15, Runde p50 9 (Normal 9), 20 von 24 erreichten die Mission (Durchschnitt, Kampagnenarmee, 24 Läufe, Seed 1). Verworfen: Siegrunde 10-11 (Sieg 80-100 %, Tote 0,35, der Trupp blutet an den Hungernden aus statt dass der Lord unter Druck gerät). Niederlage kommt nur durch den Lord, nicht durch Verluste im Trupp.
 # Szenen: scn.m1_5.intro vor der Karte (Knoten pre), scn.m1_5.watchtower_hint (Hütte), scn.m1_5.outro nach Runde 8 (Grosk redet, Entscheidung E3).
 # Korrektur nach dem Review 2026-12-05: Der Skalar +10 % senkte die Siege nicht (weiter 100 %) und erhöhte die Toten (0,68 → 1,0); Schwer-Skalar wieder +8 %. Geteilte Wellen (R3, R4, R6) gelten nur auf Leicht und Normal, Schwer bekommt je eine Kopie eine Runde später (Schwer-Wellen ziehen in der Erscheinungsrunde, so kommen sie wie auf Normal an); g10 wacht erst in Runde 4 auf.
 # Schwer Runde 2 (2026-12-05, Produktinhaber: Schwer schwer zu gewinnen, aber ohne den Trupp aufzureiben): Die Nur-Schwer-Figuren g9-g15 (Inselwachen, Nordsteg-Wachen) und die drei Nur-Schwer-Figuren in R5/R6 entfallen; die Nordsteg-Wachen holten den vorpreschenden Schützen Mira ein. Alle verbliebenen Nur-Schwer-Wellenfiguren (die Kopien der geteilten Wellen R4, R5, R7) jagen Rhen (hunt, avatar), statt in den Trupp zu laufen: sie stauen sich an den Rampen, ein Treffer gegen Rhen kostet sie mehr als dem Trupp. Neu: fünf Vanguards Stufe 3 mit Eisenlanze in R3 aus dem Norden, die Lucan jagen (Niederlage, wenn Lucan fällt). Messung (Durchschnitt, Kampagnenarmee, 24 Läufe, Seed 1, 13 von 24 erreichten die Mission): Sieg 100 % (vorher 100 %), Niedergestreckte 0,31 (vorher 2,54), Tote 0,15 (vorher 1,08), Runde p50 9 (Normal 9). Ziel Sieg 45-70 % NICHT erreicht: Lucan und Rhen fielen nie (Lord 0 %); der Trupp hält die Rampen und der Schaden der Hungernden bleibt bei 1-4 je Treffer. targetHpPercent wirkt hier nicht, weil Rhen und Lucan Kampagnen-Figuren sind und keine Karten-Einheiten (placeMapUnits). Offen: Druck auf das Ziel braucht stärkere Jäger (Stufe 4+) oder eine Technik-Änderung (targetHpPercent für Kampagnen-Figuren).
@@ -188,11 +189,19 @@ reinforcements:
     phase: enemy
     announce: true
     units:
-      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [7, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [9, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [10, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [12, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
-      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 3, at: [13, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: lucan }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [7, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [9, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [10, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [12, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [13, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+  # Schwer: zweite Jägerwelle auf Rhen
+  - turn: 5
+    phase: enemy
+    announce: true
+    units:
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [6, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [11, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
+      - { nameKey: unit.starving_raider.name, team: enemy, class: vanguard, sprite: soldier, level: 14, at: [14, 0], items: [{ def: iron_lance }], ai: { profile: hunt, target: avatar }, difficulty: [hard] }
 objectives:
   victory: { type: survive, turns: 8 }
   defeat:
@@ -232,5 +241,5 @@ design:
     - { at: [1, 16], label: N2, note: "Hütte eines alten Hungernden: erzählt vom Deserteur am Wachturm (N2 öffnet nach dem Sieg)." }
     - { at: [10, 22], label: K, note: "Schmugglerkiste im Bootswrack; Schlüssel beim Vorratsmeister im Lager oder Fenn." }
   notes:
-    - "Normal 24 Gegner (14 davon in Wellen R2–R6) gegen 8 eigene plus Grosk; Leicht 19, Schwer 34. Die drei Kinder zählen nicht mit."
+    - "Normal 24 Gegner (14 davon in Wellen R2–R6) gegen 8 eigene plus Grosk; Leicht 19, Schwer 32. Die drei Kinder zählen nicht mit."
     - "Sumpf: Fuß 3, Reiter 4, Gepanzerte gar nicht; Priele nur für Flieger."
