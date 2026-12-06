@@ -5,13 +5,14 @@
  * they act for themselves and have their own caution (danger weight 12, safest tile).
  *
  * What a player sees is all it uses: positions, HP, weapons, terrain and the danger range of the foes it can see (not shadows, not
- * fogged tiles). It never reads `ai.profile` or `ai.target` of a foe: a threat is "this foe reaches an attack tile on the ward in its next
+ * fogged tiles). It never reads `ai.target` of a foe, and `ai.profile` only for the visible fact that a foe stands still (hold/guard): a threat is "this foe reaches an attack tile on the ward in its next
  * phase". Three reactions, all as plan scores or as a restriction of the tiles a unit may stop on (no new command is ever made):
  *  - kill (guardWard >= 0.5): when the units that reach a threatening foe deal enough to fell it, each contributor gets `killBonus` on
  *    that attack, and the ward-line filter of the dispatcher is lifted for it; a foe that cannot be felled is weakened (`weakenBonus`).
  *  - block (>= 1.5): the free tiles a foe could strike the ward from (at most `block`) are filled by units that reach them, all or none.
  *  - post (>= 1): a unit whose tile keeps a foe off the ward (it counts as a post when the foe would threaten the ward with the unit
- *    taken off the board; an occupied tile is never in `threatTiles`, so this must be a counterfactual) stays on it: potion, errand,
+ *    taken off the board; an occupied tile is never in `threatTiles`, so this must be a counterfactual) stays on it. A unit counts by its
+ *    body or by its hold zone, and units that only keep the foe out together (each alone is redundant) are posts as a minimal group: potion, errand,
  *    scouting and the like are all done from the tile, and an attack that leaves it pays `leaveCost` unless it fells the foe the tile
  *    kept out.
  * Level 2 (optimizer) uses the wider `reach` numbers (levels below use the average player's). With the knob at 0 `guardFor` returns null before it reads anything. No RNG, no
@@ -30,7 +31,7 @@ import { visibleTiles, fogOn } from '../rules/vision';
 import { asleep, attackPlans, type Plan, type ScoreOverride } from './ai';
 import type { ResolvedStyle } from './autoCtx';
 import { enemyView } from './enemyView';
-import { sideStates } from './autoSide';
+import { isGoalUnit, sideStates } from './autoSide';
 
 export interface Guard {
   /** the level of the knob this was made for */
@@ -68,15 +69,15 @@ export function guardedUnits(data: GameData, s: BattleState): BattleUnit[] {
     .sort((a, b) => (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0));
 }
 
-const cache = new WeakMap<BattleState, { data: GameData; level: number; guard: Guard | null }>();
+const cache = new WeakMap<BattleState, { data: GameData; level: number; finishDowned: unknown; dangerAware: unknown; guard: Guard | null }>();
 
 /** The guard of this state, or null when the knob is off or there is nothing to guard / nobody near it. */
 export function guardFor(data: GameData, s: BattleState, style: ResolvedStyle, over?: ScoreOverride): Guard | null {
   if (!(style.guardWard > 0)) return null;
   const hit = cache.get(s);
-  if (hit && hit.data === data && hit.level === style.guardWard) return hit.guard;
+  if (hit && hit.data === data && hit.level === style.guardWard && hit.finishDowned === over?.finishDowned && hit.dangerAware === over?.dangerAware) return hit.guard;
   const guard = build(data, s, style, over);
-  cache.set(s, { data, level: style.guardWard, guard });
+  cache.set(s, { data, level: style.guardWard, finishDowned: over?.finishDowned, dangerAware: over?.dangerAware, guard });
   return guard;
 }
 
@@ -119,9 +120,9 @@ function build(data: GameData, s: BattleState, style: ResolvedStyle, over?: Scor
   const threats: Threat[] = [];
   const posts = new Map<string, Set<string>>();
   const holders = new Set<string>();
-  // own units that could be a post: not the lord (he acts for himself), still able to move (or the one that follows up after its hit)
+  // own units that could be a post: not the lord (he acts for himself), not a unit that walks to the goal (the dispatcher never steers it), still able to move (or the one that follows up after its hit)
   const mine = s.units
-    .filter((o) => o.team === 'player' && active(o) && o.pos && !o.flags.includes('mustSurvive') && (!o.acted || s.pursue?.unit === o.uid))
+    .filter((o) => o.team === 'player' && active(o) && o.pos && !o.flags.includes('mustSurvive') && (!o.acted || s.pursue?.unit === o.uid) && !isGoalUnit(data, s, o))
     .sort((a, b) => (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0));
   for (const ward of wards) {
     const foes = foesNear(data, s, ward, tune.foeRadius, seen);
@@ -138,17 +139,36 @@ function build(data: GameData, s: BattleState, style: ResolvedStyle, over?: Scor
     for (const f of foes) {
       const open = new Set(attackTiles(data, bare, f, ward).map(posKey));
       if (!open.size) continue;
-      // the units standing on those tiles that are the block against this foe
+      // the units that are the block against this foe: by their body (standing on an attack tile) or by their hold zone (a unit next to
+      // the lane ends the foe's move); the foe cannot reach the ward now
+      const near = mine.filter((p) => dist(p.pos!, ward.pos!) <= tune.postRadius);
       const blocks: BattleUnit[] = [];
-      for (const p of mine) {
-        if (!open.has(posKey(p.pos!)) || dist(p.pos!, ward.pos!) > tune.postRadius) continue;
-        if (threatening.has(f.uid)) {
-          // the foe reaches the ward anyway: this unit is no post (the tile is one of several), but a block must not take it off its tile
-          holders.add(p.uid);
-          continue;
+      if (threatening.has(f.uid)) {
+        // the foe reaches the ward anyway: a unit on an attack tile is no post (the tile is one of several), but a block must not take it off its tile
+        for (const p of near) if (open.has(posKey(p.pos!))) holders.add(p.uid);
+      } else {
+        const without = (out: Set<string>) => ({ ...s, units: s.units.filter((o) => !out.has(o.uid)) });
+        const opens = (out: Set<string>) => attackTiles(data, without(out), f, ward).length > 0;
+        for (const p of near) if (opens(new Set([p.uid]))) blocks.push(p);
+        if (!blocks.length && near.length) {
+          // each one alone is redundant (two vanguards whose zones both stop the foe): the group is the block. Put the units back one at a
+          // time until the foe is out again, then take out every one that is not needed
+          const out = new Set(near.map((o) => o.uid));
+          const group: BattleUnit[] = [];
+          for (const p of near) {
+            out.delete(p.uid);
+            group.push(p);
+            if (!opens(out)) break;
+          }
+          if (!opens(out)) {
+            for (const p of [...group]) {
+              out.add(p.uid);
+              if (opens(out)) out.delete(p.uid);
+              else group.splice(group.indexOf(p), 1);
+            }
+            blocks.push(...group);
+          }
         }
-        // the foe cannot reach the ward now; with only this unit gone it could: the unit is the block
-        if (attackTiles(data, { ...s, units: s.units.filter((o) => o.uid !== p.uid) }, f, ward).some((o) => samePos(o, p.pos!))) blocks.push(p);
       }
       // a ring of more blocks than a player can hold is not held: the company fights the foes as they come
       if (blocks.length > reach.block) {
@@ -189,7 +209,7 @@ function build(data: GameData, s: BattleState, style: ResolvedStyle, over?: Scor
         const from = opens && !(opens.size === 1 && opens.has(f.uid)) ? [v.pos!] : destinations(s, v, reachable(data, s, v));
         const plans = attackPlans(data, s, v, from, f.uid, false, over)
           .sort((a, b) => b.score - a.score)
-          .slice(0, 3);
+          .slice(0, tune.plansPerUnit);
         let best = 0;
         for (const p of plans) {
           if (p.action.kind !== 'attack') continue;
@@ -238,7 +258,7 @@ function build(data: GameData, s: BattleState, style: ResolvedStyle, over?: Scor
       const pick = new Map<string, string>();
       const taken = new Set<string>();
       const candidates = (p: Pos) => free.filter((o) => !taken.has(o.uid) && walkOf(o).has(posKey(p)));
-      for (const p of [...tiles].sort((a, b) => candidates(a).length - candidates(b).length || posKey(a).localeCompare(posKey(b)))) {
+      for (const p of [...tiles].sort((a, b) => candidates(a).length - candidates(b).length || (posKey(a) < posKey(b) ? -1 : posKey(a) > posKey(b) ? 1 : 0))) {
         if (filled.has(posKey(p))) continue;
         const c = candidates(p).sort((a, b) => walkOf(a).get(posKey(p))! - walkOf(b).get(posKey(p))! || (a.uid < b.uid ? -1 : 1))[0];
         if (!c) {

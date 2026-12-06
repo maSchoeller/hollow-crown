@@ -3,7 +3,9 @@ import { loadContentFromDisk } from '../../src/content/node';
 import { applyCommand, type AiDecision, type BattleState, type Command, type GameData } from '../../src/core';
 import { STANDARD_STYLE, type AutoStyle, type ResolvedStyle } from '../../src/core/ai/autoCtx';
 import { autoCommand, autoplay } from '../../src/core/ai/autoplay';
-import { guardFor, guardedUnits } from '../../src/core/ai/autoGuard';
+import { guardFor, guardPlans, guardedUnits } from '../../src/core/ai/autoGuard';
+import { attackPlans } from '../../src/core/ai/ai';
+import { destinations, reachable } from '../../src/core/rules/movement';
 import { tileThreats } from '../../src/core/rules/legibility';
 import { describeDecision, type DescribeContext } from '../../src/lab/describe';
 import { labState } from '../fixtures/lab';
@@ -64,6 +66,24 @@ describe('guardWard: kill', () => {
   });
 });
 
+describe('guardWard: weaken', () => {
+  it('a foe at the ward that cannot be felled is weakened: the hits on it carry the weaken tag', () => {
+    const s = scenario('ai-guard-kill', { lab_arch: 300 });
+    const g = guardFor(data, s, style(1.5))!;
+    expect(g.weakens('lab_arch')).toBe(true);
+    expect(s.units.every((u) => !g.killOf(u.uid))).toBe(true);
+    // a hit on it by a unit of the guard is worth `weakenBonus` in proportion to the HP it takes
+    const tobin = unit(s, 'tobin');
+    const plans = attackPlans(data, s, tobin, destinations(s, tobin, reachable(data, s, tobin)), unit(s, 'lab_arch').uid, true).filter((p) => p.action.kind === 'attack');
+    expect(plans.length).toBeGreaterThan(0);
+    const scored = guardPlans(data, s, tobin, g, plans);
+    const best = scored.find((p) => p.parts?.guardWeaken);
+    expect(best).toBeDefined();
+    expect(best!.score).toBeGreaterThan(plans.find((p) => p.to === best!.to && p.action === best!.action)!.score);
+    expect(best!.parts!.guardWeaken).toBeLessThanOrEqual(data.balance.simulation.player.guard.weakenBonus);
+  });
+});
+
 describe('guardWard: block', () => {
   it('fills the free attack tiles on the elder (level 1.5), so that the axeman cannot hit him; without the knob, or at level 1, the tiles stay free', () => {
     const s = scenario('ai-guard-deny');
@@ -98,8 +118,36 @@ describe('guardWard: post', () => {
 
   it('the hunter at the keep of 1-8 hard cannot hit the steward at the end of the phase', () => {
     const s = scenario('ai-guard-m1_8', { lab_hunter: 10 });
+    // (the ward line of the dispatcher keeps her off in this position with the knob off as well, so this only shows that the guard does not break it)
     const r = playPhase(s, style(1));
     expect(hitters(r.s, 'steward')).toEqual([]);
+    expect(hitters(playPhase(s, style(1.5)).s, 'steward')).toEqual([]);
+    expect(hitters(playPhase(s, { ...style(1.5), hitAndRun: true, focusFire: 0.5, dangerModel: 'damage' } as ResolvedStyle).s, 'steward')).toEqual([]);
+  });
+
+  it('units that keep the foe out together (each one alone is redundant) are posts as a group', () => {
+    const s = scenario('ai-guard-m1_8', { lab_hunter: 10 });
+    unit(s, 'tobin').pos = [13, 7];
+    unit(s, 'varek').pos = [15, 8];
+    const g = guardFor(data, s, style(1.5))!;
+    expect([...g.posts.keys()].sort()).toEqual([unit(s, 'tobin').uid, unit(s, 'varek').uid].sort());
+  });
+
+  it('a post leaves its tile for the foe it keeps out without paying leaveCost, and pays it for anything else', () => {
+    const s = scenario('ai-guard-post');
+    const brenna = unit(s, 'brenna');
+    const g = guardFor(data, s, style(1))!;
+    expect(g.mayLeaveFor(brenna.uid, 'lab_axe')).toBe(true);
+    expect(g.mayLeaveFor(brenna.uid, 'somebody_else')).toBe(false);
+    const plan = (to: [number, number], action: object) => ({ to, action, score: 0 }) as never;
+    const [stay, walk, hit, hitOther] = guardPlans(data, s, brenna, g, [
+      plan([9, 9], { kind: 'wait' }),
+      plan([10, 9], { kind: 'wait' }),
+      plan([10, 9], { kind: 'attack', target: 'lab_axe', weapon: 'x' }),
+      plan([10, 9], { kind: 'attack', target: 'somebody_else', weapon: 'x' }),
+    ]) as Array<{ score: number }>;
+    const cost = data.balance.simulation.player.guard.leaveCost;
+    expect([stay!.score, walk!.score, hit!.score, hitOther!.score]).toEqual([0, -cost, expect.any(Number), -cost]);
   });
 });
 
@@ -113,7 +161,15 @@ describe('guardWard: neutral and safe', () => {
 
   it('knob off: the same commands as the style without the knob; no guarded unit: the same with the knob on', () => {
     const s = scenario('ai-guard-deny');
-    expect(playPhase(s, style(0)).log).toEqual(playPhase(s, { ...STANDARD_STYLE }).log);
+    const bare = { ...STANDARD_STYLE } as Partial<ResolvedStyle>;
+    delete bare.guardWard; // the knob key missing altogether (the style of an anchor profile)
+    expect(playPhase(s, style(0)).log).toEqual(playPhase(s, bare as ResolvedStyle).log);
+    expect(guardFor(data, s, style(0))).toBeNull();
+    expect(guardFor(data, s, bare as ResolvedStyle)).toBeNull();
+    // the anchor profile on a ward scenario plays the same with the knob at 0 as before: commands do not depend on the guard module
+    for (const name of ['ai-guard-deny', 'ai-guard-m1_8', 'ai-guard-post']) {
+      expect(playPhase(scenario(name), style(0)).log).toEqual(playPhase(scenario(name), bare as ResolvedStyle).log);
+    }
     // a battle without a ward: the first commands of a boss map are the same with and without the knob
     const free = scenario('ai-tactics-focus');
     expect(guardFor(data, free, style(1))).toBeNull();

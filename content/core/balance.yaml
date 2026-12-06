@@ -252,6 +252,7 @@ simulation:
       foeRadius: 12        # Gegner jenseits dieses Abstands zum Schützling bleiben außer Betracht (Felder)
       postRadius: 6        # eigene Figuren jenseits dieses Abstands halten keinen Posten (Felder)
       leaveCost: 120       # Planpunkte Abzug, wenn ein Posten sein Feld verlässt (außer für den Kill des Gegners, den das Feld fernhielt)
+      plansPerUnit: 3      # Angriffspläne je Einheit in der Kill-Suche (Rechenbegrenzung, kein Spielwert)
       reach:               # höchstens so viele Angreifer für einen Kill / so viele freie Angriffsfelder zu besetzen
         average: { attackers: 2, block: 3 }
         optimizer: { attackers: 4, block: 6 }

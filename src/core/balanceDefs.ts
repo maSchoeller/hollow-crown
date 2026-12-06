@@ -119,6 +119,8 @@ export interface SimGuardTuning {
   postRadius: number;
   /** score taken from a plan that moves a post unit off its tile (other than a kill that removes the foe the tile kept out) */
   leaveCost: number;
+  /** attack plans per unit that the kill search looks at (a performance cap, not a play value) */
+  plansPerUnit: number;
   /** attackers a kill may use and attack tiles a block may fill: guardWard 1 (an average player) and 2 (an optimizer) */
   reach: { average: { attackers: number; block: number }; optimizer: { attackers: number; block: number } };
 }

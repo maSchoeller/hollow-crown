@@ -536,7 +536,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       const behind = free.filter((p) => line.inside.has(posKey(p)));
       const aim = post ? [post] : line.cut;
       const to = approach(s, u, post ? free : behind.length ? behind : free, aim, danger, 99, walkDistances(data, s, aim));
-      explain?.({ unit: u.uid, kind: 'wait', to, note: post ? 'hold line post' : 'behind the line' });
+      explain?.({ unit: u.uid, kind: 'wait', to, note: post ? 'hold line post' : 'behind the line', ...(guardBlock || guardPost ? { tags: [guardBlock ? 'guard:block' : 'guard:post'] } : {}) });
       return { type: 'act', unit: u.uid, to, action: { kind: 'wait' } };
     }
     if (npc && v.type === 'escort') {
@@ -545,7 +545,7 @@ export function autoCommand(data: GameData, s: BattleState, profile?: AutoStyle,
       const close = dests.filter((p) => dist(p, npc.pos!) <= radius);
       const lead = close.length ? approach(s, u, close, areaTiles(v.area), danger, vip || hpPct < lowHp ? 0 : 1) : null;
       const to = lead ?? approach(s, u, dests, [npc.pos!], danger, 1);
-      explain?.({ unit: u.uid, kind: 'wait', to, note: lead ? 'escort leads to exit' : 'escort returns to the npc' });
+      explain?.({ unit: u.uid, kind: 'wait', to, note: lead ? 'escort leads to exit' : 'escort returns to the npc', ...(guardBlock || guardPost ? { tags: [guardBlock ? 'guard:block' : 'guard:post'] } : {}) });
       return { type: 'act', unit: u.uid, to, action: { kind: 'wait' } };
     }
     let maxDanger =

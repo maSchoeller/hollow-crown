@@ -75,6 +75,7 @@ const simPlayerSchema = z
         foeRadius: z.number().int().min(1).default(12),
         postRadius: z.number().int().min(1).default(6),
         leaveCost: z.number().min(0).default(120),
+        plansPerUnit: z.number().int().min(1).default(3),
         reach: z
           .strictObject({
             average: z.strictObject({ attackers: z.number().int().min(1).default(2), block: z.number().int().min(1).default(3) }).prefault({}),
