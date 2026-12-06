@@ -125,6 +125,12 @@ export type ArmySource =
       start?: 'chained' | 'expected';
       /** a custom player's style fields over the profile's battle style; `$player` copies the player's `style` here, so the campaign that builds the army plays it too */
       style?: Partial<SimBattleStyle>;
+      /**
+       * Tries per mission the campaign before the node gives itself (first try plus restarts, default `CAMPAIGN_ATTEMPTS` = 4; the run
+       * ends, and the node is not reached, when all fail). A higher cap lets practically every seed arrive with the army of a player who
+       * retries until won. The value of the default is never stored (cache keys of existing experiments stay valid).
+       */
+      attempts?: number;
       label?: string;
     };
 

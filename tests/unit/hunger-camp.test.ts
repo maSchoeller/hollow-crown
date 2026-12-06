@@ -58,6 +58,7 @@ describe('map m1_5_hungerlager', () => {
     const expected = findNode(data, 'm1_5')!.expectedLevel!;
     const hunters = hardOnly.filter((u) => u.class === 'vanguard');
     expect(hunters).toHaveLength(8);
+    expect(hunters.every((u) => u.nameKey === 'unit.grosk_veteran.name')).toBe(true);
     expect(hunters.every((u) => u.class === 'vanguard' && u.ai?.profile === 'hunt' && u.ai.target === 'avatar')).toBe(true);
     // GDD encounter rule: no hidden level lever, enemy level is the expected army level +0..+2
     for (const u of hardOnly) expect(u.level ?? 1).toBeLessThanOrEqual(expected + 2);

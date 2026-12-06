@@ -2,7 +2,7 @@
  * Balancing lab (`pnpm balance`): experiments over mission × difficulty × player × army, each cell played `runs` times with the same seeds.
  *
  * pnpm balance run <spec.yaml|preset> [--runs n] [--seed n] [--set file#path=value]... [--node id] [--var name=value]...
- *                  [--name id] [--out file] [--force] [--progress] [--no-cache] [--workers n]
+ *                  [--name id] [--out file] [--force] [--progress] [--no-cache] [--workers n] [--attempts n]
  *     Runs an experiment spec (a YAML/JSON file, or a preset of tools/balance/presets: early, level-sweep, profiles, act1), prints one
  *     row per cell (n = arrived/scheduled runs, win % with the Wilson 95 % interval, downs per run, lord-down %, rounds p50, side
  *     objectives, verdict) and writes .sim/lab/experiments/<id>.json (the contract of src/lab/balanceTypes.ts). Cells that did not
@@ -14,6 +14,9 @@
  *     --node / --var fill `$node` / `$name` in a spec (presets: `pnpm balance run level-sweep --node m1_1`).
  *     --progress: stdout holds only JSON lines ({type:'progress',done,total,cellsDone,cellsTotal,cell,phase} and a final {type:'result'}).
  *     --workers n: threads (default: cores − 1); 1 = in this process.
+ *     --attempts n: tries per mission of every campaign army (spec: `army.attempts`), default 4 = first try plus 3 restarts. A run whose
+ *     tries all fail never reaches later nodes; with a high cap (hard act 1: 12) practically every seed arrives with the army of a
+ *     player who retries until won. The cell's win % is always the FIRST try at the node with that army. Cache keys change only for n != 4.
  * pnpm balance list [--json]            stored experiments (--json: ExperimentIndexEntry[], the content of .sim/lab/experiments/index.json)
  * pnpm balance diff <idA> <idB>          paired comparison of two stored experiments (ids or file paths), cell by cell, run by run (same seeds)
  * pnpm balance enemy <node> [--difficulty easy|normal|hard]   the enemy roster of a mission (level, power, reinforcements, difficulty tags)
@@ -45,7 +48,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import type { Difficulty } from '../../src/core';
 import { diffExperiments } from '../../src/lab/balanceDiff';
-import { parseExperiment, resolveExperiment } from '../../src/lab/balanceSpec';
+import { parseExperiment, resolveExperiment, withAttempts } from '../../src/lab/balanceSpec';
 import { parseOverride } from '../../src/lab/balanceOverrides';
 import type { ArmySource, BattleRecord, CellResult, CellSpec, ExperimentResult, ExperimentSpec, ProgressLine } from '../../src/lab/balanceTypes';
 import { loadContentWithOverrides } from '../simOverrides';
@@ -134,7 +137,9 @@ async function run(args: string[]): Promise<void> {
   const runs = num('runs');
   const seed = num('seed');
   const sets = o.all('set');
-  const resolved = resolveExperiment(parseExperiment(loadSpecDoc(positional, vars)), { ...(runs !== undefined ? { runs } : {}), ...(seed !== undefined ? { seed } : {}), extra: sets });
+  const attempts = num('attempts');
+  const input = parseExperiment(loadSpecDoc(positional, vars));
+  const resolved = resolveExperiment(attempts !== undefined ? withAttempts(input, attempts) : input, { ...(runs !== undefined ? { runs } : {}), ...(seed !== undefined ? { seed } : {}), extra: sets });
   // a variant run (--set) gets its own id, so it never replaces the baseline; --name chooses the id
   const name = o.one('name');
   if (o.has('name') && !name?.match(/^[A-Za-z0-9_.-]+$/)) throw new Error('--name needs an id of letters, digits, _ . - (it is the file name)');
@@ -164,7 +169,7 @@ function list(args: string[]): void {
   const entries = listExperiments();
   if (args.includes('--json')) return void console.log(JSON.stringify(entries));
   if (!entries.length) return void console.log(`no experiments in ${dirs.experiments}`);
-  for (const e of entries) console.log(`${pad(e.id, 28)} ${pad(`${e.cells} cells × ${e.runs} runs`, 22)} ${e.finishedAt}  ${e.title}`);
+  for (const e of entries) console.log(`${pad(e.id, 28)} ${pad(`${e.cells} cells × ${e.runs} runs`, 22)} ${e.finishedAt}  ${e.title}${e.attempts ? ` [campaign: up to ${e.attempts} tries per mission]` : ''}`);
 }
 
 const loadResult = (idOrFile: string): ExperimentResult => {

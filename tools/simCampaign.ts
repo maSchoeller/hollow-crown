@@ -62,6 +62,7 @@ import {
   type SimHomeStyle,
   type SimProfile,
 } from '../src/core';
+import { CAMPAIGN_ATTEMPTS } from '../src/lab/balanceSpec';
 import { aiPhaseTimes } from './enemyPhase';
 
 export interface CampaignSimOptions {
@@ -75,6 +76,8 @@ export interface CampaignSimOptions {
   maxMissions?: number;
   /** story 15.10: called with the campaign right before each story mission (after the home heuristic), e.g. to keep it for tuning */
   onMission?: (node: string, c: CampaignState, run: number) => void;
+  /** Balancing lab: tries per mission, first try plus restarts (default `CAMPAIGN_ATTEMPTS`); a run whose tries all fail ends there */
+  maxAttempts?: number;
   /** story 11.4: the act the run aims at (`--campaign actN`); acts before it are played chained, unless `start` is `expected` */
   act?: number;
   /** story 11.4, `--start expected`: no run through the acts before; the company of act 1 starts the act on the level P of its first mission */
@@ -197,8 +200,6 @@ export const homeProfile = (p: SimProfile | undefined, seed: number): HomeProfil
 const byChance = (home: HomeProfile | undefined, share: number | undefined): boolean => !home || share === undefined || share >= 1 || nextFloat(home.rng) < share;
 
 const AVATAR = { name: 'Rhen', pronoun: 'they', portrait: 'avatar_a', affinity: 'wind' } as const;
-/** first try plus three restarts */
-const MAX_ATTEMPTS = 4;
 
 /** Story 10.8: the reserve of a mission, company members who were not in the battle (the training ground's rule). */
 function reserveOf(c: CampaignState, inBattle: Set<string>): CampaignState['roster'] {
@@ -549,6 +550,7 @@ export function simulateCampaign(data: GameData, o: CampaignSimOptions): Campaig
   if (o.battleStyle && !base) throw new Error('battleStyle needs a profile');
   // a custom style replaces single battle fields of the profile (campaign, haunts and the target battle all play it); none = the profile object as before
   const profile = base && o.battleStyle ? { ...base, battle: { ...base.battle, ...o.battleStyle } } : base;
+  const maxAttempts = o.maxAttempts ?? CAMPAIGN_ATTEMPTS;
   const withHaunts = o.haunts || !!profile?.home.hauntsAlways;
   for (let run = 0; run < o.runs; run++) {
     const seed = o.seed + run;
@@ -615,7 +617,7 @@ export function simulateCampaign(data: GameData, o: CampaignSimOptions): Campaig
         }
       }
       let won: { campaign: CampaignState; result: BattleResult; deployed: Set<string> } | null = null;
-      for (let attempt = 0; attempt < MAX_ATTEMPTS && !won; attempt++) {
+      for (let attempt = 0; attempt < maxAttempts && !won; attempt++) {
         // a restart plays the mission again with fresh luck (the battle RNG derives from the campaign seed; the real restart
         // keeps it, but a player plays differently). The campaign keeps its own seed afterwards.
         const from = attempt === 0 ? c : { ...c, seed: (c.seed + attempt * 104729) >>> 0 };
