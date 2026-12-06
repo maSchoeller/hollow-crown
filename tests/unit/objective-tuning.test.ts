@@ -27,11 +27,13 @@ const withTuning = (id: string, tuning: object): GameData => {
 
 describe('objectivesOf and mapForDifficulty', () => {
   it('return the map itself when there is no tuning or tag', () => {
-    const m = data.maps.m1_2_erlbach!;
-    for (const d of ['easy', 'normal', 'hard'] as const) {
-      expect(objectivesOf(m, d)).toBe(m.objectives);
-      expect(mapForDifficulty(m, d)).toBe(m);
-    }
+    // a map of the content without tuning (m1_2 carries a hard hold count since round 2): its objectives come back unchanged; the map itself too when it has no tags
+    const plain = Object.values(data.maps).filter((x) => !x.objectiveTuning);
+    expect(plain.length).toBeGreaterThan(0);
+    for (const m of plain) for (const d of ['easy', 'normal', 'hard'] as const) expect(objectivesOf(m, d)).toBe(m.objectives);
+    const untagged = structuredClone(data.maps.m1_2_erlbach!);
+    delete untagged.objectiveTuning;
+    for (const d of ['easy', 'normal', 'hard'] as const) expect(objectivesOf(untagged, d)).toBe(untagged.objectives);
   });
 
   it('replace the round count and set or replace the deadline for the tuned difficulty only', () => {
@@ -178,9 +180,40 @@ describe('content check', () => {
     expect(mapSchema.shape.objectiveTuning.safeParse({ hard: { deadline: 5 } }).success).toBe(true);
   });
 
+  it('flags a side round limit at or beyond the hard deadline, since every won battle would complete it', () => {
+    const d = withTuning('m1_1_steckbriefe', { hard: { deadline: 12 } }); // the side objective s_fast asks for 12 rounds
+    expect(validateContent(d, locales).map((i) => i.message).some((m) => m.includes('s_fast') && m.includes('is free'))).toBe(true);
+    expect(validateContent(data, locales).map((i) => i.message).filter((m) => m.includes('is free'))).toEqual([]);
+  });
+
   it('rejects a field the goal does not have', () => {
     const d = withTuning('m1_1_steckbriefe', { hard: { victoryTurns: 5 } });
     expect(validateContent(d, locales).map((i) => i.message).some((m) => m.includes('has no round count'))).toBe(true);
   });
 
+});
+
+describe('the hard levers of act 1 (round 3, 2026-12-06)', () => {
+  const hard = (id: string) => data.maps[id]!.objectiveTuning?.hard;
+
+  it('pin the deadlines, hold counts and protected HP the measurements were taken with', () => {
+    expect(hard('prologue_paktnacht')).toEqual({ deadline: 11 });
+    expect(hard('m1_1_steckbriefe')).toEqual({ deadline: 14 });
+    expect(hard('m1_2_erlbach')).toEqual({ victoryTurns: 10 });
+    expect(hard('m1_3_silberbach')).toEqual({ deadline: 12 });
+    expect(hard('m1_4_wolfslager')).toEqual({ deadline: 9 });
+    expect(hard('m1_5_hungerlager')).toEqual({ victoryTurns: 10 });
+    expect(hard('m1_7_gewoelbe')).toEqual({ victoryTurns: 10 });
+    expect(hard('m1_8_paktwacht_halten')).toEqual({ targetHpPercent: 50 });
+  });
+
+  it('keep hard-only enemies within the expected level + 2 (no hidden level lever)', () => {
+    for (const [id, m] of Object.entries(data.maps)) {
+      const node = Object.values(data.acts).flatMap((act) => act.nodes).find((n) => n.map === id);
+      if (!id.startsWith('m1_') || !m.objectiveTuning?.hard || !node) continue;
+      const expected = node.expectedLevel ?? 1;
+      const foes = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy' && u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
+      for (const u of foes) expect(u.level ?? 1, `${id} ${u.id ?? u.class}`).toBeLessThanOrEqual(expected + 2);
+    }
+  });
 });

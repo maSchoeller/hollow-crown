@@ -7,7 +7,8 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../i18n';
-import { goalKey } from '../../ui/goalText';
+import { objectivesOf } from '../../core/battle/difficultyMap';
+import { goalKey, turnLimitOf } from '../../ui/goalText';
 import { actFinished, actOf, armyOverLimit, backupDueAct, availableNodes, findNode, nodesUpTo, nodeLevel, bountyMaterialId, conditionContext, hauntGold, hauntHalved, hauntMap, itemDef, storyNodeOf, wantedList } from '../../core';
 import { assetUrl } from '../../render/shared/assets';
 import { Toast } from '../../ui/components';
@@ -643,6 +644,9 @@ function NodeCard({ id }: { id: string }) {
   }
   const done = c.completed.includes(id);
   // story 11.8: a goal with a second phase has its own tag ("Survive, then escape"); the icon is that of the first part
+  // the difficulty the next battle is played on: its round limit (hard deadlines) is part of the goal
+  const resolved = objectivesOf(map, c.settings.difficulty);
+  const limit = turnLimitOf(resolved);
   const goal = map.objectives.victory.type;
   const tag = goalKey(map.objectives.victory);
   // a lieutenant who joined into a full company: mercenaries have to go before the next mission (story 3.7)
@@ -656,6 +660,7 @@ function NodeCard({ id }: { id: string }) {
           <Icon name={GOAL_ICON[goal] ?? 'target'} size={15} />
           {t(`ui.map.tag.${tag}`)}
         </span>
+        {limit !== undefined && <span class="wm-tag">{t('ui.obj.turnLimit', { turns: limit })}</span>}
         <span class="wm-tag">
           <Icon name="company" size={15} />
           {t('ui.map.places', { n: map.deploy.max })}

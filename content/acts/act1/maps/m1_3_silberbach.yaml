@@ -23,7 +23,7 @@
 # Schwer-Runde 2 (2026-12-05, Kampagnen-Armee, Durchschnitt, 24 Läufe, Ziel: schwer zu gewinnen, aber ohne den Trupp aufzureiben): Schwer hat jetzt eine Frist (objectiveTuning.hard.deadline 12: Runde 13 ist verloren, Liora bleibt ohne Hilfe am Schrein);
 # der Druck kommt aus der Zeit und von der Lichtung, nicht aus Hinterhalten an den Wegen. Die Schwer-Zusätze m11, m13, m14 stehen nicht mehr in den Waldtaschen, sondern als Wachen auf der Lichtung (m11 [13,4], m13 [7,4], m14 [12,4]);
 # die Flankenleute der Runde 6 erscheinen auf Schwer vor Morras Linie ([6,5], [13,5]) statt an den Kartenrändern, wo sie den vorauslaufenden Späher Fenn allein fassten und erschlugen (vorher 0,69 Tote je Kampf, jetzt 0,29).
-# Gemeinsame Begegnung (alle Stufen): m5 und m9 sind Plänkler mit Schwert statt Räuber mit Axt (die Axt tötete Fenn mit zwei Schlägen), die zweite Ost-Wache m12 entfällt (zwei Gegner gegen einen einzelnen Späher). Leicht 11+2, Normal 12+4 = 16, Schwer 19+7 = 26.
+# Normal und Schwer: m5 und m9 sind Plänkler mit Schwert statt Räuber mit Axt (die Axt tötete Fenn mit zwei Schlägen), die zweite Ost-Wache m12 entfällt (zwei Gegner gegen einen einzelnen Späher). Leicht behält m5 und m9 als Räuber mit Axt, die Leicht-Liste ist gegenüber dem Stand vor der Runde 2 unverändert (Review 2026-12-06). Leicht 11+2, Normal 12+4 = 16, Schwer 19+7 = 26.
 # Messung: Schwer Durchschnitt 65 % Sieg, 0,82 Niedergestreckte, 0,29 Tote, Runde 10 (Normal 9); Normal Durchschnitt 100 %, 0,61 / 0,17 Tote (vorher 0,30); Leicht 100 %, 0,08 Tote.
 # Schwer-Runde 3 (2026-12-06, Kampagnen-Armee, Durchschnitt, 40 Läufe): die Hinterhalte m6, m9, m10 stehen auf Schwer als Wachen (guard) an ihrem Platz und jagen den vorauslaufenden Späher Fenn nicht mehr; die zwei Häscher aus dem Süden kommen auf Schwer erst in Runde 7 statt 4 (nicht mehr im Rücken der Truppe).
 # Messung: Schwer 61 % Sieg, 0,69 Niedergestreckte, 0,22 Tote, Runde 11 (Normal 9) (vorher 68 %, 0,94, 0,35). Leicht und Normal unverändert.
@@ -122,18 +122,21 @@ units:
   - { id: m3, nameKey: unit.bounty_hunter.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [9, 9], items: [{ def: iron_lance }], ai: { profile: guard } }
   - { id: m4, nameKey: unit.bounty_hunter.name, team: enemy, class: vanguard, sprite: soldier, level: 1, at: [10, 8], items: [{ def: iron_lance }], ai: { profile: guard } }
   # Hinterhalte in Waldtaschen (wachen erst in der Nähe auf)
-  - { id: m5, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [5, 16], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive } }
+  # Leicht behält den Räuber mit Axt (Leicht blieb unverändert), Normal und Schwer den Plänkler mit Schwert
+  - { id: m5, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [5, 16], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [normal, hard] }
+  - { id: m5, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [5, 16], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [easy] }
   - { id: m6, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [6, 17], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [easy, normal] }
   - { id: m6, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [3, 13], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
   - { id: m7, nameKey: unit.bounty_hunter.name, team: enemy, class: vanguard, sprite: soldier, level: 1, at: [10, 16], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 3, then: aggressive } }
   - { id: m8, nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 1, at: [11, 17], items: [{ def: iron_bow }], ai: { profile: trigger, radius: 3, then: aggressive } }
-  - { id: m9, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [17, 13], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [easy, normal] }
+  - { id: m9, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [17, 13], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [normal] }
+  - { id: m9, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [17, 13], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [easy] }
   - { id: m9, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [17, 13], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
   - { id: m10, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [2, 9], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [easy, normal] }
   - { id: m10, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [2, 9], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
-  # Truhe Ost (Fix 1-3): vorgerückt in die Waldtasche am Wildwechsel Ost, nur noch eine Wache (Schwer: zwei); m9 an der Furt ist der Hinterhalt davor
+  # Truhe Ost (Fix 1-3): m9 an der Furt ist der Hinterhalt davor; nur Schwer: m11 steht als Schütze auf der Lichtung bei [13,4]
   - { id: m11, nameKey: unit.bounty_hunter.name, team: enemy, class: marksman, sprite: bandit_archer, level: 1, at: [13, 4], items: [{ def: iron_bow }], ai: { profile: hold }, difficulty: [hard] }
-  # Nur Schwer: m13 Plänkler im Norden des Wildwechsels West, m14 Wache an der Furt, m16-m19 Wachen auf der Lichtung (Stufe 1)
+  # Nur Schwer: m13 [7,4] und m14 [12,4] stehen als Wachen auf der Lichtung (Stufe 1), m16-m19 ebenso
   - { id: m13, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 1, at: [7, 4], items: [{ def: iron_sword }], ai: { profile: guard }, difficulty: [hard] }
   - { id: m14, nameKey: unit.bounty_hunter.name, team: enemy, class: brigand, sprite: brigand, level: 1, at: [12, 4], items: [{ def: iron_axe }], ai: { profile: guard }, difficulty: [hard] }
   - { id: m15, nameKey: unit.bounty_hunter.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [6, 12], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 3, then: aggressive }, difficulty: [normal, hard] }

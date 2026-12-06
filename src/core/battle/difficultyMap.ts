@@ -12,7 +12,7 @@ export interface ResolvedObjectives {
 }
 
 /**
- * The map's objectives for `difficulty` (Architektur §8, 2026-12-05): `objectiveTuning.<difficulty>` replaces the round count of a
+ * The map's objectives for `difficulty` (Architektur §5.3b, 2026-12-05): `objectiveTuning.<difficulty>` replaces the round count of a
  * `defend`/`survive`/`treasure` goal (`victoryTurns`) and sets the round limit (`deadline`, a `turn_limit` defeat). Without an entry
  * for the difficulty, the map's own objectives come back unchanged (same object). A pure function of map and difficulty.
  */

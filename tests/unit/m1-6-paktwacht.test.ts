@@ -52,10 +52,12 @@ describe('map m1_6_paktwacht', () => {
     const all = [...m.units, ...m.reinforcements.flatMap((r) => r.units)].filter((u) => u.team === 'enemy');
     const ids = (d: 'easy' | 'normal' | 'hard') => all.filter((u) => !u.difficulty || u.difficulty.includes(d));
     const key = (u: (typeof all)[number]) => `${u.id ?? ''}${u.id ? u.at : ''}${u.class ?? ''}`; // wave units have no id: they nest by class (hard's R5 wolves spawn elsewhere than normal's, round 2)
-    const [easy, normal, hard] = (['easy', 'normal', 'hard'] as const).map((d) => new Set(ids(d).map(key)));
-    for (const k of easy!) expect(normal!.has(k)).toBe(true);
-    for (const k of normal!) expect(hard!.has(k)).toBe(true);
-    expect(easy!.size).toBeGreaterThanOrEqual(18);
+    // counted per key, so a wave unit of normal that hard drops (or moves into another class) is found, not only a missing key
+    const tally = (d: 'easy' | 'normal' | 'hard') => ids(d).reduce((m2, u) => m2.set(key(u), (m2.get(key(u)) ?? 0) + 1), new Map<string, number>());
+    const [easy, normal, hard] = (['easy', 'normal', 'hard'] as const).map(tally);
+    for (const [k, n] of easy!) expect(normal!.get(k) ?? 0).toBeGreaterThanOrEqual(n);
+    for (const [k, n] of normal!) expect(hard!.get(k) ?? 0).toBeGreaterThanOrEqual(n);
+    expect(ids('easy').length).toBeGreaterThanOrEqual(18);
     for (const w of m.reinforcements) for (const u of w.units) expect(u.at[1]).toBeLessThan(31); // the squad starts at y 38 and 39
     expect(m.enemyTuning).toEqual({ easy: { levelOffset: 0, statPercent: -10 }, normal: { levelOffset: 0, statPercent: -12 }, hard: { levelOffset: 0, statPercent: -10 } });
   });

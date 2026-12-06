@@ -319,6 +319,12 @@ function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
     const need = w.type === 'survive' && w.then ? w.turns + 1 : w.turns;
     for (const x of o.defeat) if (x.type === 'turn_limit' && x.turns <= need) err(`objectiveTuning.${d}: the round limit ${x.turns} falls on or before the ${w.type} count ${w.turns}${need > w.turns ? ' plus the escape round' : ''}, the goal cannot be won`);
   }
+  // a side objective "finish within N rounds" at or beyond the round limit is free: every won battle completes it
+  for (const d of ALL_DIFFICULTIES) {
+    const o = objectivesOf(map, d);
+    const limit = Math.min(...o.defeat.flatMap((x) => (x.type === 'turn_limit' ? [x.turns] : [])), Infinity);
+    for (const x of o.side) if (x.type === 'turn_limit' && x.turns !== undefined && x.turns >= limit) err(`objectiveTuning.${d}: the side objective ${x.id} (${x.turns} rounds) is not below the round limit ${limit}, so it is free`);
+  }
   const looseness = (d: Difficulty) => {
     const o = objectivesOf(map, d);
     const turns = o.victory.type === 'defend' || o.victory.type === 'survive' ? -o.victory.turns : o.victory.type === 'treasure' ? o.victory.turns : 0;

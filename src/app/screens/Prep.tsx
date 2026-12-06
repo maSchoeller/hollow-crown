@@ -32,7 +32,7 @@ import { boardKey, parkBoard } from '../state/boardKeep';
 import { t } from '../../i18n';
 import { Toast, unitName } from '../../ui/components';
 import { objectivesOf } from '../../core/battle/difficultyMap';
-import { goalLine } from '../../ui/goalText';
+import { goalLine, turnLimitOf } from '../../ui/goalText';
 import { Icon } from '../../ui/icons';
 import { Piece, PrimaryButton, SecondaryButton } from '../../ui/pieces';
 import { audio } from '../audio';
@@ -54,6 +54,9 @@ export function Prep({ node, from, haunt }: { node: string; from: From; haunt?: 
   // a haunt (story 5.6) deploys on its own map: the deploy fields and places of its anchor
   const h = haunt ? c.haunts.find((x) => x.id === haunt) : undefined;
   const map = h ? hauntMap(data, h.map, h.variant, h.lt) : data.maps[nd.map]!;
+  // the goal as it is on the chosen difficulty, with the round limit a hard mission may carry (objectiveTuning.deadline)
+  const resolved = objectivesOf(map, c.settings.difficulty);
+  const limit = turnLimitOf(resolved);
   const rules = useMemo(() => deployRules(map, presentForced(map, c)), [map, c.roster]);
   const [placement, setPlacement] = useState<Placement>(() => defaultPlacement(rules, h ? defaultHauntDeploy(h.id) : defaultDeploy(node)));
   const [pick, setPick] = useState<Pick>(null);
@@ -226,7 +229,10 @@ export function Prep({ node, from, haunt }: { node: string; from: From; haunt?: 
             </button>
             <Piece class="prp-info">
               <b class="prp-info__title">{t(`map.${nd.map}.name`)}</b>
-              <span class="prp-info__goal">{goalLine(objectivesOf(map, c.settings.difficulty).victory, map)}</span>
+              <span class="prp-info__goal">
+                {goalLine(resolved.victory, map)}
+                {limit !== undefined && ` · ${t('ui.obj.turnLimit', { turns: limit })}`}
+              </span>
             </Piece>
             <button type="button" class={`hc-piece hud-round ${danger ? 'is-on' : ''}`} aria-pressed={danger} aria-label={t('ui.danger')} onClick={() => setDanger(!danger)}>
               <Icon name="danger" size={20} />
