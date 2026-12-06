@@ -52,7 +52,7 @@ export function playerSpecOf(change: PlayerChange): PlayerSpec {
 /** A cell played by another player: the campaign army follows the player (its profile and style), other army kinds stay. */
 export function withPlayer(spec: CellSpec, change: PlayerChange): CellSpec {
   const player = playerSpecOf(change);
-  const army: ArmySource = spec.army.kind === 'campaign' ? { kind: 'campaign', profile: change.profile, ...(spec.army.difficulty ? { difficulty: spec.army.difficulty } : {}), ...(spec.army.start ? { start: spec.army.start } : {}), ...(change.style && Object.keys(change.style).length ? { style: change.style } : {}), ...(spec.army.label ? { label: spec.army.label } : {}) } : spec.army;
+  const army: ArmySource = spec.army.kind === 'campaign' ? { kind: 'campaign', profile: change.profile, ...(spec.army.difficulty ? { difficulty: spec.army.difficulty } : {}), ...(spec.army.start ? { start: spec.army.start } : {}), ...(spec.army.attempts ? { attempts: spec.army.attempts } : {}), ...(change.style && Object.keys(change.style).length ? { style: change.style } : {}), ...(spec.army.label ? { label: spec.army.label } : {}) } : spec.army;
   return { ...spec, player, army };
 }
 

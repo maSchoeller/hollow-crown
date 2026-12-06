@@ -69,7 +69,7 @@ export interface CellStats {
   /** runs that reached the node */
   arrived: number;
   arrivalRate: number;
-  /** wins / arrived (0 without arrivals) */
+  /** wins / arrived (0 without arrivals): the FIRST try at the node with the arriving army (every run plays the node once, from the campaign's company before it; restarts of the campaign only decide who arrives) */
   winRate: number;
   /** Wilson 95 % interval of `winRate` over the arrived runs: [low, high] */
   winCI: [number, number];
@@ -224,6 +224,8 @@ export interface ExperimentIndexEntry {
   title: string;
   cells: number;
   runs: number;
+  /** the campaign armies of the experiment do not retry a lost mission 4 times (the default) but this often (the highest value) */
+  attempts?: number;
   startedAt: string;
   finishedAt: string;
   file: string;
