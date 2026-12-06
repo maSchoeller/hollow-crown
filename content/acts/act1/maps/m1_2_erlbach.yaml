@@ -22,6 +22,7 @@
 # Messung Schwer, Durchschnittsspieler, Kampagnenarmee (40 Läufe): vorher 54 % Sieg (24 Läufe), 1,42 Niedergestreckte, 0,29 Tote, Ältester fällt in 46 %; jetzt 56 % Sieg, 0,67 Niedergestreckte, 0,21 Tote, 44 %, Runden-Median 9 (wie Normal, die Mission dauert fest 8 Runden). Synthetische Armee Stufe 3 / 4 (20 Läufe): 30 % / 65 % Sieg, 1,8–2,6 Niedergestreckte.
 # Anpassung nach Kampagnenmessung 2026-12-05: Schwer-Skalar +8 → +10 % (Kampagnen-Armee, Durchschnitt, 24 Läufe: vorher 79 %, jetzt 58 % Sieg, 0,25 Tote). Die Angabe „bleibt +8 %“ oben gilt nicht mehr.
 # Schwer, zweite Runde 2026-12-05: h3 wacht ab Runde 4 statt 5 auf (h1 Runde 3, h2 Runde 4), die drei Nachzügler kommen so dichter hintereinander vor die Truppe, ohne dass mehr als drei auf eine Einheit treffen. Grund: Kampagnenarmee, Durchschnitt, 24 Läufe, vorher 76 % Sieg (zu leicht), 1,10 Niedergestreckte, 0,33 Tote; jetzt 52 % Sieg, 0,95 Niedergestreckte, 0,24 Tote, Runden-Median 9 (Normal 9). Versucht und verworfen: Haltedauer 9 Runden (33 % Sieg, 0,43 Tote, Ältester fällt in 67 %), Ältesten-TP 90/70 % (keine Wirkung). Leicht und Normal unverändert.
+# Schwer, Runde 2b 2026-12-06 (Ziel 45–70 % Sieg, Tote höchstens 0,3): Kampagnenarmee, Durchschnitt, 24 Läufe, vorher 86 % Sieg (zu leicht). Der Älteste muss auf Schwer 10 statt 8 Runden halten (objectiveTuning.hard.victoryTurns, Normal bleibt 8) und h1–h3 wachen eine Runde früher auf (Runde 2/3/3). Messung: 50 % Sieg, 0,86 Niedergestreckte, 0,27 Tote, Runden-Median 11 (Normal 9). Nur Haltedauer 10 allein: 73 % Sieg; 9 Runden 82 %, 11 Runden 73 % (Median 12); Ältesten-TP 70 % ohne Wirkung. Leicht und Normal unverändert.
 id: m1_2_erlbach
 nameKey: map.m1_2_erlbach.name
 size: [20, 24]
@@ -32,6 +33,8 @@ enemyTuning:
   easy: { levelOffset: 0, statPercent: 0 }
   normal: { levelOffset: 0, statPercent: 13 }
   hard: { levelOffset: 0, statPercent: 10 }
+objectiveTuning:
+  hard: { victoryTurns: 10 }
 legend:
   ".": plain
   ",": grass
@@ -133,9 +136,9 @@ units:
   - { id: r9, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [14, 21], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 7 } }
   - { id: r10, nameKey: unit.marauder.name, team: enemy, class: marksman, sprite: bandit_archer, level: 2, at: [17, 21], items: [{ def: iron_bow }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 7 }, difficulty: [normal, hard] }
   # Encounter redesign 2026-12-04 [C], Schwer 2026-12-05: Schwer bekommt drei Nachzügler aus Hasks Lager (Eisenwaffen, Stufe 2, wach ab Runde 3/4/5, einzeln statt mit allen zugleich); Leicht verliert zwei Bogenschützen (r5, r10).
-  - { id: h1, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [9, 20], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 3 }, difficulty: [hard] }
-  - { id: h2, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [11, 20], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 4 }, difficulty: [hard] }
-  - { id: h3, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [13, 20], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 4 }, difficulty: [hard] }
+  - { id: h1, nameKey: unit.marauder.name, team: enemy, class: vanguard, sprite: soldier, level: 2, at: [9, 20], items: [{ def: iron_lance }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 2 }, difficulty: [hard] }
+  - { id: h2, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [11, 20], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 3 }, difficulty: [hard] }
+  - { id: h3, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [13, 20], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 3 }, difficulty: [hard] }
   # r11 ab Normal (Story 15.10, Nachtrag 2026-11-07: mehr EP machten 1-2 auf Normal zu leicht), r12 ebenso
   - { id: r11, nameKey: unit.marauder.name, team: enemy, class: brigand, sprite: brigand, level: 2, at: [5, 22], items: [{ def: iron_axe }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 7 }, difficulty: [normal, hard] }
   - { id: r12, nameKey: unit.marauder.name, team: enemy, class: skirmisher, sprite: mercenary, level: 2, at: [12, 21], items: [{ def: iron_sword }], ai: { profile: trigger, radius: 4, then: aggressive, wakeTurn: 7 }, difficulty: [normal, hard] }
