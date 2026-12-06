@@ -21,6 +21,8 @@
  * proven unchanged because the frozen set stays identical (15 of 15).
  * 2026-12-05, final gate of the hard rebuild: live set re-pinned (123 cases) because the hard act-1 maps and balance changed; the AI code is proven
  * unchanged because the frozen set is identical (15 of 15).
+ * 2026-12-06, final gate of hard round 2: live set re-pinned because the hard act-1 maps changed again (m1_1 to m1_8, prologue); the AI code is
+ * proven unchanged because the frozen set is identical (15 of 15).
  * The sleeper fix (autoTactics `foeTiles`, damage model only) changed no case of either set.
  */
 import { createHash } from 'node:crypto';
