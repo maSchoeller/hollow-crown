@@ -9,6 +9,7 @@ import {
   clone,
   forecast,
   isHazard,
+  mapOf,
   moveBudget,
   pathTo,
   posKey,
@@ -162,7 +163,7 @@ export interface PlayRun {
 
 /** Autoplay (both sides) from the scenario's situation to the end, once per seed `seed … seed + runs − 1`. */
 export function labPlay(data: GameData, s: BattleState, runs: number, seed: number): PlayRun[] {
-  const map = data.maps[s.mapId]!;
+  const map = mapOf(data, s);
   const out: PlayRun[] = [];
   for (let i = 0; i < runs; i++) {
     const st = clone(s);

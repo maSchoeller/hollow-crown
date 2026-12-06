@@ -15,7 +15,7 @@
 # [Abgelöst durch die Schwer-Runde 2 unten: tg3, tg9 und die Nachhut sind weg.] Neu auf Schwer, alle Stufe 1 und lesbar: tg3 hält als Plänkler auf dem Fort [3,10] den Ausgang des Westgartens (Seitentor [2,9]); tg9 hält den Weg zu Brennas Pforte [3,12]; tg11 (Stufe 2) hält vor dem Tempeltor; der dritte Plänkler der Welle R4 wartet (Auslöser Radius 4) statt zu laufen; eine Nachhut in R5 (Plänkler [3,17], Vorkämpfer [10,17]) erscheint in der Südreihe vor der Truppe, also am Ziel (in den Messläufen erreichte sie in R5 niemanden). Eine Sperre der Gasse x=0 (Wachen auf [0,14]/[0,15]) ließ die Simulation bis zum Zeitlimit warten und ist verworfen.
 # statPercent Schwer +5 (nur klein, nie unter Normal). Ergebnis (synthetische Armee Stufe 1 / 2, 16 Läufe, Durchschnitt): Sieg 75 / 75 %, 0,88 / 0,38 Niedergestreckte, 0 Tote (noDeath), Fürst fällt 25 / 25 %, Runden-Median 14 gegen 9 auf Normal; Anfänger 0 / 38 % Sieg (nur berichtet). Offen: Sieg etwas über dem Korridor 45-70 %, Median 2 über dem Ziel +3.
 # Schwer, zweite Runde 2026-12-05 (Produktinhaber: schwer zu gewinnen, aber keine Verschleißschlacht; Ziel Durchschnitt, Kampagnen-Armee, 24 Läufe: Sieg 45–70 %, Rundenmedian höchstens Normal +3): Die Messläufe zeigten, dass der Rundenmedian 18 (Normal 9) aus den Nachzüglern kam, nicht aus Verlusten: Die Truppe wich in den Westgarten aus und wartete dort, bis die Wachen einzeln herankamen. Entfernt: tg3 und tg9 (Posten am Westgarten und an Brennas Pforte) und die Nachhut der Runde 5 in der Südreihe (Plänkler [3,17], Vorkämpfer [10,17]); der dritte Plänkler der Welle R4 (Auslöser) ist ebenfalls weg, tg11 bleibt. Statt Gegnern, die die Truppe stauen, setzt Schwer jetzt ein Zeitlimit: `objectiveTuning.hard.deadline: 11` (Runde 11 wird noch gespielt, danach ist die Mission verloren). Leicht und Normal unverändert (gleiche Aufstellung).
-# Ergebnis Schwer (Durchschnitt, Kampagnen-Armee, 24 Läufe, Seed 1): 58 % Sieg, 0,67 Niedergestreckte, 0 Tote (noDeath), Fürst fällt 8 %, Rundenmedian der Siege 9 (Normal 9), s_fast (13 Runden) bei 58 % der Läufe erreicht. Verloren wird durch das Zeitlimit (8 von 10 Niederlagen), nicht durch Verschleiß. Die Kalibrierung von 2026-12-05 oben (Posten tg3/tg9, Nachhut, Runden-Median 18) gilt nicht mehr. Review 2026-12-06: s_fast steht jetzt bei 10 Runden (vorher 13, auf Schwer wegen der Frist nach Runde 11 immer erfüllt); die validateObjectiveTuning meldet jede Nebenaufgabe 'Runden' ab der Frist.
+# Ergebnis Schwer (Durchschnitt, Kampagnen-Armee, 24 Läufe, Seed 1): 58 % Sieg, 0,67 Niedergestreckte, 0 Tote (noDeath), Fürst fällt 8 %, Rundenmedian der Siege 9 (Normal 9), s_fast (13 Runden) bei 58 % der Läufe erreicht. Verloren wird durch das Zeitlimit (8 von 10 Niederlagen), nicht durch Verschleiß. Die Kalibrierung von 2026-12-05 oben (Posten tg3/tg9, Nachhut, Runden-Median 18) gilt nicht mehr. Review 2026-12-06: s_fast hatte auf Schwer wegen der Frist nach Runde 11 immer erfüllt (13 Runden); die validateObjectiveTuning meldet jede Nebenaufgabe 'Runden' ab der Frist. Korrektur 2026-12-06: s_fast bleibt auf Leicht und Normal bei 13 Runden (Produktinhaber: Leicht und Normal ändern sich nicht, eine Senkung auf 10 für alle Stufen drückte die Quote auf Leicht/Durchschnitt von 100 % auf 2,5 %); nur Schwer bekommt 10 Runden über `objectiveTuning.hard.sideTurns`.
 # Abweichung vom Entwurf: Kohlebecken an den Punktlichtern (wie die alte Karte, sonst leuchten die Lichter aus dem Nichts). Neue Modelle stairs_idle gehört zu core (packs.yaml).
 # [Abgelöst durch die Schwer-Runde 2: tg3 und tg9 gibt es nicht mehr, Zahlen unten gelten.] Review-Korrektur 2026-12-05: tg3 ist auf Schwer ein Auslöser-Gegner (Radius 3, dann aggressiv) statt eines Postens (damit der Ausgang des Westgartens nicht blockiert bleibt); tg9 hält weiter. Kampagnen-Armee = synthetische Armee (Prolog), Durchschnitt, 24 Läufe: 58 % Sieg, 0,58 Niedergestreckte, 0 Tote, Fürst fällt 42 %, Runden-Median 18 gegen 9 auf Normal (Ziel +3 verfehlt, offen), s_fast (13 Runden) 0 %. Eine Variante mit tg9 als Auslöser kippte auf 42 % Sieg.
 id: prologue_paktnacht
@@ -29,7 +29,7 @@ enemyTuning:
   normal: { levelOffset: 0, statPercent: 0 }
   hard: { levelOffset: 0, statPercent: 5 }
 objectiveTuning:
-  hard: { deadline: 11 }
+  hard: { deadline: 11, sideTurns: { s_fast: 10 } }
 # Produktinhaber 2026-10-25: Im Prolog verbluten und sterben Niedergestreckte nicht (egal welcher Todesmodus), sie bleiben liegen
 # und kehren nach der Mission zurück. Rhen und Lucan (Niederlage bei Tod) sind ausgenommen: ihr Tod verliert die Mission wie zuvor.
 noDeath: true
@@ -119,8 +119,8 @@ objectives:
     - { type: unit_dies, unit: avatar }
   side:
     - { id: s_clean, type: no_downs, reward: { item: { def: vulnerary } } }
-    # Rundenzahl per Simulation abgestimmt (Normal: Median 9 Runden bis zum Sieg; auf Schwer läuft die Frist nach Runde 11, 10 liegt darunter)
-    - { id: s_fast, type: turn_limit, turns: 10, reward: { gold: 100 } }
+    # Rundenzahl per Simulation abgestimmt (Normal: Median 9 Runden bis zum Sieg); Leicht und Normal behalten 13 Runden. Auf Schwer läuft die Frist nach Runde 11, dort gilt objectiveTuning.hard.sideTurns (10), sonst wäre s_fast geschenkt
+    - { id: s_fast, type: turn_limit, turns: 13, reward: { gold: 100 } }
 triggers:
   # Eine Lektion pro Runde, kurz und genau dann, wenn sie gebraucht wird.
   - id: t_intro

@@ -13,7 +13,7 @@ export interface ResolvedObjectives {
 
 /**
  * The map's objectives for `difficulty` (Architektur §5.3b, 2026-12-05): `objectiveTuning.<difficulty>` replaces the round count of a
- * `defend`/`survive`/`treasure` goal (`victoryTurns`) and sets the round limit (`deadline`, a `turn_limit` defeat). Without an entry
+ * `defend`/`survive`/`treasure` goal (`victoryTurns`) and sets the round limit (`deadline`, a `turn_limit` defeat) and the round count of named `turn_limit` side objectives (`sideTurns`). Without an entry
  * for the difficulty, the map's own objectives come back unchanged (same object). A pure function of map and difficulty.
  */
 export function objectivesOf(map: MapDef, difficulty: Difficulty): ResolvedObjectives {
@@ -28,7 +28,10 @@ export function objectivesOf(map: MapDef, difficulty: Difficulty): ResolvedObjec
     const limit: DefeatDef = { type: 'turn_limit', turns: t.deadline };
     defeat = defeat.some((d) => d.type === 'turn_limit') ? defeat.map((d) => (d.type === 'turn_limit' ? limit : d)) : [...defeat, limit];
   }
-  return { ...map.objectives, victory, defeat };
+  let side = map.objectives.side;
+  const st = t.sideTurns;
+  if (st) side = side.map((o) => (o.type === 'turn_limit' && st[o.id] !== undefined ? { ...o, turns: st[o.id] } : o));
+  return { ...map.objectives, victory, defeat, side };
 }
 
 /** The id of the unit whose loss loses the battle through the goal (`defend`, `escort`), the target `targetHpPercent` weakens. */

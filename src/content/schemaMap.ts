@@ -106,6 +106,7 @@ const objectiveTuningSchema = z.strictObject({
   victoryTurns: z.number().int().min(1).optional(),
   deadline: z.number().int().min(1).optional(),
   targetHpPercent: z.number().int().min(10).max(200).optional(),
+  sideTurns: z.record(z.string(), z.number().int().min(1)).optional(),
 });
 
 const triggerWhen = z.discriminatedUnion('type', [

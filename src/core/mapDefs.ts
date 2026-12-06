@@ -208,6 +208,8 @@ export interface ObjectiveTuning {
   deadline?: number;
   /** HP of the protected unit (`defend`/`escort` unit, `unit_dies` unit) in percent of its own; the units the map places with that id */
   targetHpPercent?: number;
+  /** replaces `turns` of the `turn_limit` side objectives named here (id to round count), so a side objective can stay tight under a hard deadline without easing the other difficulties */
+  sideTurns?: Record<string, number>;
 }
 
 export interface MapDef {

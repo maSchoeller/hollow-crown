@@ -297,7 +297,7 @@ export function validateMapFlags(data: GameData, { flag }: ContentRefs): void {
 /**
  * `objectiveTuning` (2026-12-05): each entry must change something that exists on the map, and the pressure never eases toward the
  * harder difficulty (easy is not tighter than normal, normal not tighter than hard): a later deadline, a shorter survive or defend
- * count, a longer treasure hunt or more HP of the protected unit is looser.
+ * count, a longer treasure hunt, more HP of the protected unit or more rounds for a `sideTurns` side objective is looser.
  */
 function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
   if (!map.objectiveTuning) return;
@@ -306,6 +306,11 @@ function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
     const t = map.objectiveTuning[d];
     if (!t) continue;
     if (t.victoryTurns !== undefined && v.type !== 'defend' && v.type !== 'survive' && v.type !== 'treasure') err(`objectiveTuning.${d}.victoryTurns: the goal ${v.type} has no round count`);
+    for (const id of Object.keys(t.sideTurns ?? {})) {
+      const o = map.objectives.side.find((x) => x.id === id);
+      if (!o) err(`objectiveTuning.${d}.sideTurns: no side objective ${id} on the map`);
+      else if (o.type !== 'turn_limit') err(`objectiveTuning.${d}.sideTurns: the side objective ${id} is ${o.type}, not turn_limit`);
+    }
     if (t.targetHpPercent !== undefined && !protectedUnitIds(map).some((id) => map.units.some((u) => u.id === id && u.team !== 'enemy'))) {
       err(`objectiveTuning.${d}.targetHpPercent: no protected unit of the player's side stands on the map`);
     }
@@ -330,7 +335,8 @@ function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
     const turns = o.victory.type === 'defend' || o.victory.type === 'survive' ? -o.victory.turns : o.victory.type === 'treasure' ? o.victory.turns : 0;
     const limit = Math.min(...o.defeat.flatMap((x) => (x.type === 'turn_limit' ? [x.turns] : [])), Infinity);
     const hp = map.objectiveTuning?.[d]?.targetHpPercent ?? 100;
-    return { turns, limit, hp };
+    const side = Object.fromEntries(o.side.flatMap((x) => (x.type === 'turn_limit' && x.turns !== undefined ? [[x.id, x.turns] as const] : [])));
+    return { turns, limit, hp, side };
   };
   const pairs: Array<[Difficulty, Difficulty]> = [
     ['normal', 'easy'],
@@ -342,5 +348,6 @@ function validateObjectiveTuning(map: MapDef, err: (m: string) => void): void {
     if (a.turns > b.turns) err(`objectiveTuning: ${tight} has a looser round count than ${loose}`);
     if (a.limit > b.limit) err(`objectiveTuning: ${tight} has a later deadline than ${loose}`);
     if (a.hp > b.hp) err(`objectiveTuning: ${tight} protects its unit with more HP than ${loose}`);
+    for (const [id, n] of Object.entries(a.side)) if (n > (b.side[id] ?? Infinity)) err(`objectiveTuning: ${tight} has a looser round count for the side objective ${id} than ${loose}`);
   }
 }

@@ -60,6 +60,59 @@ describe('objectivesOf and mapForDifficulty', () => {
   });
 });
 
+describe('sideTurns (2026-12-06)', () => {
+  const fast = (diff: 'easy' | 'normal' | 'hard') => objectivesOf(data.maps.prologue_paktnacht!, diff).side.find((o) => o.id === 's_fast')!;
+
+  it('replaces the round count of the named side objective on the tuned difficulty only', () => {
+    expect(fast('easy').turns).toBe(13);
+    expect(fast('normal').turns).toBe(13);
+    expect(fast('hard').turns).toBe(10);
+    expect(data.maps.prologue_paktnacht!.objectives.side.find((o) => o.id === 's_fast')!.turns).toBe(13);
+    // the other side objectives are the same objects, and every reader gets the value through the resolved map
+    const base = data.maps.prologue_paktnacht!.objectives.side;
+    expect(objectivesOf(data.maps.prologue_paktnacht!, 'hard').side.find((o) => o.id === 's_clean')).toBe(base.find((o) => o.id === 's_clean'));
+    expect(mapForDifficulty(data.maps.prologue_paktnacht!, 'hard').objectives.side.find((o) => o.id === 's_fast')!.turns).toBe(10);
+  });
+
+  it('leaves the side list identical when the tuning has no sideTurns', () => {
+    const m = structuredClone(data.maps.prologue_paktnacht!);
+    m.objectiveTuning = { hard: { deadline: 11 } };
+    expect(objectivesOf(m, 'hard').side).toBe(m.objectives.side);
+    expect(objectivesOf(m, 'easy')).toBe(m.objectives);
+  });
+
+  const issues = (tuning: object) => validateContent(withTuning('prologue_paktnacht', tuning), locales).map((i) => i.message).filter((m) => m.includes('objectiveTuning'));
+
+  it('accepts the prologue tuning and rejects an unknown or non-turn_limit id', () => {
+    expect(issues({ hard: { deadline: 11, sideTurns: { s_fast: 10 } } })).toEqual([]);
+    const named = (tuning: object) => issues(tuning).filter((m) => m.includes('sideTurns'));
+    expect(named({ hard: { deadline: 11, sideTurns: { s_nope: 10 } } })).toEqual(['objectiveTuning.hard.sideTurns: no side objective s_nope on the map']);
+    expect(named({ hard: { deadline: 11, sideTurns: { s_clean: 10 } } })).toEqual(['objectiveTuning.hard.sideTurns: the side objective s_clean is no_downs, not turn_limit']);
+  });
+
+  it('rejects a harder difficulty with more rounds than an easier one, on resolved values', () => {
+    const looser = 'objectiveTuning: hard has a looser round count for the side objective s_fast than normal';
+    expect(issues({ hard: { deadline: 14, sideTurns: { s_fast: 14 } } })).toContain(looser);
+    expect(issues({ normal: { sideTurns: { s_fast: 9 } }, hard: { deadline: 11, sideTurns: { s_fast: 10 } } })).toEqual([looser]);
+  });
+
+  it('evaluates the free-side-objective rule per difficulty on resolved values', () => {
+    // 13 rounds is not below the deadline 11 on hard: free, unless hard carries its own count
+    expect(issues({ hard: { deadline: 11 } }).some((m) => m.includes('s_fast') && m.includes('is free'))).toBe(true);
+    expect(issues({ hard: { deadline: 11, sideTurns: { s_fast: 11 } } }).some((m) => m.includes('is free'))).toBe(true);
+    expect(issues({ hard: { deadline: 11, sideTurns: { s_fast: 10 } } })).toEqual([]);
+  });
+
+  it('is read by the battle: the objective completes by the resolved count', () => {
+    const c = campaignAt(data, 1, 'prologue', 'hard', 'standard');
+    const s = beginBattle(data, c, 'prologue', c.roster.map((u) => u.id)).state;
+    expect(mapOf(data, s).objectives.side.find((o) => o.id === 's_fast')!.turns).toBe(10);
+    const n = campaignAt(data, 1, 'prologue', 'normal', 'standard');
+    const sn = beginBattle(data, n, 'prologue', n.roster.map((u) => u.id)).state;
+    expect(mapOf(data, sn).objectives.side.find((o) => o.id === 's_fast')!.turns).toBe(13);
+  });
+});
+
 describe('triggers tagged for other difficulties', () => {
   const twin = (): GameData => {
     const d = structuredClone(data);
@@ -197,7 +250,7 @@ describe('the hard levers of act 1 (round 3, 2026-12-06)', () => {
   const hard = (id: string) => data.maps[id]!.objectiveTuning?.hard;
 
   it('pin the deadlines, hold counts and protected HP the measurements were taken with', () => {
-    expect(hard('prologue_paktnacht')).toEqual({ deadline: 11 });
+    expect(hard('prologue_paktnacht')).toEqual({ deadline: 11, sideTurns: { s_fast: 10 } });
     expect(hard('m1_1_steckbriefe')).toEqual({ deadline: 14 });
     expect(hard('m1_2_erlbach')).toEqual({ victoryTurns: 10 });
     expect(hard('m1_3_silberbach')).toEqual({ deadline: 12 });
