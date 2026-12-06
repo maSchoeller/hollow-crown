@@ -226,6 +226,8 @@ export interface ExperimentIndexEntry {
   runs: number;
   /** the campaign armies of the experiment do not retry a lost mission 4 times (the default) but this often (the highest value) */
   attempts?: number;
+  /** a campaign army of the experiment plays haunts between the missions */
+  haunts?: boolean;
   startedAt: string;
   finishedAt: string;
   file: string;

@@ -131,6 +131,11 @@ export type ArmySource =
        * retries until won. The value of the default is never stored (cache keys of existing experiments stay valid).
        */
       attempts?: number;
+      /**
+       * The simulated player plays the optional fights (haunts) of the home map between missions as its profile says (`home.haunts`,
+       * `average`: about 60 %), so the army arrives stronger. Default off and then never stored (`false` is dropped like the default `attempts`).
+       */
+      haunts?: boolean;
       label?: string;
     };
 
