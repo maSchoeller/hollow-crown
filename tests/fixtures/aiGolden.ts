@@ -23,6 +23,8 @@
  * unchanged because the frozen set is identical (15 of 15).
  * 2026-12-06, final gate of hard round 2: live set re-pinned because the hard act-1 maps changed again (m1_1 to m1_8, prologue); the AI code is
  * proven unchanged because the frozen set is identical (15 of 15).
+ * 2026-12-06, prologue s_fast objectiveTuning (hard sideTurns 10): live set re-pinned (one case, live/campaign/act1/standard/s1, which plays the prologue); the AI code is
+ * proven unchanged because the frozen set is identical (15 of 15).
  * The sleeper fix (autoTactics `foeTiles`, damage model only) changed no case of either set.
  */
 import { createHash } from 'node:crypto';
