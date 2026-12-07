@@ -121,7 +121,7 @@ export interface SimGuardTuning {
   leaveCost: number;
   /** attack plans per unit that the kill search looks at (a performance cap, not a play value) */
   plansPerUnit: number;
-  /** attackers a kill may use and attack tiles a block may fill: guardWard 1 (an average player) and 2 (an optimizer) */
+  /** attackers a kill may use and attack tiles a block may fill: guardWard below 2 (the average player's numbers) and 2 (an optimizer) */
   reach: { average: { attackers: number; block: number }; optimizer: { attackers: number; block: number } };
 }
 

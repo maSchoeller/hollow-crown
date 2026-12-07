@@ -19,11 +19,11 @@ beforeAll(() => {
 });
 
 describe('map m1_5_hungerlager', () => {
-  // hard has sixteen more than normal (lance hunters on Rhen, one-round-later wave copies, two late waves, hard rounds 3 and 4)
-  it('has 19 / 24 / 40 foes with the waves and Grosk', () => {
+  // hard has eight more than normal (the lance hunters on Rhen and the one-round-later wave copies, hard round 3, 2026-12-06)
+  it('has 19 / 24 / 32 foes with the waves and Grosk', () => {
     const map = data.maps.m1_5_hungerlager!;
     expect(map.units.some((u) => u.id === 'grosk' && u.lieutenant === 'grosk')).toBe(true);
-    for (const [d, n] of [['easy', 19], ['normal', 24], ['hard', 40]] as const) {
+    for (const [d, n] of [['easy', 19], ['normal', 24], ['hard', 32]] as const) {
       const s = createBattle(data, fresh(d), 'm1_5', ['avatar', 'lucan']);
       const start = s.units.filter((u) => u.team === 'enemy').length;
       const waves = map.reinforcements.flatMap((r) => r.units).filter((u) => !u.difficulty || u.difficulty.includes(d)).length;
@@ -54,7 +54,7 @@ describe('map m1_5_hungerlager', () => {
     expect((map.enemyTuning!.hard!.statPercent ?? 0)).toBeGreaterThanOrEqual((map.enemyTuning!.normal!.statPercent ?? 0));
     const foes = [...map.units.filter((u) => u.team === 'enemy'), ...map.reinforcements.flatMap((r) => r.units)];
     const hardOnly = foes.filter((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard');
-    expect(hardOnly.length).toBe(24); // 8 one-round-later copies + 5 lance hunters in round 3 + 3 in round 5 + 4 + 4 late hunters in rounds 8 and 9
+    expect(hardOnly.length).toBe(16); // 8 one-round-later copies of the shared waves + 5 lance hunters in round 3 + 3 in round 5
     const expected = findNode(data, 'm1_5')!.expectedLevel!;
     const hunters = hardOnly.filter((u) => u.class === 'vanguard');
     expect(hunters).toHaveLength(8);
@@ -64,15 +64,6 @@ describe('map m1_5_hungerlager', () => {
     for (const u of hardOnly) expect(u.level ?? 1).toBeLessThanOrEqual(expected + 2);
     expect(hunters.every((u) => (u.level ?? 1) >= expected)).toBe(true);
     expect(hardOnly.filter((u) => u.class !== 'vanguard').every((u) => u.ai?.profile === 'hunt' && u.ai.target === 'avatar')).toBe(true);
-  });
-
-  it('sends two late hard-only waves of four weak hunters on Rhen in rounds 8 and 9, none on easy or normal (hard round 4, 2026-12-07)', () => {
-    const map = data.maps.m1_5_hungerlager!;
-    for (const turn of [8, 9]) {
-      const wave = map.reinforcements.find((r) => r.turn === turn)!;
-      expect(wave.units).toHaveLength(4);
-      expect(wave.units.every((u) => u.difficulty?.length === 1 && u.difficulty[0] === 'hard' && u.ai?.profile === 'hunt' && u.ai.target === 'avatar' && (u.level ?? 1) <= 2)).toBe(true);
-    }
   });
 
   it('survives eight rounds (hard: ten, objectiveTuning.hard.victoryTurns): goal survive, no kill needed', () => {

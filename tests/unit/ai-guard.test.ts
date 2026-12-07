@@ -201,4 +201,47 @@ describe('guardWard: neutral and safe', () => {
     expect(t.optimizer.attackers).toBeGreaterThan(t.average.attackers);
     expect(t.optimizer.block).toBeGreaterThan(t.average.block);
   });
+
+  /** the data with other guard numbers (a copy; the shared data stays as it is) */
+  const withGuard = (patch: Partial<GameData['balance']['simulation']['player']['guard']>): GameData => {
+    const sim = data.balance.simulation;
+    return { ...data, balance: { ...data.balance, simulation: { ...sim, player: { ...sim.player, guard: { ...sim.player.guard, ...patch } } } } } as GameData;
+  };
+  const narrow = (block: number) => withGuard({ reach: { average: { attackers: 2, block }, optimizer: { attackers: 4, block: 6 } } });
+
+  it('level 2 acts on a wider reach than 1.5: with an average reach of one tile it does not fill two attack tiles (all or none), the optimizer does', () => {
+    const d = narrow(1);
+    const s = structuredClone(labState(d, 'ai-guard-deny').state);
+    expect(guardFor(d, s, style(1.5))?.blockOf('lucan')).toBeUndefined();
+    expect(guardFor(d, s, style(1.5))?.blockOf('brenna')).toBeUndefined();
+    const wide = guardFor(d, s, style(2));
+    expect(wide).not.toBeNull();
+    const blockers = s.units.filter((u) => u.team === 'player' && wide!.blockOf(u.uid));
+    expect(blockers.length).toBe(2);
+    // the cache is per level: the same state with the other level is not served the first guard
+    expect(guardFor(d, s, style(1.5))).not.toBe(wide);
+  });
+
+  it('a ring of more free attack tiles than the reach is not held at all (the elder stays hit, no half measures)', () => {
+    const d = narrow(1);
+    const s = structuredClone(labState(d, 'ai-guard-deny').state);
+    const g = guardFor(d, s, style(1.5));
+    expect(s.units.every((u) => !g?.blockOf(u.uid))).toBe(true);
+  });
+
+  it('maxGuarded 0 looks after nobody: no guard even with the knob on', () => {
+    const d = withGuard({ maxGuarded: 0 });
+    const s = structuredClone(labState(d, 'ai-guard-deny').state);
+    expect(guardFor(d, s, style(1.5))).toBeNull();
+  });
+
+  it('the guard is cached per state, data, level and override: another finishDowned or dangerAware builds a new guard', () => {
+    const s = scenario('ai-guard-deny');
+    const g = guardFor(data, s, style(1.5));
+    expect(g).not.toBeNull();
+    expect(guardFor(data, s, style(1.5))).toBe(g);
+    expect(guardFor(data, s, style(1.5), { dangerAware: true } as never)).not.toBe(g);
+    expect(guardFor(data, s, style(1.5), { finishDowned: true } as never)).not.toBe(g);
+    expect(guardFor(data, s, style(1.5), { finishDowned: true } as never)).toBeDefined();
+  });
 });
