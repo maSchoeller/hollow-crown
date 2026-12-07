@@ -26,6 +26,8 @@ export interface SnapshotSpec {
   style?: Partial<SimBattleStyle>;
   /** tries per mission when not the default (part of the snapshot cache key only then) */
   attempts?: number;
+  /** the player plays haunts between missions (part of the snapshot cache key only when on) */
+  haunts?: boolean;
 }
 
 export type Task =
@@ -80,6 +82,7 @@ export function takeSnapshots(data: GameData, s: SnapshotSpec): SnapshotTaskResu
     profile: s.profile,
     ...(s.style ? { battleStyle: s.style } : {}),
     ...(s.attempts ? { maxAttempts: s.attempts } : {}),
+    ...(s.haunts ? { haunts: true } : {}),
     ...(sideNodes.length ? { order: sideNodes } : {}),
     stopAfter: s.nodes,
     onMission: (id, c) => {

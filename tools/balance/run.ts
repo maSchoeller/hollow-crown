@@ -5,7 +5,7 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { CAMPAIGN_ATTEMPTS, attemptsOf, cellAxes, cellKeyInput } from '../../src/lab/balanceSpec';
+import { CAMPAIGN_ATTEMPTS, attemptsOf, cellAxes, hauntsOf, cellKeyInput } from '../../src/lab/balanceSpec';
 import { cellVerdict, summarizeRuns } from '../../src/lab/balanceStats';
 import type { CampaignState, GameData } from '../../src/core';
 import type { CellArmy, CellResult, CellSpec, ExperimentIndexEntry, ExperimentResult, Override, ExperimentSpec, ProgressLine, RunRow, UnitSummary } from '../../src/lab/balanceTypes';
@@ -43,7 +43,7 @@ export function snapshotSpecOf(base: GameData, cell: CellSpec): { spec: Snapshot
   if (a.kind !== 'campaign') return undefined;
   const act = actOfNode(base, cell.node);
   return {
-    spec: { profile: a.profile, difficulty: a.difficulty ?? cell.difficulty, death: deathOf(cell), act, start: a.start ?? (act > 1 ? 'expected' : 'chained'), ...(a.style && Object.keys(a.style).length ? { style: a.style } : {}), ...(a.attempts !== undefined && a.attempts !== CAMPAIGN_ATTEMPTS ? { attempts: a.attempts } : {}) },
+    spec: { profile: a.profile, difficulty: a.difficulty ?? cell.difficulty, death: deathOf(cell), act, start: a.start ?? (act > 1 ? 'expected' : 'chained'), ...(a.style && Object.keys(a.style).length ? { style: a.style } : {}), ...(a.attempts !== undefined && a.attempts !== CAMPAIGN_ATTEMPTS ? { attempts: a.attempts } : {}), ...(a.haunts ? { haunts: true } : {}) },
     overrides: cell.overrides ?? [],
   };
 }
@@ -285,12 +285,15 @@ const campaignCells = (r: ExperimentResult) => r.cells.filter((c) => c.spec.army
 const maxAttempts = (r: ExperimentResult) => Math.max(0, ...campaignCells(r).map((c) => attemptsOf(c.spec.army)));
 const minAttempts = (r: ExperimentResult) => Math.min(...campaignCells(r).map((c) => attemptsOf(c.spec.army)));
 
+const anyHaunts = (r: ExperimentResult) => campaignCells(r).some((c) => hauntsOf(c.spec.army));
+
 const indexEntry = (r: ExperimentResult, file: string): ExperimentIndexEntry => ({
   id: r.spec.id,
   title: r.spec.title,
   cells: r.cells.length,
   runs: r.spec.runs,
   ...(maxAttempts(r) > CAMPAIGN_ATTEMPTS || minAttempts(r) < CAMPAIGN_ATTEMPTS ? { attempts: maxAttempts(r) > CAMPAIGN_ATTEMPTS ? maxAttempts(r) : minAttempts(r) } : {}),
+  ...(anyHaunts(r) ? { haunts: true } : {}),
   startedAt: r.startedAt,
   finishedAt: r.finishedAt,
   file,

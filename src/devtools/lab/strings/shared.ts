@@ -9,9 +9,12 @@ export { dateTime, num, pct, pctRange, plural } from '../format';
 
 /** German name of an army label (`armyLabel` in src/lab/balanceSpec.ts): `campaign`, `campaign:<profile>`, `chain`, `fresh`; `E+1` / `L5` stay. */
 export function armyName(id: string): string {
-  // `campaign(t12)`: the campaign tries a mission up to 12 times (default 4, then no suffix)
-  const tries = /^(campaign(?::[^(]*)?)\(t(\d+)\)$/.exec(id);
-  if (tries) return `${armyName(tries[1]!)}, bis zu ${tries[2]} Versuche je Mission`;
+  // `campaign(t12)`, `campaign(h)`, `campaign(t12,h)`: up to 12 tries per mission (default 4, then no mark), haunts played
+  const marks = /^(campaign(?::[^(]*)?)\(((?:t\d+|h)(?:,(?:t\d+|h))*)\)$/.exec(id);
+  if (marks) {
+    const parts = marks[2]!.split(',').map((m) => (m === 'h' ? 'spielt die Heimsuchungen' : `bis zu ${m.slice(1)} Versuche je Mission`));
+    return `${armyName(marks[1]!)}, ${parts.join(', ')}`;
+  }
   if (id === 'campaign') return 'Kampagnen-Armee';
   if (id.startsWith('campaign:')) return `Kampagnen-Armee (${id.slice(9)})`;
   if (id.startsWith('chain')) return `Kettenarmee${id.slice(5)}`;

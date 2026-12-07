@@ -1,0 +1,14 @@
+# Simulated player, guard track (tests/unit/ai-guard.test.ts): a wounded archer can hit the elder next phase; two fighters reach it together.
+# Frozen map copy of 1-2 (defend, the elder holds at [9,8]); no other foes. Brenna stands beside the village at [12,11] and would rather visit it.
+question: Erledigen zwei Figuren den verwundeten Bogenschützen, der den Dorfältesten treffen kann?
+map: golden_m1_2
+company: [lucan, brenna, tobin]
+level: 3
+remove: [enemy:*]
+units:
+  lucan: { at: [3, 9] }
+  brenna: { at: [12, 10] }
+  tobin: { at: [7, 12] }
+  avatar: { at: [14, 4] }
+add:
+  - { id: lab_arch, team: enemy, class: marksman, level: 7, at: [9, 13], items: [{ def: iron_bow }] }

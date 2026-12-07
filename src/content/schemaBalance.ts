@@ -28,6 +28,7 @@ const simProfileSchema = z.strictObject({
       dangerModel: z.enum(['count', 'damage']).default('count'),
       terrain: z.number().min(0).max(1).default(0),
       sideObjectives: z.boolean().default(false),
+      guardWard: z.number().min(0).max(2).default(0),
     })
     .prefault({}),
   home: z
@@ -65,6 +66,24 @@ const simPlayerSchema = z
     wardCalm: z.number().int().min(0).default(5),
     wardCover: z.strictObject({ radius: z.number().int().min(1).default(4), units: z.number().int().min(0).default(2) }).prefault({}),
     villageFoeDist: z.number().int().min(0).default(3),
+    guard: z
+      .strictObject({
+        killBonus: z.number().min(0).default(200),
+        weakenBonus: z.number().min(0).default(25),
+        maxGuarded: z.number().int().min(1).default(3),
+        maxThreats: z.number().int().min(1).default(4),
+        foeRadius: z.number().int().min(1).default(12),
+        postRadius: z.number().int().min(1).default(6),
+        leaveCost: z.number().min(0).default(120),
+        plansPerUnit: z.number().int().min(1).default(3),
+        reach: z
+          .strictObject({
+            average: z.strictObject({ attackers: z.number().int().min(1).default(2), block: z.number().int().min(1).default(3) }).prefault({}),
+            optimizer: z.strictObject({ attackers: z.number().int().min(1).default(4), block: z.number().int().min(1).default(6) }).prefault({}),
+          })
+          .prefault({}),
+      })
+      .prefault({}),
   })
   .prefault({});
 

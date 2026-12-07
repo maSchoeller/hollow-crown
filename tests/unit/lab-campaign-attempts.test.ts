@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContentFromDisk } from '../../src/content/node';
 import type { GameData } from '../../src/core';
 import { armyName } from '../../src/devtools/lab/strings/shared';
-import { armyLabel, attemptsOf, CAMPAIGN_ATTEMPTS, cellKeyInput, expandMatrix, parseExperiment, resolveExperiment, SpecError, withAttempts } from '../../src/lab/balanceSpec';
+import { armyLabel, attemptsOf, CAMPAIGN_ATTEMPTS, cellKeyInput, expandMatrix, hauntsOf, parseExperiment, resolveExperiment, SpecError, withAttempts, withHaunts } from '../../src/lab/balanceSpec';
 import type { CellSpec } from '../../src/lab/balanceTypes';
 import { cellKeys, snapshotFile, snapshotSpecOf } from '../../tools/balance/run';
 
@@ -67,5 +67,45 @@ describe('campaign army: tries per mission', () => {
     expect(armyName('campaign(t12)')).toBe('Kampagnen-Armee, bis zu 12 Versuche je Mission');
     expect(armyName('campaign:cautious(t12)')).toBe('Kampagnen-Armee (cautious), bis zu 12 Versuche je Mission');
     expect(armyName('campaign')).toBe('Kampagnen-Armee');
+  });
+});
+
+describe('campaign army: haunts', () => {
+  const withH = (h?: boolean, attempts?: number): CellSpec => ({ ...cell(attempts), army: { kind: 'campaign', profile: 'average', ...(attempts !== undefined ? { attempts } : {}), ...(h !== undefined ? { haunts: h } : {}) } });
+
+  it('off is never part of a cell key, the snapshot spec or the label', () => {
+    expect(cellKeys(withH(false), 1, 10, 'c', 'e')).toEqual(cellKeys(cell(), 1, 10, 'c', 'e'));
+    expect(cellKeyInput(withH(false))).toEqual(cellKeyInput(cell()));
+    expect('haunts' in snapshotSpecOf(data, withH(false))!.spec).toBe(false);
+    expect(armyLabel(withH(false).army, 'average')).toBe('campaign');
+    expect(hauntsOf(cell().army)).toBe(false);
+  });
+
+  it('on changes cell key, snapshot cache file and label', () => {
+    expect(cellKeys(withH(true), 1, 10, 'c', 'e').key).not.toBe(cellKeys(cell(), 1, 10, 'c', 'e').key);
+    const a = snapshotSpecOf(data, cell())!;
+    const b = snapshotSpecOf(data, withH(true))!;
+    expect(b.spec.haunts).toBe(true);
+    expect(snapshotFile(a.spec, a.overrides, 'story', 1, 'c', 'e')).not.toBe(snapshotFile(b.spec, b.overrides, 'story', 1, 'c', 'e'));
+    expect(armyLabel(withH(true).army, 'average')).toBe('campaign(h)');
+    expect(armyLabel(withH(true, 12).army, 'average')).toBe('campaign(t12,h)');
+    expect(armyLabel({ kind: 'campaign', profile: 'cautious', haunts: true }, 'average')).toBe('campaign:cautious(h)');
+  });
+
+  it('a spec file may set it, --haunts sets it on campaign armies only', () => {
+    const doc = (haunts: unknown) => ({ id: 'x', title: 'x', seed: 1, runs: 2, matrix: { nodes: ['m1_1'], difficulties: ['hard'], players: ['average'], armies: [{ kind: 'campaign', profile: '$player', haunts }, { kind: 'fresh' }] } });
+    const spec = resolveExperiment(parseExperiment(doc(true)));
+    expect(spec.cells[0]!.army).toEqual({ kind: 'campaign', profile: 'average', haunts: true });
+    expect(spec.cells[0]!.label).toBe('m1_1/hard/average/campaign(h)');
+    expect(resolveExperiment(parseExperiment(doc(false))).cells[0]!.army).toEqual({ kind: 'campaign', profile: 'average' });
+    expect(() => parseExperiment(doc('yes'))).toThrow(/haunts/);
+    const plain = parseExperiment({ ...doc(undefined), matrix: { nodes: ['m1_1'], difficulties: ['hard'], players: ['average'], armies: [{ kind: 'campaign', profile: '$player' }, { kind: 'fresh' }] } });
+    expect(resolveExperiment(withHaunts(plain)).cells.map((c) => c.army)).toEqual([{ kind: 'campaign', profile: 'average', haunts: true }, { kind: 'fresh' }]);
+    expect(resolveExperiment(withHaunts(withAttempts(plain, 12))).cells[0]!.army).toEqual({ kind: 'campaign', profile: 'average', attempts: 12, haunts: true });
+  });
+
+  it('the Läufe view names the army in words', () => {
+    expect(armyName('campaign(h)')).toBe('Kampagnen-Armee, spielt die Heimsuchungen');
+    expect(armyName('campaign:cautious(t12,h)')).toBe('Kampagnen-Armee (cautious), bis zu 12 Versuche je Mission, spielt die Heimsuchungen');
   });
 });

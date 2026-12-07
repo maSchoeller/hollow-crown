@@ -25,7 +25,7 @@ const KNOBS = [...Object.keys(STANDARD_STYLE), 'finishDowned', 'dangerAware'].so
 describe('style knobs: plumbing', () => {
   it('every profile of balance.yaml is complete after loading; the anchors and average-plain keep defaults that change nothing', () => {
     const profiles = data.balance.simulation.profiles;
-    const off = { staves: false, staffHealBelow: 70, spells: false, aim: false, support: false, hitAndRun: false, items: false, allyHeal: false, focusFire: 0, dangerModel: 'count', terrain: 0, sideObjectives: false };
+    const off = { staves: false, staffHealBelow: 70, spells: false, aim: false, support: false, hitAndRun: false, items: false, allyHeal: false, focusFire: 0, dangerModel: 'count', terrain: 0, sideObjectives: false, guardWard: 0 };
     for (const id of ['standard', 'cautious', 'aggressive', 'collector', 'average-plain']) {
       expect(profiles[id]!.battle).toMatchObject(off);
       // inherit knobs stay out unless a profile sets them
@@ -33,8 +33,8 @@ describe('style knobs: plumbing', () => {
       expect(profiles[id]!.battle.dangerAware).toBeUndefined();
     }
     // the redefined profiles (AI realism work, 2026-12-04)
-    expect(profiles.average!.battle).toMatchObject({ staves: true, spells: true, aim: true, support: true, hitAndRun: true, items: true, allyHeal: true, sideObjectives: true, focusFire: 0.5, terrain: 0.5, dangerModel: 'damage', finishDowned: 'fallback', dangerAware: false });
-    expect(profiles.optimizer!.battle).toMatchObject({ focusFire: 1, terrain: 1, dangerModel: 'damage', finishDowned: 'prefer', dangerAware: false });
+    expect(profiles.average!.battle).toMatchObject({ staves: true, spells: true, aim: true, support: true, hitAndRun: true, items: true, allyHeal: true, sideObjectives: true, guardWard: 1.5, focusFire: 0.5, terrain: 0.5, dangerModel: 'damage', finishDowned: 'fallback', dangerAware: false });
+    expect(profiles.optimizer!.battle).toMatchObject({ guardWard: 2, focusFire: 1, terrain: 1, dangerModel: 'damage', finishDowned: 'prefer', dangerAware: false });
     expect(profiles.novice!.battle).toMatchObject({ ...off, staves: true, allyHeal: true, mistakes: 0.2 });
     expect(data.balance.simulation.player).toMatchObject({ focusBonus: 30, focusFinishShare: 0.9, lethalDanger: 4, noDowns: { lowHp: 15 }, killWith: { bonus: 60, hold: 100 } });
   });

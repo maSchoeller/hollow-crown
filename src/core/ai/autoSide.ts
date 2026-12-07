@@ -138,7 +138,7 @@ export function sideStates(data: GameData, s: BattleState): SideState[] {
   return c.states;
 }
 
-const isGoalUnit = (data: GameData, s: BattleState, u: BattleUnit): boolean => {
+export const isGoalUnit = (data: GameData, s: BattleState, u: BattleUnit): boolean => {
   const v = activeVictory(resolvedMap(data, s), s);
   return (v.type === 'reach' || v.type === 'seize' || v.type === 'escape') && (v.type !== 'reach' || !v.unit || v.unit === u.id) && (v.type !== 'seize' || u.flags.includes('seizer'));
 };

@@ -65,6 +65,7 @@ const style = z
     dangerModel: z.enum(['count', 'damage']),
     terrain: z.number(),
     sideObjectives: z.boolean(),
+    guardWard: z.number(),
   })
   .partial()
   .strict();
@@ -81,7 +82,7 @@ const army = z.discriminatedUnion('kind', [
       label: z.string().optional(),
     })
     .strict(),
-  z.object({ kind: z.literal('campaign'), profile: z.string(), difficulty: difficulty.optional(), start: z.enum(['chained', 'expected']).optional(), style: style.optional(), attempts: z.number().int().min(1).max(200).optional(), label: z.string().optional() }).strict(),
+  z.object({ kind: z.literal('campaign'), profile: z.string(), difficulty: difficulty.optional(), start: z.enum(['chained', 'expected']).optional(), style: style.optional(), attempts: z.number().int().min(1).max(200).optional(), haunts: z.boolean().optional(), label: z.string().optional() }).strict(),
 ]);
 
 const player = z.object({ label: z.string(), profile: z.string().optional(), style: style.optional() }).strict();
@@ -147,11 +148,26 @@ export const CAMPAIGN_ATTEMPTS = 4;
 /** `attempts` of a campaign army as the engine plays it. */
 export const attemptsOf = (a: ArmySource): number => (a.kind === 'campaign' ? (a.attempts ?? CAMPAIGN_ATTEMPTS) : CAMPAIGN_ATTEMPTS);
 
-/** The army without a default `attempts` (so cell keys and labels of existing experiments stay as they were). */
+/** The army without default `attempts` and `haunts: false` (so cell keys and labels of existing experiments stay as they were). */
 export function normalizeArmy(a: ArmySource): ArmySource {
-  if (a.kind !== 'campaign' || a.attempts !== CAMPAIGN_ATTEMPTS) return a;
-  const { attempts: _a, ...rest } = a;
-  return rest;
+  if (a.kind !== 'campaign') return a;
+  const rest: Record<string, unknown> = { ...a };
+  if (a.attempts === CAMPAIGN_ATTEMPTS) delete rest.attempts;
+  if (a.haunts === false) delete rest.haunts;
+  return rest as ArmySource;
+}
+
+/** `haunts: true` of a campaign army: the simulated player plays the optional fights of the home map as its profile says (`home.haunts`). */
+export const hauntsOf = (a: ArmySource): boolean => a.kind === 'campaign' && a.haunts === true;
+
+/** `--haunts`: every campaign army of the spec (matrix and cells) plays haunts. */
+export function withHaunts(input: ExperimentInput): ExperimentInput {
+  const set = (a: ArmySource): ArmySource => (a.kind === 'campaign' ? normalizeArmy({ ...a, haunts: true }) : a);
+  return {
+    ...input,
+    ...(input.matrix ? { matrix: { ...input.matrix, armies: input.matrix.armies.map(set) } } : {}),
+    ...(input.cells ? { cells: input.cells.map((c) => ({ ...c, army: set(c.army) })) } : {}),
+  };
 }
 
 /** `--attempts n`: every campaign army of the spec (matrix and cells) gets `attempts` n (the default value is dropped). */
@@ -179,7 +195,8 @@ export function armyLabel(a: ArmySource, playerProfile?: string): string {
     case 'campaign':
     {
       const base = a.profile === (playerProfile ?? 'standard') ? 'campaign' : `campaign:${a.profile}`;
-      return a.attempts !== undefined && a.attempts !== CAMPAIGN_ATTEMPTS ? `${base}(t${a.attempts})` : base;
+      const marks = [...(a.attempts !== undefined && a.attempts !== CAMPAIGN_ATTEMPTS ? [`t${a.attempts}`] : []), ...(a.haunts ? ['h'] : [])];
+      return marks.length ? `${base}(${marks.join(',')})` : base;
     }
   }
 }

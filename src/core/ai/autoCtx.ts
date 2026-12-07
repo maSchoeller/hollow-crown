@@ -33,6 +33,7 @@ export const STANDARD_STYLE: SimBattleStyle = {
   dangerModel: 'count',
   terrain: 0,
   sideObjectives: false,
+  guardWard: 0,
 };
 
 /**

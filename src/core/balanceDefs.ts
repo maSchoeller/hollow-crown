@@ -47,6 +47,12 @@ export interface SimBattleStyle {
   terrain: number;
   /** steers towards the side objectives of the map (false) */
   sideObjectives: boolean;
+  /**
+   * guards the units whose death loses the battle (defended ward, escort NPC, protected NPC; autoGuard.ts): 0 = off, 0.5 = kills or weakens
+   * a foe that can hit them, 1 = plus keeps the units that hold the tile a foe would hit them from on it (posts), 1.5 = plus fills the free
+   * attack tiles on them (blocks), 2 = the same with the wider reach of an optimizer (0)
+   */
+  guardWard: number;
 }
 
 /**
@@ -94,6 +100,29 @@ export interface SimPlayerTuning {
   wardCover: { radius: number; units: number };
   /** a village with a foe within this many tiles is left to the fight */
   villageFoeDist: number;
+  /** `guardWard`: see autoGuard.ts; numbers in plan-score points, tiles and units */
+  guard: SimGuardTuning;
+}
+
+export interface SimGuardTuning {
+  /** plan score bonus for a hit that is part of a kill on a foe able to hit a guarded unit */
+  killBonus: number;
+  /** plan score bonus per full foe HP removed by a hit on such a foe that is not killed (weakening) */
+  weakenBonus: number;
+  /** guarded units looked after at once */
+  maxGuarded: number;
+  /** foes per guarded unit looked after at once (the weakest first) */
+  maxThreats: number;
+  /** foes farther than this from a guarded unit are not looked at (tiles) */
+  foeRadius: number;
+  /** own units farther than this from a guarded unit are never counted as holding a post (tiles) */
+  postRadius: number;
+  /** score taken from a plan that moves a post unit off its tile (other than a kill that removes the foe the tile kept out) */
+  leaveCost: number;
+  /** attack plans per unit that the kill search looks at (a performance cap, not a play value) */
+  plansPerUnit: number;
+  /** attackers a kill may use and attack tiles a block may fill: guardWard below 2 (the average player's numbers) and 2 (an optimizer) */
+  reach: { average: { attackers: number; block: number }; optimizer: { attackers: number; block: number } };
 }
 
 /** Home behaviour of a simulated player (`simulation.profiles.*.home`); the defaults are today's home heuristic. */
