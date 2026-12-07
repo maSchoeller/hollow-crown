@@ -363,7 +363,7 @@ Jede Interaktion braucht höchstens 2 Taps; kein Raum ist Pflicht.
 | 1-2 | 5,5 | 12 (9+3) / 2,2 / 0 St, 0 % | 18 (12+6) / 3,3 / 0 St, +13 % | 23 (16+7) / 4,2 / 0 St, +10 %, hält 10 Runden |
 | 1-3 | 6,7 | 13 (11+2) / 1,9 / 0 St, -8 % | 16 (12+4) / 2,5 / 0 St, +3 % | 26 (19+7) / 3,7 / 0 St, 0 %, Frist Runde 12, Häscher von Süden erst Runde 7, Hinterhalte als Wachen |
 | 1-4 | 7,8 | 19 (16+3) / 2,4 / 0 St, 0 % | 22 (17+5) / 2,8 / 0 St, +4 % | 30 (22+8) / 3,8 / 0 St, 0 %, Frist Runde 9, Ulvric mit Radius 1 |
-| 1-5 | 7,9 | 19 (9+10) / 2,4 / 0 St, 0 % | 24 (10+14) / 3,0 / 0 St, +7 % | 32 (10+22) / 4,0 / 0 St, +8 %, hält 10 statt 8 Runden, acht Jäger Stufe 8 (erwartet 6 + 2) auf Rhen |
+| 1-5 | 7,9 | 19 (9+10) / 2,4 / 0 St, 0 % | 24 (10+14) / 3,0 / 0 St, +7 % | 40 (10+30) / 5,0 / 0 St, +8 %, hält 10 statt 8 Runden, acht Jäger Stufe 8 (erwartet 6 + 2) auf Rhen, dazu je vier schwache Hungernde in Runde 8 und 9 |
 | 1-6 | 9 | 26 (23+3) / 2,9 / 0 St, -10 % | 32 (28+4) / 3,6 / 0 St, -12 % | 42 (35+7) / 4,7 / 0 St, -10 %, Frist Runde 20 |
 | 1-7 | 6 | 12 (10+2) / 2,0 / 0 St, 0 % | 18 (14+4) / 3,0 / 0 St, +10 % | 27 (23+4) / 4,5 / 0 St, +10 %, Chronik in 10 statt 12 Runden |
 | 1-8 | 9,8 | 26 (13+13) / 2,7 / 0 St, -8 % | 36 (16+20) / 3,7 / 0 St, -3 % | 41 (17+24) / 4,2 / 0 St, 0 %, Verwalter 50 % TP, Hask, Ulvric, Morra, ihr Stahlschwert-Häscher und Schütze (R4), Ritter und Schütze (R7) und der Plänkler (R10) jagen ihn |
